@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Breathing · viewport fit</title>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        /* === ROOT (exactly as given) === */
+        :root {
+            --primary: #FF6B35;
+            --primary-dark: #E54E1B;
+            --primary-light: #FF8A5C;
+            --primary-soft: #FFF1EA;
+            --secondary: #0B1120;
+            --white: #FFFFFF;
+            --text: #0B1120;
+            --text-light: #4A4F5C;
+            --success: #10B981;
+            --info: #3B82F6;
+            --shadow: 0 15px 30px rgba(255, 107, 53, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(145deg, #f0f9ff 0%, #d9f0f7 100%);
+            height: 100vh;                /* exactly viewport */
+            width: 100vw;
+            overflow: hidden;              /* no page scroll */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0;                    /* will be handled by container margin */
+            position: relative;
+        }
+
+        /* particles – same but they don't affect scroll */
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-20px) translateX(10px); }
+            50% { transform: translateY(10px) translateX(-15px); }
+            75% { transform: translateY(-10px) translateX(20px); }
+        }
+
+        .particle:nth-child(1) { width: 150px; height: 150px; top: 5%; left: 5%; background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%); animation-duration: 25s; }
+        .particle:nth-child(2) { width: 200px; height: 200px; bottom: 10%; right: 5%; background: radial-gradient(circle, rgba(255,215,200,0.3) 0%, transparent 70%); animation-duration: 30s; }
+        .particle:nth-child(3) { width: 100px; height: 100px; top: 20%; right: 20%; background: radial-gradient(circle, rgba(255,255,255,0.5) 0%, transparent 70%); animation-duration: 18s; }
+
+        /* main container: fits viewport with breathing space */
+        .game-container {
+            max-width: 600px;
+            width: 90%;                    /* use left/right space */
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            border-radius: 48px;
+            padding: 1.2rem 1.5rem 1.5rem 1.5rem;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.1), 0 0 0 2px rgba(255, 107, 53, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            max-height: 98vh;              /* respect tiny screens */
+            overflow-y: auto;               /* rarely, but if needed inner scroll */
+            scrollbar-width: none;          /* hide if appears */
+        }
+        .game-container::-webkit-scrollbar { display: none; }
+
+        h1 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--text);
+            font-size: 2rem;                /* slightly smaller for tall phones */
+            font-weight: 600;
+            margin: 0 0 0.2rem 0;
+            line-height: 1.2;
+        }
+
+        h1 i {
+            color: var(--primary);
+            background: var(--white);
+            padding: 8px;
+            border-radius: 50%;
+            box-shadow: var(--shadow);
+        }
+
+        .sub {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Circle wrapper: ensure spacing regardless of scale */
+        .circle-wrapper {
+            margin: 0.2rem auto 0.5rem;
+            min-height: 210px;               /* keeps layout stable when scaled */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .breath-circle {
+            width: 180px;                    /* smaller base to guarantee viewport fit */
+            height: 180px;
+            background: linear-gradient(145deg, #fff6f0, #ffe8dd);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 40px rgba(255, 107, 53, 0.25), 0 0 0 8px rgba(255, 255, 255, 0.5);
+            transition: transform 4s ease-in-out, background 1s ease, box-shadow 0.3s;
+            cursor: pointer;
+            position: relative;
+            transform-origin: center center;
+        }
+
+        .breath-circle::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 107, 53, 0.2);
+            animation: pulse-ring 2s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.05); opacity: 0.2; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+
+        .inner-circle {
+            width: 130px;                    /* scales with parent */
+            height: 130px;
+            background: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.6rem;               /* icon size */
+            font-weight: 500;
+            color: var(--primary);
+            box-shadow: inset 0 5px 15px rgba(0,0,0,0.05), 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .phase-text {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin: 0.2rem 0 0.2rem;
+            color: var(--text);
+            min-height: 2.8rem;
+            background: var(--white);
+            display: inline-block;
+            padding: 0.4rem 2rem;
+            border-radius: 60px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            border: 1px solid #FFDCCB;
+        }
+
+        .instruction {
+            color: var(--text-light);
+            margin-bottom: 0.4rem;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .progress-container {
+            width: 80%;
+            margin: 0.6rem auto;
+            height: 8px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-light), var(--primary));
+            border-radius: 20px;
+            transition: width 0.1s linear;
+        }
+
+        .cycle-counter {
+            font-size: 0.9rem;
+            color: #6F7887;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .cycle-counter i { color: var(--primary); }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 0.6rem 0 0.4rem;
+        }
+
+        .btn {
+            background: var(--white);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 0.6rem 1.8rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            min-width: 120px;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: transparent;
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .back-link {
+            margin-top: 0.6rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.4rem 1.4rem;
+            border-radius: 40px;
+            background: rgba(255,255,255,0.5);
+            font-size: 0.9rem;
+        }
+        .back-link:hover {
+            background: var(--white);
+            color: var(--primary);
+        }
+
+        .footer-note {
+            margin-top: 0.3rem;
+            font-size: 0.8rem;
+            color: #6F7887;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        /* ultra small screens */
+        @media (max-height: 620px) {
+            .breath-circle { width: 150px; height: 150px; }
+            .inner-circle { width: 110px; height: 110px; font-size: 2rem; }
+            .phase-text { font-size: 1.3rem; padding: 0.2rem 1.2rem; }
+            h1 { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Ambient particles (same) -->
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+
+    <div class="game-container">
+        <h1><i class="bi bi-wind"></i> Breathing Exercise</h1>
+        <div class="sub">4-4-6-2 · box breathing</div>
+
+        <!-- circle wrapper -->
+        <div class="circle-wrapper">
+            <div class="breath-circle" id="breathCircle">
+                <div class="inner-circle" id="innerCircle">
+                    <span id="phaseIcon">🌬️</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="phase-text" id="phaseText">Ready</div>
+        <div class="instruction" id="instruction">Press start</div>
+
+        <div class="progress-container">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="cycle-counter" id="cycleCounter">
+            <i class="bi bi-arrow-repeat"></i> <span id="cycleCount">0</span> breaths
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" id="startBtn"><i class="bi bi-play-fill"></i> Start</button>
+            <button class="btn" id="resetBtn"><i class="bi bi-arrow-repeat"></i> Reset</button>
+        </div>
+
+        <a href="../pages/games.html" class="back-link"><i class="bi bi-arrow-left"></i> Back to Games</a>
+        <div class="footer-note">
+            <i class="bi bi-moon-stars"></i> In · hold · out · hold
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const breathCircle = document.getElementById('breathCircle');
+            const phaseText = document.getElementById('phaseText');
+            const instruction = document.getElementById('instruction');
+            const progressFill = document.getElementById('progressFill');
+            const startBtn = document.getElementById('startBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const cycleSpan = document.getElementById('cycleCount');
+            const phaseIcon = document.getElementById('phaseIcon');
+
+            // Phases (durations: 4,4,6,2) – scales reduced to 1.25 max so circle stays inside container
+            const PHASES = [
+                { name: 'Inhale', duration: 4, icon: '🌬️', scale: 1.25, color: '#c7e9f5' },
+                { name: 'Hold', duration: 4, icon: '✨', scale: 1.25, color: '#e0f0fa' },
+                { name: 'Exhale', duration: 6, icon: '💨', scale: 1.0, color: '#b3e0e0' },
+                { name: 'Hold', duration: 2, icon: '🌿', scale: 1.0, color: '#d1f0d1' }
+            ];
+
+            let currentPhase = 0;
+            let timeLeft = PHASES[0].duration;
+            let interval = null;
+            let isRunning = false;
+            let cycleCount = 0;
+
+            function updateDisplay() {
+                const phase = PHASES[currentPhase];
+                phaseText.textContent = phase.name;
+                instruction.textContent = 
+                    phase.name === 'Inhale' ? 'slowly breathe in...' :
+                    phase.name === 'Exhale' ? 'gently breathe out...' :
+                    'hold...';
+
+                breathCircle.style.transform = `scale(${phase.scale})`;
+                breathCircle.style.background = `linear-gradient(145deg, ${phase.color}, #fff6f0)`;
+                phaseIcon.textContent = phase.icon;
+
+                // progress fill
+                const total = phase.duration;
+                const progress = ((total - timeLeft) / total) * 100;
+                progressFill.style.width = progress + '%';
+
+                cycleSpan.textContent = cycleCount;
+            }
+
+            function nextPhase() {
+                if (currentPhase === 2) { // after exhale
+                    cycleCount++;
+                }
+                currentPhase = (currentPhase + 1) % PHASES.length;
+                timeLeft = PHASES[currentPhase].duration;
+                updateDisplay();
+            }
+
+            function tick() {
+                if (!isRunning) return;
+                timeLeft -= 0.1;
+                if (timeLeft <= 0) {
+                    nextPhase();
+                } else {
+                    updateDisplay();
+                }
+            }
+
+            function startExercise() {
+                if (isRunning) return;
+                isRunning = true;
+                startBtn.innerHTML = '<i class="bi bi-pause-fill"></i> Pause';
+                interval = setInterval(tick, 100);
+                instruction.textContent = 'follow the rhythm';
+            }
+
+            function pauseExercise() {
+                if (!isRunning) return;
+                isRunning = false;
+                startBtn.innerHTML = '<i class="bi bi-play-fill"></i> Resume';
+                clearInterval(interval);
+                interval = null;
+            }
+
+            function resetExercise() {
+                pauseExercise();
+                currentPhase = 0;
+                timeLeft = PHASES[0].duration;
+                cycleCount = 0;
+                isRunning = false;
+                startBtn.innerHTML = '<i class="bi bi-play-fill"></i> Start';
+                breathCircle.style.transform = 'scale(1)';
+                breathCircle.style.background = 'linear-gradient(145deg, #fff6f0, #ffe8dd)';
+                phaseText.textContent = 'Ready';
+                instruction.textContent = 'Press start';
+                progressFill.style.width = '0%';
+                phaseIcon.textContent = '🌬️';
+                cycleSpan.textContent = '0';
+            }
+
+            startBtn.addEventListener('click', () => {
+                isRunning ? pauseExercise() : startExercise();
+            });
+
+            resetBtn.addEventListener('click', resetExercise);
+
+            breathCircle.addEventListener('click', () => {
+                isRunning ? pauseExercise() : startExercise();
+            });
+
+            // initial
+            resetExercise();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Critical Support - Sakha</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="enhanced-icons.css">
+  <style>
+    :root {
+      --orange:        #FF6B35;
+      --orange-dark:   #E55A2B;
+      --orange-glow:   rgba(255,107,53,.25);
+      --dark:          #2D3142;
+      --dark-mid:      #3A3F57;
+      --red:           #DC2626;
+      --red-dark:      #991B1B;
+      --beige:         #FFE8D6;
+      --beige-2:       #F4D6C8;
+      --bg:            #FFF8F3;
+      --white:         #FFFFFF;
+      --muted:         #6B7280;
+      --border:        rgba(45,49,66,.10);
+      --shadow-sm:     0 2px 8px  rgba(45,49,66,.08);
+      --shadow-md:     0 8px 30px rgba(45,49,66,.12);
+      --shadow-lg:     0 20px 60px rgba(45,49,66,.14);
+      --shadow-orange: 0 8px 24px rgba(255,107,53,.30);
+      --shadow:        rgba(45,49,66,.10);
+      --shadow-h:      rgba(45,49,66,.18);
+      --radius-sm:     10px;
+      --radius-md:     16px;
+      --radius-lg:     24px;
+      --radius-xl:     32px;
+      --radius-full:   9999px;
+      --nav-h:         68px;
+      --t:             .28s cubic-bezier(.4,0,.2,1);
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--dark);line-height:1.6;overflow-x:hidden;}
+    a{text-decoration:none;color:inherit;}
+    ul{list-style:none;}
+    .container{max-width:1200px;margin:0 auto;padding:0 24px;}
+
+    /* NAV */
+.navbar {
+  position:fixed;
+  top:0; left:0; right:0;
+  height:var(--nav-h);
+  background:rgba(255,248,243,.96);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  z-index:1000;
+  transition:box-shadow var(--t);
+}
+
+.nav-container {
+  max-width:1400px;
+  height:100%;
+  margin:0 auto;
+  padding:0 clamp(16px,4vw,40px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+
+.logo {
+  display:flex; align-items:center; gap:8px;
+  font-weight:700; font-size:20px;
+  color:var(--dark); flex-shrink:0;
+}
+.logo-circle { color:var(--orange); font-size:24px; line-height:1; }
+
+.nav-menu { display:flex; gap:32px; }
+.nav-link {
+  font-weight:500; font-size:15px;
+  color:var(--dark);
+  position:relative; padding-bottom:2px;
+  transition:color var(--t);
+}
+.nav-link::after {
+  content:'';
+  position:absolute; bottom:-4px; left:0; right:0;
+  height:2px; background:var(--orange); border-radius:2px;
+  transform:scaleX(0); transform-origin:left;
+  transition:transform var(--t);
+}
+.nav-link:hover, .nav-link.active { color:var(--orange); }
+.nav-link:hover::after, .nav-link.active::after { transform:scaleX(1); }
+.nav-link.crisis-link { color:var(--orange); font-weight:700; }
+
+.nav-actions { display:flex; gap:10px; flex-shrink:0; }
+
+/* Hamburger */
+.mobile-menu-toggle {
+  display:none; flex-direction:column; justify-content:center; gap:5px;
+  width:40px; height:40px; border-radius:var(--radius-sm);
+  cursor:pointer; background:transparent; border:none; padding:4px; flex-shrink:0;
+}
+.mobile-menu-toggle span {
+  display:block; width:22px; height:2px;
+  background:var(--dark); border-radius:2px;
+  transition:transform var(--t), opacity var(--t);
+}
+.mobile-menu-toggle.active span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+.mobile-menu-toggle.active span:nth-child(2) { opacity:0; transform:scaleX(0); }
+.mobile-menu-toggle.active span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+
+.btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:12px 24px; border:none; border-radius:var(--radius-full);
+  font-family:inherit; font-weight:600; font-size:14px;
+  cursor:pointer; text-decoration:none;
+  transition:all var(--t); white-space:nowrap;
+  position:relative; overflow:hidden;
+}
+.btn-primary { background:var(--orange); color:var(--white); }
+.btn-primary:hover { background:var(--orange-dark); transform:translateY(-2px); box-shadow:var(--shadow-orange); }
+.btn-outline { background:transparent; border:2px solid var(--dark); color:var(--dark); }
+.btn-outline:hover { background:var(--dark); color:var(--white); transform:translateY(-2px); }
+.btn-large { padding:16px 32px; font-size:16px; }
+.btn-light { background:var(--white); color:var(--dark); }
+.btn-light:hover { background:var(--beige); }
+.btn-outline-light { background:transparent; border:2px solid var(--white); color:var(--white); }
+.btn-outline-light:hover { background:var(--white); color:var(--dark); }
+.btn-arrow { transition:transform var(--t); }
+.btn:hover .btn-arrow { transform:translateX(4px); }
+
+    /* EMERGENCY BANNER */
+    .emergency-banner{
+      background:linear-gradient(135deg,var(--red),var(--red-dark));
+      color:#fff; padding:24px 0;
+      position:sticky; top:56px; z-index:999;
+      box-shadow:0 4px 20px rgba(220,38,38,.35);
+      text-align:center;
+    }
+    .emergency-banner h2{font-size:22px;margin-bottom:6px;}
+    .emergency-banner p{font-size:15px;opacity:.9;margin-bottom:14px;}
+    .emergency-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+    .btn-emergency{
+      background:#fff; color:var(--red);
+      padding:14px 28px; border-radius:50px;
+      font-weight:700; font-size:16px;
+      display:inline-flex; align-items:center; gap:8px;
+      transition:all .25s; box-shadow:0 4px 14px rgba(0,0,0,.15);
+    }
+    .btn-emergency:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.2);}
+
+    /* HERO */
+    .crisis-hero{
+      background:linear-gradient(135deg,var(--red) 0%,var(--red-dark) 100%);
+      color:#fff; padding:100px 0 80px; text-align:center;
+    }
+    .section-tag{display:inline-block;background:var(--beige);color:var(--orange);padding:6px 16px;border-radius:50px;font-size:14px;font-weight:600;margin-bottom:16px;}
+    .crisis-hero .section-tag{background:rgba(255,255,255,.2);color:#fff;}
+    .page-title{font-size:48px;line-height:1.1;margin-bottom:14px;}
+    .page-desc{font-size:18px;opacity:.88;max-width:580px;margin:0 auto;}
+
+    /* CRISIS LEVELS */
+    .levels-section{padding:80px 0;}
+    .levels-title{font-size:36px;text-align:center;margin-bottom:48px;}
+    .level-grid{display:grid;gap:24px;}
+    .level-card{
+      background:#fff; border-radius:20px; padding:36px 40px;
+      box-shadow:0 6px 28px var(--shadow);
+      border-left:6px solid var(--orange);
+      transition:transform .25s,box-shadow .25s;
+    }
+    .level-card:hover{transform:translateY(-4px);box-shadow:0 12px 36px var(--shadow-h);}
+    .level-card.danger{border-left-color:var(--red);}
+    .level-header{display:flex;align-items:center;gap:18px;margin-bottom:22px;}
+    .level-num{
+      width:54px; height:54px; border-radius:50%;
+      background:var(--orange); color:#fff;
+      display:flex; align-items:center; justify-content:center;
+      font-size:22px; font-weight:700; flex-shrink:0;
+    }
+    .level-card.danger .level-num{background:var(--red);}
+    .level-name{font-size:22px;font-weight:700;margin-bottom:3px;}
+    .level-sub{font-size:14px;color:var(--muted);}
+    .level-items{display:flex;flex-direction:column;gap:0;}
+    .level-item{
+      padding:14px 0; border-bottom:1px solid var(--beige-2);
+      font-size:15px; display:flex; align-items:center; gap:10px;
+    }
+    .level-item:last-child{border-bottom:none;}
+    .level-item::before{content:"✓";color:var(--orange);font-weight:700;font-size:16px;flex-shrink:0;}
+    .level-card.danger .level-item::before{color:var(--red);}
+
+    /* HELPLINES */
+    .helplines-section{padding:80px 0;background:var(--dark);}
+    .helplines-title{font-size:36px;color:#fff;text-align:center;margin-bottom:10px;}
+    .helplines-sub{color:rgba(255,255,255,.7);text-align:center;margin-bottom:48px;font-size:16px;}
+    .helplines-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;}
+    .helpline-card{
+      background:#fff; border-radius:22px; padding:36px;
+      text-align:center; box-shadow:0 8px 28px rgba(0,0,0,.2);
+      transition:transform .25s;
+    }
+    .helpline-card:hover{transform:translateY(-6px);}
+    .helpline-org{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px;}
+    .helpline-name{font-size:22px;font-weight:700;color:var(--dark);margin-bottom:8px;}
+    .helpline-number{font-size:34px;font-weight:700;color:var(--orange);margin:14px 0;}
+    .helpline-desc{font-size:14px;color:var(--muted);margin-bottom:20px;}
+    .btn-call{
+      background:var(--orange);color:#fff;
+      padding:14px 32px; border-radius:50px;
+      font-weight:700; font-size:15px;
+      display:inline-flex; align-items:center; gap:8px;
+      width:100%; justify-content:center;
+      transition:all .25s;
+    }
+    .btn-call i{
+      transition:transform .25s cubic-bezier(.4,0,.2,1);
+    }
+    .btn-call:hover{background:var(--orange-dark);transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,107,53,.4);}
+    .btn-call:hover i{transform:scale(1.15) rotate(10deg);}
+
+    /* SELF-HELP TOOLS */
+    .selfhelp-section{padding:80px 0;}
+    .tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;}
+    .tool-card{
+      background:#fff; border-radius:20px; padding:32px;
+      box-shadow:0 4px 20px var(--shadow); text-align:center;
+      transition:transform .25s,box-shadow .25s;
+    }
+    .tool-card:hover{transform:translateY(-6px);box-shadow:0 10px 32px var(--shadow-h);}
+    .tool-icon{
+      width:64px; height:64px;
+      background:linear-gradient(135deg,rgba(255,107,53,.1) 0%,rgba(255,107,53,.05) 100%);
+      border-radius:16px; border:1px solid rgba(255,107,53,.15);
+      display:flex; align-items:center; justify-content:center;
+      margin:0 auto 14px; font-size:32px; color:var(--orange);
+      transition:all .3s cubic-bezier(.4,0,.2,1);
+    }
+    .tool-card:hover .tool-icon{
+      background:linear-gradient(135deg,rgba(255,107,53,.15) 0%,rgba(255,107,53,.08) 100%);
+      border-color:rgba(255,107,53,.3); transform:translateY(-4px) scale(1.05);
+      box-shadow:0 12px 24px rgba(255,107,53,.15);
+    }
+    .tool-title{font-size:19px;font-weight:700;margin-bottom:10px;}
+    .tool-desc{font-size:14px;color:var(--muted);margin-bottom:18px;}
+    .tool-btn{
+      background:var(--beige); color:var(--orange);
+      padding:10px 22px; border-radius:50px;
+      font-weight:600; font-size:14px;
+      display:inline-block; transition:all .25s; border:none; cursor:pointer;
+    }
+    .tool-btn:hover{background:var(--orange);color:#fff;}
+
+    /* FOOTER */
+    .footer{background:var(--dark);color:#fff;padding:48px 0 24px;}
+    .footer-mini{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+    .footer-logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;}
+    .footer-note{color:rgba(255,255,255,.7);font-size:14px;}
+    .footer-copy{color:rgba(255,255,255,.5);font-size:13px;margin-top:24px;text-align:center;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);}
+
+    /* SHARED SECTION LABEL */
+    .sec-header{margin-bottom:48px;}
+    .sec-header.center{text-align:center;}
+    .section-title{font-size:40px;margin-bottom:14px;}
+
+    @media(max-width:768px){
+      .nav-menu,.nav-actions{display:none;}
+      .nav-menu.open,.nav-actions.open{display:flex;}
+      .mobile-toggle{display:flex;}
+      .nav-menu{position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;gap:0;padding:12px 0;border-bottom:1px solid rgba(45,49,66,.08);}
+      .nav-menu li a{display:block;padding:12px 24px;}
+      .nav-actions{position:absolute;top:calc(100% + 180px);left:0;right:0;background:#fff;flex-direction:column;gap:8px;padding:14px;}
+      .nav-actions .btn{width:100%;justify-content:center;}
+      .page-title{font-size:34px;}
+      .emergency-btns{flex-direction:column;align-items:center;}
+      .btn-emergency{width:100%;max-width:320px;justify-content:center;}
+      .level-card{padding:24px;}
+      .footer-mini{flex-direction:column;text-align:center;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-circle">◉</span>
+                <span>SAKHA</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="features.html" class="nav-link">Features</a></li>
+                <li><a href="crisis.html" class="nav-link crisis-link active">Crisis Support</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="auth.html" class="btn btn-outline">Sign In</a>
+                <a href="auth.html" class="btn btn-primary">Get Started</a>
+            </div>
+            <div class="mobile-menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+  <!-- EMERGENCY BANNER -->
+  <div class="emergency-banner">
+    <h2>🆘 Need Immediate Help?</h2>
+    <p>If you're in crisis, you're not alone. Trained counselors are available right now.</p>
+    <div class="emergency-btns">
+      <a href="tel:9152987821" class="btn-emergency">📞 Call AASRA Now</a>
+      <a href="tel:18602662345" class="btn-emergency">📞 Call Vandrevala</a>
+      <a href="tel:9152987821" class="btn-emergency">📞 Call iCall</a>
+    </div>
+  </div>
+
+  <!-- CRISIS HERO -->
+  <section class="crisis-hero">
+    <div class="container">
+      <span class="section-tag">We're Here 24/7</span>
+      <h1 class="page-title">Multi-Layered Crisis Support</h1>
+      <p class="page-desc">From distress to emergency — we have structured, compassionate support for every level of crisis</p>
+    </div>
+  </section>
+
+  <!-- CRISIS LEVELS -->
+  <section class="levels-section">
+    <div class="container">
+      <h2 class="levels-title">Our 4-Level Response Framework</h2>
+      <div class="level-grid">
+
+        <div class="level-card">
+          <div class="level-header">
+            <div class="level-num">1</div>
+            <div>
+              <div class="level-name">Distress</div>
+              <div class="level-sub">Feeling overwhelmed, anxious, or emotionally exhausted</div>
+            </div>
+          </div>
+          <div class="level-items">
+            <div class="level-item">AI chatbot provides immediate coping resources and guided exercises</div>
+            <div class="level-item">5-minute guided breathing and grounding techniques</div>
+            <div class="level-item">Curated self-help articles and calming audio playlists</div>
+            <div class="level-item">Anonymous peer support forums open 24/7</div>
+          </div>
+        </div>
+
+        <div class="level-card">
+          <div class="level-header">
+            <div class="level-num">2</div>
+            <div>
+              <div class="level-name">Moderate Risk</div>
+              <div class="level-sub">Recurring thoughts of self-harm without an active plan</div>
+            </div>
+          </div>
+          <div class="level-items">
+            <div class="level-item">Trained human moderator alerted within 10 minutes</div>
+            <div class="level-item">Crisis helpline numbers displayed prominently throughout the session</div>
+            <div class="level-item">Personalized safety planning resources generated</div>
+            <div class="level-item">Option to connect with a volunteer crisis companion</div>
+          </div>
+        </div>
+
+        <div class="level-card danger">
+          <div class="level-header">
+            <div class="level-num">3</div>
+            <div>
+              <div class="level-name">High Risk — Suicidal Ideation</div>
+              <div class="level-sub">Active thoughts with a specific or emerging plan</div>
+            </div>
+          </div>
+          <div class="level-items">
+            <div class="level-item">Crisis counselor connects in under 3 minutes</div>
+            <div class="level-item">Emergency contact notification (only with your prior consent)</div>
+            <div class="level-item">Mandatory compassionate follow-ups at 6 hrs, 24 hrs, and 7 days</div>
+            <div class="level-item">Collaborative safety plan created and stored securely</div>
+            <div class="level-item">Referral pathway to local mental health professionals</div>
+          </div>
+        </div>
+
+        <div class="level-card danger">
+          <div class="level-header">
+            <div class="level-num">4</div>
+            <div>
+              <div class="level-name">Imminent Danger</div>
+              <div class="level-sub">Immediate and present risk to life</div>
+            </div>
+          </div>
+          <div class="level-items">
+            <div class="level-item">Emergency services coordination available with your consent</div>
+            <div class="level-item">Voluntary location sharing to guide first responders</div>
+            <div class="level-item">Continuous real-time engagement until you confirm you are safe</div>
+            <div class="level-item">Crisis team stays on call for 48-hour post-incident period</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- HELPLINES -->
+  <section class="helplines-section">
+    <div class="container">
+      <h2 class="helplines-title">24/7 Crisis Helplines</h2>
+      <p class="helplines-sub">Completely confidential. Always free. No registration required.</p>
+      <div class="helplines-grid">
+        <div class="helpline-card">
+          <div class="helpline-org">Crisis Line</div>
+          <div class="helpline-name">AASRA</div>
+          <div class="helpline-number">91529 87821</div>
+          <p class="helpline-desc">India's leading crisis intervention centre. 24×7 support by trained volunteers.</p>
+          <a href="tel:9152987821" class="btn-call"><i class="fa-solid fa-phone"></i> Call AASRA Now</a>
+        </div>
+        <div class="helpline-card">
+          <div class="helpline-org">Mental Health Helpline</div>
+          <div class="helpline-name">Vandrevala Foundation</div>
+          <div class="helpline-number">1860 266 2345</div>
+          <p class="helpline-desc">24×7 toll-free mental health support in multiple Indian languages.</p>
+          <a href="tel:18602662345" class="btn-call"><i class="fa-solid fa-phone"></i> Call Vandrevala</a>
+        </div>
+        <div class="helpline-card">
+          <div class="helpline-org">Counseling Service</div>
+          <div class="helpline-name">iCall</div>
+          <div class="helpline-number">91529 87821</div>
+          <p class="helpline-desc">Psychosocial helpline by TISS for counseling, support, and referrals.</p>
+          <a href="tel:9152987821" class="btn-call"><i class="fa-solid fa-phone"></i> Call iCall Now</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SELF-HELP TOOLS -->
+  <section class="selfhelp-section">
+    <div class="container">
+      <div class="sec-header center">
+        <span class="section-tag">Immediate Relief</span>
+        <h2 class="section-title">Quick Self-Help Tools</h2>
+      </div>
+      <div class="tools-grid">
+        <div class="tool-card">
+          <div class="tool-icon"><i class="fa-solid fa-heart"></i></div>
+          <h3 class="tool-title">4-7-8 Breathing</h3>
+          <p class="tool-desc">A clinically proven breathing technique that calms your nervous system in under 2 minutes</p>
+          <button class="tool-btn">Start Exercise</button>
+        </div>
+        <div class="tool-card">
+          <div class="tool-icon"><i class="fa-solid fa-hand"></i></div>
+          <h3 class="tool-title">5-4-3-2-1 Grounding</h3>
+          <p class="tool-desc">A sensory grounding technique to anchor you to the present moment when feeling overwhelmed</p>
+          <button class="tool-btn">Start Grounding</button>
+        </div>
+        <div class="tool-card">
+          <div class="tool-icon"><i class="fa-solid fa-lock"></i></div>
+          <h3 class="tool-title">Safety Plan Builder</h3>
+          <p class="tool-desc">Create a personalized crisis safety plan with your trusted contacts and coping strategies</p>
+          <button class="tool-btn">Build My Plan</button>
+        </div>
+        <div class="tool-card">
+          <div class="tool-icon"><i class="fa-solid fa-headphones"></i></div>
+          <h3 class="tool-title">Calming Audio</h3>
+          <p class="tool-desc">Curated nature sounds, music, and guided meditations proven to reduce acute anxiety</p>
+          <button class="tool-btn">Listen Now</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-mini">
+        <div class="footer-logo"><span class="logo-circle"></span> SAKHA</div>
+        <p class="footer-note">If you're in crisis, please reach out. <strong>You matter.</strong></p>
+        <div style="display:flex;gap:14px;">
+          <a href="index.html" style="color:rgba(255,255,255,.7);transition:color .25s" onmouseover="this.style.color='#FF6B35'" onmouseout="this.style.color='rgba(255,255,255,.7)'">Home</a>
+          <a href="features.html" style="color:rgba(255,255,255,.7);transition:color .25s" onmouseover="this.style.color='#FF6B35'" onmouseout="this.style.color='rgba(255,255,255,.7)'">Features</a>
+        </div>
+      </div>
+      <p class="footer-copy">© 2024 Sakha. All rights reserved. · <a href="#" style="color:rgba(255,255,255,.5)">Privacy Policy</a> · <a href="#" style="color:rgba(255,255,255,.5)">Terms</a></p>
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.getElementById('mobileToggle');
+    const menu   = document.getElementById('navMenu');
+    const actions= document.getElementById('navActions');
+    toggle.addEventListener('click', () => {
+      menu.classList.toggle('open');
+      actions.classList.toggle('open');
+    });
+  </script>
+</body>
+</html>

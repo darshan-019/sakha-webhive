@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Sessions — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ─── LIVE SESSION STYLES ─── */
+.live-badge { display:inline-flex; align-items:center; gap:5px; background:var(--red); color:white; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; }
+.live-dot { width:7px; height:7px; background:white; border-radius:50%; animation:blink 1s infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+.session-live-card { background:white; border-radius:var(--radius); padding:18px; border:1px solid var(--border); box-shadow:var(--shadow-sm); position:relative; overflow:hidden; transition:all 0.2s; }
+.session-live-card.alert { border-color:var(--red); }
+.session-live-card.warning { border-color:var(--amber); }
+.session-live-card::before { content:''; position:absolute; top:0;left:0;right:0; height:3px; }
+.session-live-card.alert::before { background:var(--red); }
+.session-live-card.warning::before { background:var(--amber); }
+.session-live-card.normal::before { background:var(--green); }
+.time-elapsed { font-family:'Sora',sans-serif; font-size:24px; font-weight:800; color:var(--navy); }
+.timer-label { font-size:11px; color:var(--text-muted); }
+.interrupt-btn { background:var(--red); color:white; border:none; padding:8px 16px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; }
+.interrupt-btn:hover { background:var(--coral-dark); }
+.no-show-alert { background:var(--red-pale); border:1px solid rgba(232,64,64,0.3); border-radius:8px; padding:10px 14px; font-size:12.5px; color:var(--red); font-weight:600; margin-top:10px; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🧡</div>
+    <div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div>
+  </div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer">
+    <div class="admin-profile">
+      <div class="avatar">RK</div>
+      <div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search sessions..." id="page-search-input" autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" id="alert-btn"><i class="fa-solid fa-exclamation-triangle"></i><div class="notif-dot" id="alert-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Status Bar -->
+    <div class="card" style="padding:16px;">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <span class="live-badge"><div class="live-dot"></div> LIVE MONITORING</span>
+        <span style="font-size:13px;color:var(--text-secondary);">Auto-refreshing every 30 seconds</span>
+        <div style="margin-left:auto;display:flex;gap:8px;">
+          <div class="stat-inline"><span id="live-count" style="font-family:'Sora';font-weight:800;font-size:18px;color:var(--navy);">0</span> <span style="font-size:11px;color:var(--text-muted);">Active</span></div>
+          <div class="stat-inline"><span id="noshow-count" style="font-family:'Sora';font-weight:800;font-size:18px;color:var(--red);">0</span> <span style="font-size:11px;color:var(--text-muted);">No-Show</span></div>
+          <div class="stat-inline"><span id="late-count" style="font-family:'Sora';font-weight:800;font-size:18px;color:var(--amber);">0</span> <span style="font-size:11px;color:var(--text-muted);">Late Join</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Live Sessions Grid -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-play-circle"></i> Ongoing Sessions</div>
+        <button class="btn btn-ghost" onclick="refreshSessions()"><i class="fa-solid fa-sync"></i> Refresh</button>
+      </div>
+      <div class="grid g-2" id="live-sessions-grid" style="gap:16px;"></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Upcoming Sessions -->
+    <div class="card">
+      <div class="card-header"><div class="card-title"><i class="fa-solid fa-clock"></i> Starting Soon (Next 2 Hours)</div></div>
+      <div id="upcoming-sessions"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+// ─── MOCK LIVE SESSION DATA ───
+const LIVE_SESSIONS = [
+  { id: 'S-2846', userId: 'anon_3341', counselorName: 'Dr. Rahul Verma', counselorId: 'c002', type: 'Professional Counseling', startTime: new Date(Date.now()-25*60000), duration: 60, counselorJoined: true, userJoined: true, status: 'normal' },
+  { id: 'S-2850', userId: 'anon_4821', counselorName: 'Dr. Meera Sharma', counselorId: 'c001', type: 'Emergency Session', startTime: new Date(Date.now()-5*60000), duration: 30, counselorJoined: false, userJoined: true, status: 'alert', alertMsg: 'Counselor has NOT joined — user waiting 5 min' },
+  { id: 'S-2851', userId: 'anon_6610', counselorName: 'Dr. Ananya Pillai', counselorId: 'c004', type: 'Student Counseling', startTime: new Date(Date.now()-42*60000), duration: 45, counselorJoined: true, userJoined: true, status: 'warning', alertMsg: 'Session 3 min from scheduled end' },
+];
+
+const UPCOMING = [
+  { id: 'S-2852', userId: 'anon_2281', counselorName: 'Dr. Priya Krishnan', type: 'Group Therapy', startIn: 28, duration: 90 },
+  { id: 'S-2853', userId: 'anon_7203', counselorName: 'Dr. Meera Sharma', type: 'Student Counseling', startIn: 55, duration: 60 },
+  { id: 'S-2854', userId: 'anon_9927', counselorName: 'Dr. Rahul Verma', type: 'First Session', startIn: 90, duration: 60 },
+];
+
+// ─── INIT ───
+
+renderSidebar('live-sessions');
+renderTopbar('<i class="fa-solid fa-play-circle"></i> Real-Time Session Monitoring');
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderLiveSessions();
+  renderUpcomingSessions();
+  updateCounters();
+  // Auto-refresh every 30 seconds
+  setInterval(() => { renderLiveSessions(); updateCounters(); }, 30000);
+});
+
+
+// ─── UPDATE COUNTERS ───
+function updateCounters() {
+  document.getElementById('live-count').textContent = LIVE_SESSIONS.length;
+  document.getElementById('noshow-count').textContent = LIVE_SESSIONS.filter(s => !s.counselorJoined || !s.userJoined).length;
+  document.getElementById('late-count').textContent = LIVE_SESSIONS.filter(s => s.status === 'warning').length;
+}
+
+// ─── RENDER LIVE SESSIONS ───
+function renderLiveSessions() {
+  const grid = document.getElementById('live-sessions-grid');
+  if (!LIVE_SESSIONS.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon"><i class="fa-solid fa-play-circle"></i></div>No active sessions right now</div>';
+    return;
+  }
+
+  grid.innerHTML = LIVE_SESSIONS.map(s => {
+    const elapsed = Math.floor((Date.now() - new Date(s.startTime).getTime()) / 60000);
+    const remaining = Math.max(0, s.duration - elapsed);
+    const pct = Math.min(100, Math.round(elapsed / s.duration * 100));
+
+    return `
+    <div class="session-live-card ${s.status}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:13px;">${s.id}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">${s.type}</div>
+        </div>
+        <span class="live-badge"><div class="live-dot"></div> LIVE</span>
+      </div>
+      <div class="grid g-2" style="margin-bottom:14px;">
+        <div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:2px;">User</div>
+          <div style="font-size:13px;font-weight:600;">${s.userId}</div>
+          <div style="font-size:11px;margin-top:2px;color:${s.userJoined?'var(--green)':'var(--red)'};">${s.userJoined?'<i class="fa-solid fa-check"></i> Joined':'<i class="fa-solid fa-xmark"></i> Not joined'}</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:2px;">Counselor</div>
+          <div style="font-size:13px;font-weight:600;">${s.counselorName.split(' ').slice(-1)}</div>
+          <div style="font-size:11px;margin-top:2px;color:${s.counselorJoined?'var(--green)':'var(--red)'};">${s.counselorJoined?'<i class="fa-solid fa-check"></i> Joined':'<i class="fa-solid fa-xmark"></i> Not joined'}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div><div class="time-elapsed">${String(Math.floor(elapsed/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}</div><div class="timer-label">Elapsed</div></div>
+        <div style="text-align:center;"><div class="time-elapsed" style="font-size:18px;color:${remaining<10?'var(--red)':'var(--navy)'};">${remaining}m</div><div class="timer-label">Remaining</div></div>
+        <div style="text-align:right;"><div class="time-elapsed" style="font-size:18px;">${pct}%</div><div class="timer-label">Complete</div></div>
+      </div>
+      <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:12px;">
+        <div style="width:${pct}%;height:100%;background:${pct>90?'var(--red)':pct>70?'var(--amber)':'var(--green)'};border-radius:3px;transition:width 1s;"></div>
+      </div>
+      ${s.alertMsg ? `<div class="no-show-alert"><i class="fa-solid fa-exclamation-triangle"></i> ${s.alertMsg}</div>` : ''}
+      ${!s.counselorJoined ? '<div class="no-show-alert"><i class="fa-solid fa-exclamation-triangle"></i> No-Show Alert — Counselor not joined</div>' : ''}
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="interrupt-btn" style="flex:1;" onclick="interruptSession('${s.id}')"><i class="fa-solid fa-ban"></i> Emergency Interrupt</button>
+        <button class="btn btn-ghost" style="font-size:12px;" onclick="viewSessionDetail('${s.id}')">View</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── RENDER UPCOMING ───
+function renderUpcomingSessions() {
+  document.getElementById('upcoming-sessions').innerHTML = UPCOMING.map(s => `
+  <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);">
+    <div style="background:var(--blue-pale);width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;"><i class="fa-solid fa-play-circle"></i></div>
+    <div style="flex:1;">
+      <div style="font-weight:700;font-size:13px;">${s.id} — ${s.type}</div>
+      <div style="font-size:11.5px;color:var(--text-muted);">${s.userId} · ${s.counselorName}</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:13px;color:${s.startIn<30?'var(--amber)':'var(--navy)'};">In ${s.startIn} min</div>
+      <div style="font-size:11px;color:var(--text-muted);">${s.duration} min session</div>
+    </div>
+  </div>`).join('');
+}
+
+// ─── INTERRUPT SESSION ───
+function interruptSession(sessionId) {
+  Modal.show(
+    '<i class="fa-solid fa-ban"></i> Emergency Interrupt',
+    `This will immediately terminate session ${sessionId} and notify both parties. Use only in emergencies.`,
+    `<div style="background:var(--red-pale);padding:12px;border-radius:8px;font-size:12.5px;color:var(--red);">
+       <i class="fa-solid fa-exclamation-triangle"></i> This action cannot be undone. Both the user and counselor will receive an alert.
+     </div>`,
+    [{ label: '<i class="fa-solid fa-ban"></i> Interrupt Now', cls: 'btn-primary', action: `confirmInterrupt('${sessionId}')` }]
+  );
+}
+
+// ─── CONFIRM INTERRUPT ───
+function confirmInterrupt(sessionId) {
+  Modal.close();
+  logAdminAction('Session Interrupted', sessionId, 'Emergency interrupt by admin');
+  createAdminAlert('critical', `Session ${sessionId} was interrupted by admin`);
+  Toast.success(`Session ${sessionId} interrupted. Both parties notified.`);
+}
+
+// ─── VIEW SESSION DETAIL ───
+function viewSessionDetail(id) { window.location.href = 'sessions.html'; }
+
+// ─── REFRESH ───
+function refreshSessions() {
+  renderLiveSessions();
+  updateCounters();
+  Toast.success('Sessions refreshed');
+}
+
+// ─── SEARCH: Live sessions filter ───
+document.addEventListener('DOMContentLoaded', function() {
+  const inp = document.getElementById('page-search-input');
+  if (!inp) return;
+  inp.addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#live-sessions-grid .session-live-card').forEach(card => {
+      card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+    document.querySelectorAll('#upcoming-sessions > div').forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+});
+
+</script>
+</body>
+</html>

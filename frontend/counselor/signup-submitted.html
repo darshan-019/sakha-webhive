@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Application Submitted — Sakha</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#FFF8F3;--card:#FFFFFF;--text:#2D3142;--muted:#6B7280;--coral:#FF6B35;--coral-glow:rgba(255,107,53,.18);--green:#10B981;--border:rgba(45,49,66,.12);}
+    *{box-sizing:border-box} body{margin:0;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+    .card{max-width:560px;width:100%;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 18px 60px rgba(45,49,66,.12);padding:28px;}
+    .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--coial);background:var(--coral-glow);padding:6px 12px;border-radius:999px;margin-bottom:14px;}
+    .title{font-family:'Sora',sans-serif;font-weight:700;font-size:22px;margin:6px 0 8px;}
+    .sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 16px;}
+    .ok{display:flex;align-items:center;gap:8px;color:var(--green);font-weight:700;font-size:14px;margin:10px 0 18px;}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{padding:12px 14px;border-radius:10px;border:1.5px solid var(--border);background:white;color:var(--text);font-weight:700;cursor:pointer}
+    .btn.primary{background:linear-gradient(135deg,var(--coral),#E55A2B);color:white;border:none;box-shadow:0 12px 26px var(--coral-glow)}
+    .tip{font-size:12px;color:var(--muted);margin-top:10px}
+  </style>
+  <script>
+    function goHome(){ window.location.href = '../home/index.html'; }
+    function openAdmin(){ window.open('../admin/pages/counselors.html','_blank'); }
+  </script>
+  </head>
+<body>
+  <div class="card">
+    <div class="badge">Submitted for Review</div>
+    <div class="title">Thank you for applying as a Counselor</div>
+    <p class="sub">Your application has been received. Our admin team will verify your credentials soon. You will receive an email with the decision or further instructions.</p>
+    <div class="ok">✓ Application status: Pending review</div>
+    <div class="row"><button class="btn primary" onclick="goHome()">Back to Home</button></div>
+    <p class="tip">Our team will email you once your verification is complete.</p>
+  </div>
+</body>
+</html>

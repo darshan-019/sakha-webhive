@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sakha — Crisis Alerts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/styles.css"/>
+  <style>
+    :root{--brand-orange:#FF6B35;--brand-orange-soft:#FFE8D6;--deep:#1A1A2E;--surface:#F8F4F0;--card:#FFFFFF;--text-primary:#1A1A2E;--text-secondary:#6B6B7B;--text-muted:#A0A0B0;--green:#2ECC71;--green-soft:#E8F8EF;--yellow:#F5C518;--yellow-soft:#FEF9E7;--red:#E74C3C;--red-soft:#FDEDEC;--blue:#3498DB;--blue-soft:#EBF5FB;--border:#EDE9E4;--shadow-sm:0 2px 8px rgba(26,26,46,0.06);--shadow-md:0 8px 24px rgba(26,26,46,0.10);--shadow-lg:0 16px 48px rgba(26,26,46,0.14);--radius:16px;--radius-sm:10px;--sidebar-w:260px;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-primary);min-height:100vh;display:flex;overflow-x:hidden;}
+    .sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--deep);display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:100;padding:0 0 24px;}
+    .sidebar-logo{display:flex;align-items:center;gap:10px;padding:28px 24px 24px;border-bottom:1px solid rgba(255,255,255,0.07);}
+    .logo-orb{width:36px;height:36px;background:var(--brand-orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:white;flex-shrink:0;}
+    .logo-wordmark{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:white;letter-spacing:2px;}
+    .logo-sub{font-size:10px;color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase;margin-top:1px;}
+    .sidebar-section-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.25);padding:20px 24px 8px;}
+    .sidebar-nav{flex:1;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;font-size:14px;font-weight:500;color:rgba(255,255,255,0.55);cursor:pointer;transition:all 0.2s;text-decoration:none;position:relative;}
+    .nav-item:hover{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.05);}
+    .nav-item.active{color:white;background:rgba(255,107,53,0.18);}
+    .nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand-orange);border-radius:0 2px 2px 0;}
+    .nav-icon{width:18px;height:18px;opacity:0.7;flex-shrink:0;}
+    .nav-item.active .nav-icon{opacity:1;}
+    .nav-badge{margin-left:auto;background:var(--brand-orange);color:white;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+    .sidebar-footer{padding:16px 24px 0;border-top:1px solid rgba(255,255,255,0.07);}
+    .counselor-card{display:flex;align-items:center;gap:12px;}
+    .counselor-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--brand-orange),#E8461E);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:white;flex-shrink:0;}
+    .counselor-info{flex:1;min-width:0;}
+    .counselor-name{font-size:13px;font-weight:600;color:white;}
+    .counselor-status{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,0.4);margin-top:1px;}
+    .status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+    .logout-btn{margin-top:12px;width:100%;display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.45);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .18s;}
+    .logout-btn:hover{background:rgba(239,68,68,0.15);color:#FCA5A5;border-color:rgba(239,68,68,0.3);}
+    .main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column;}
+    .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:50;}
+    .topbar-left{flex:1;}
+    .topbar-left h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;}
+    .topbar-left p{font-size:12px;color:var(--text-muted);margin-top:1px;}
+    .icon-btn{width:38px;height:38px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;position:relative;}
+    .icon-btn:hover{background:var(--brand-orange-soft);border-color:var(--brand-orange);}
+    .notif-dot{width:8px;height:8px;background:var(--red);border-radius:50%;position:absolute;top:6px;right:6px;border:1.5px solid white;}
+    .page-content{padding:28px 32px 40px;flex:1;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.6;transform:scale(1.2);}}
+
+    /* ACTIVE ALERTS BANNER */
+    .crisis-banner{background:linear-gradient(135deg,#C0392B,var(--red));border-radius:var(--radius);padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;gap:16px;animation:fadeUp 0.3s ease;}
+    .crisis-banner-icon{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;animation:pulse 2s infinite;}
+    .crisis-banner-text h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:white;margin-bottom:3px;}
+    .crisis-banner-text p{font-size:13px;color:rgba(255,255,255,0.85);}
+    .crisis-banner-actions{margin-left:auto;display:flex;gap:8px;}
+    .banner-btn{padding:8px 16px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;}
+    .banner-btn-white{background:white;color:var(--red);}
+    .banner-btn-outline{background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);}
+
+    /* LAYOUT */
+    .crisis-layout{display:grid;grid-template-columns:1fr 320px;gap:20px;}
+    .left-col{display:flex;flex-direction:column;gap:20px;}
+    .right-col{display:flex;flex-direction:column;gap:20px;}
+
+    /* CARD */
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;animation:fadeUp 0.35s ease;}
+    .card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 13px;border-bottom:1px solid var(--border);}
+    .card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+    .card-action{font-size:12px;font-weight:600;color:var(--brand-orange);cursor:pointer;text-decoration:none;}
+
+    /* ALERT CARD */
+    .alert-card{border-radius:var(--radius);border:1px solid;padding:20px;margin-bottom:14px;animation:fadeUp 0.35s ease;}
+    .alert-card:last-child{margin-bottom:0;}
+    .alert-card.high{background:var(--red-soft);border-color:rgba(231,76,60,0.4);}
+    .alert-card.medium{background:var(--yellow-soft);border-color:rgba(245,197,24,0.4);}
+    .alert-card.resolved{background:var(--green-soft);border-color:rgba(46,204,113,0.3);opacity:0.8;}
+    .alert-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;}
+    .alert-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:white;flex-shrink:0;}
+    .alert-info{flex:1;}
+    .alert-name{font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:2px;}
+    .alert-meta{font-size:12px;color:var(--text-secondary);}
+    .alert-level-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;}
+    .level-high{background:var(--red);color:white;}
+    .level-medium{background:var(--yellow);color:white;}
+    .level-resolved{background:var(--green);color:white;}
+    .alert-trigger{background:rgba(255,255,255,0.6);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:12px;font-size:13px;color:var(--text-secondary);line-height:1.5;border-left:3px solid var(--red);}
+    .alert-card.medium .alert-trigger{border-left-color:var(--yellow);}
+    .alert-trigger strong{color:var(--text-primary);}
+    .alert-ai-detect{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:12px;}
+    .ai-dot{width:8px;height:8px;border-radius:50%;background:var(--brand-orange);animation:pulse 2s infinite;}
+    .alert-actions{display:flex;gap:8px;flex-wrap:wrap;}
+    .action-btn{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+    .action-btn-red{background:var(--red);color:white;}
+    .action-btn-red:hover{background:#C0392B;}
+    .action-btn-outline{background:rgba(255,255,255,0.7);color:var(--text-primary);border:1px solid rgba(0,0,0,0.1);}
+    .action-btn-outline:hover{background:white;}
+    .action-btn-green{background:var(--green);color:white;}
+    .action-btn-green:hover{background:#27AE60;}
+    .alert-timeline{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.4);}
+    .timeline-entry{display:flex;align-items:flex-start;gap:8px;font-size:12px;}
+    .tl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+    .tl-text{color:var(--text-secondary);}
+    .tl-time{color:var(--text-muted);white-space:nowrap;margin-left:auto;}
+
+    /* SAFETY PLAN FORM */
+    .form-body{padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px;}
+    .form-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:4px;}
+    .form-input{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text-primary);background:var(--surface);outline:none;transition:border-color 0.2s;}
+    .form-input:focus{border-color:var(--brand-orange);}
+    textarea.form-input{resize:none;min-height:70px;}
+    .btn-save{background:var(--brand-orange);color:white;border:none;border-radius:var(--radius-sm);padding:10px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;width:100%;margin-top:4px;}
+    .btn-save:hover{background:#E8561F;}
+
+    /* HELPLINES */
+    .helpline-list{padding:8px 0;}
+    .helpline-item{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--border);}
+    .helpline-item:last-child{border-bottom:none;}
+    .helpline-icon{width:32px;height:32px;border-radius:8px;background:var(--red-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .helpline-info{flex:1;}
+    .helpline-name{font-size:13px;font-weight:600;}
+    .helpline-num{font-size:11px;color:var(--text-muted);margin-top:1px;}
+    .helpline-call{font-size:11px;font-weight:700;color:var(--red);cursor:pointer;}
+
+    /* STATS */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+    .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow-sm);}
+    .stat-label-sm{font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;}
+    .stat-value{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;line-height:1;}
+    .stat-change{font-size:11px;font-weight:600;margin-top:4px;}
+    .stat-change.up{color:var(--green)}.stat-change.neutral{color:var(--text-muted)}.stat-change.down{color:var(--red)}
+
+    ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+  </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="logo-orb">◉</div><div><div class="logo-wordmark">SAKHA</div><div class="logo-sub">Counselor Portal</div></div></div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Main</div>
+        <a href="counselor-dashboard.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a href="clients.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      My Clients
+      <span class="nav-badge">18</span>
+    </a>
+    <a href="sessions.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Sessions
+    </a>
+    <a href="chat.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Chat
+      <span class="nav-badge">3</span>
+    </a>
+    <a href="video-call.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      Video Call
+    </a>
+    <a href="crisis-alerts.html" class="nav-item active">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Crisis Alerts
+      <span class="nav-badge" style="background:var(--red)">2</span>
+    </a>
+    <div class="sidebar-section-label">Account</div>
+    <a href="profile.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>My Profile</a>
+    <a href="settings.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M2 12h2M20 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/></svg>Settings</a>
+  </nav>
+  <div class="sidebar-footer"><div class="counselor-card"><div class="counselor-avatar">DR</div><div class="counselor-info"><div class="counselor-name">Dr. Riya Sharma</div><div class="counselor-status"><div class="status-dot"></div>Available</div></div></div><button class="logout-btn" onclick="handleLogout()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log Out</button></div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left"><h2>Crisis Alerts</h2><p>AI-detected distress signals requiring your attention</p></div>
+    <div class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6B7B" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-dot"></span></div>
+  </header>
+
+  <div class="page-content">
+
+    <!-- ACTIVE CRISIS BANNER -->
+    <div class="crisis-banner">
+      <div class="crisis-banner-icon">🚨</div>
+      <div class="crisis-banner-text">
+        <h3>2 Active Crisis Alerts Require Your Attention</h3>
+        <p>Rohan Kumar (High) and Sneha Rao (Medium) have been flagged by Sakha AI. Please review and respond.</p>
+      </div>
+      <div class="crisis-banner-actions">
+        <button class="banner-btn banner-btn-white" onclick="document.getElementById('alert-rk').scrollIntoView({behavior:'smooth'})">View Alerts</button>
+        <button class="banner-btn banner-btn-outline" onclick="alert('Emergency protocol activated. Contacting supervisor.')">Emergency Protocol</button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label-sm">Active Alerts</div><div class="stat-value" style="color:var(--red)">2</div><div class="stat-change down">Needs response</div></div>
+      <div class="stat-card"><div class="stat-label-sm">Resolved Today</div><div class="stat-value" style="color:var(--green)">1</div><div class="stat-change up">↑ Good progress</div></div>
+      <div class="stat-card"><div class="stat-label-sm">Avg Response Time</div><div class="stat-value">18m</div><div class="stat-change neutral">Target: &lt; 30 min</div></div>
+      <div class="stat-card"><div class="stat-label-sm">This Month</div><div class="stat-value">7</div><div class="stat-change neutral">Total alerts</div></div>
+    </div>
+
+    <div class="crisis-layout">
+      <div class="left-col">
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:4px;">Active Alerts</div>
+
+        <!-- HIGH ALERT: ROHAN -->
+        <div class="alert-card high" id="alert-rk">
+          <div class="alert-top">
+            <div class="alert-avatar" style="background:linear-gradient(135deg,#FF6B35,#C84B1A)">RK</div>
+            <div class="alert-info">
+              <div class="alert-name">Rohan Kumar <span style="font-size:11px;font-weight:400;color:var(--text-muted)">#R112</span></div>
+              <div class="alert-meta">Flagged by Sakha AI · 8:04 AM today · Depression track · Session 1</div>
+            </div>
+            <span class="alert-level-badge level-high">🔴 HIGH RISK</span>
+          </div>
+          <div class="alert-ai-detect">
+            <div class="ai-dot"></div>
+            Sakha AI detected crisis indicators in chat at 8:04 AM — escalated to counselor immediately
+          </div>
+          <div class="alert-trigger">
+            <strong>Trigger message (AI Chat):</strong> "I've been having a really hard time today. I don't see the point anymore. Nothing feels like it matters. I haven't eaten or slept in 2 days. I just feel completely hopeless."
+          </div>
+          <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">AI Risk Indicators Detected:</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+            <span style="padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;background:var(--red);color:white">Hopelessness</span>
+            <span style="padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;background:var(--red);color:white">Passive SI signals</span>
+            <span style="padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(231,76,60,0.2);color:var(--red)">Not eating/sleeping</span>
+            <span style="padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(231,76,60,0.2);color:var(--red)">Social withdrawal</span>
+          </div>
+          <div class="alert-actions">
+            <button class="action-btn action-btn-red" onclick="openModal('rk')">📞 Contact Client Now</button>
+            <button class="action-btn action-btn-outline" onclick="alert('Safety plan opened')">📋 Open Safety Plan</button>
+            <button class="action-btn action-btn-outline" onclick="window.location.href='messages.html'">💬 Send Message</button>
+            <button class="action-btn action-btn-outline" onclick="alert('Supervisor notified')">👤 Notify Supervisor</button>
+          </div>
+          <div class="alert-timeline">
+            <div class="timeline-entry"><div class="tl-dot" style="background:var(--red)"></div><div class="tl-text">Sakha AI detected crisis indicators in chat</div><div class="tl-time">8:04 AM</div></div>
+            <div class="timeline-entry"><div class="tl-dot" style="background:var(--brand-orange)"></div><div class="tl-text">AI provided immediate coping support &amp; asked client to stay safe</div><div class="tl-time">8:05 AM</div></div>
+            <div class="timeline-entry"><div class="tl-dot" style="background:var(--yellow)"></div><div class="tl-text">Alert escalated to Dr. Riya Sharma</div><div class="tl-time">8:05 AM</div></div>
+            <div class="timeline-entry"><div class="tl-dot" style="background:var(--border)"></div><div class="tl-text" style="font-weight:700">⏳ Awaiting counselor response</div><div class="tl-time">Now</div></div>
+          </div>
+        </div>
+
+        <!-- MEDIUM ALERT: SNEHA -->
+        <div class="alert-card medium">
+          <div class="alert-top">
+            <div class="alert-avatar" style="background:linear-gradient(135deg,#E74C3C,#922B21)">SR</div>
+            <div class="alert-info">
+              <div class="alert-name">Sneha Rao <span style="font-size:11px;font-weight:400;color:var(--text-muted)">#S203</span></div>
+              <div class="alert-meta">Flagged by Sakha AI · Yesterday 11:45 PM · PTSD track · Session 12</div>
+            </div>
+            <span class="alert-level-badge level-medium">🟡 MEDIUM RISK</span>
+          </div>
+          <div class="alert-ai-detect">
+            <div class="ai-dot" style="background:var(--yellow)"></div>
+            Sakha AI detected elevated distress in late-night journal entry — medium risk escalation
+          </div>
+          <div class="alert-trigger" style="border-left-color:var(--yellow)">
+            <strong>Trigger (Journal Entry):</strong> "Had the nightmare again tonight. I can't stop seeing it. I tried the container exercise but it didn't work this time. I feel like I'll never be okay. Why is this happening again after things were getting better?"
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+            <span style="padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;background:var(--yellow);color:white">PTSD flashback</span>
+            <span style="padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(245,197,24,0.25);color:#C8A000">Hopeless thoughts</span>
+            <span style="padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(245,197,24,0.25);color:#C8A000">Late-night distress</span>
+          </div>
+          <div class="alert-actions">
+            <button class="action-btn action-btn-outline" onclick="window.location.href='messages.html'">💬 Check In via Message</button>
+            <button class="action-btn action-btn-outline" onclick="alert('Note added to case file')">📝 Add Clinical Note</button>
+            <button class="action-btn action-btn-green" onclick="resolveAlert(this)">✓ Mark Resolved</button>
+          </div>
+          <div class="alert-timeline">
+            <div class="timeline-entry"><div class="tl-dot" style="background:var(--yellow)"></div><div class="tl-text">Elevated distress detected in journal entry</div><div class="tl-time">11:45 PM</div></div>
+            <div class="timeline-entry"><div class="tl-dot" style="background:var(--brand-orange)"></div><div class="tl-text">Sakha AI offered grounding exercises and helpline resources</div><div class="tl-time">11:46 PM</div></div>
+            <div class="timeline-entry"><div class="tl-dot" style="background:var(--border)"></div><div class="tl-text" style="font-weight:700">⏳ Awaiting counselor follow-up</div><div class="tl-time">Today</div></div>
+          </div>
+        </div>
+
+        <!-- RESOLVED -->
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:4px;margin-top:8px;">Resolved Today</div>
+        <div class="alert-card resolved">
+          <div class="alert-top">
+            <div class="alert-avatar" style="background:linear-gradient(135deg,#3498DB,#1A6DAB)">AM</div>
+            <div class="alert-info">
+              <div class="alert-name">Ananya Mehta <span style="font-size:11px;font-weight:400;color:var(--text-muted)">#A041</span></div>
+              <div class="alert-meta">Resolved by Dr. Riya Sharma · 7 Mar 2026 9:00 AM</div>
+            </div>
+            <span class="alert-level-badge level-resolved">✓ RESOLVED</span>
+          </div>
+          <div class="alert-trigger" style="border-left-color:var(--green)">
+            <strong>Original trigger:</strong> "I had a panic attack during class today. I'm really scared."<br/>
+            <strong>Resolution:</strong> Counselor contacted client, conducted emergency 20-min session. Safety confirmed. Crisis plan reviewed. Client stable.
+          </div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <!-- SAFETY PLAN QUICK FORM -->
+        <div class="card">
+          <div class="card-head"><span class="card-title">Document Crisis Response</span></div>
+          <div class="form-body">
+            <div>
+              <div class="form-label">Client</div>
+              <select class="form-input"><option>Rohan Kumar (#R112) — HIGH</option><option>Sneha Rao (#S203) — MEDIUM</option></select>
+            </div>
+            <div>
+              <div class="form-label">Response Action Taken</div>
+              <select class="form-input">
+                <option>Phone/Video contact with client</option>
+                <option>Safety plan reviewed with client</option>
+                <option>Emergency services contacted</option>
+                <option>Supervisor/peer consultation</option>
+                <option>Referral to higher level of care</option>
+                <option>Message sent — monitoring</option>
+              </select>
+            </div>
+            <div>
+              <div class="form-label">Risk Assessment</div>
+              <select class="form-input">
+                <option>Safe — no plan or intent</option>
+                <option>Passive ideation — monitoring</option>
+                <option>Active ideation — plan in place</option>
+                <option>Immediate danger — services called</option>
+              </select>
+            </div>
+            <div>
+              <div class="form-label">Clinical Notes</div>
+              <textarea class="form-input" placeholder="Document your assessment, client response, and follow-up plan…" rows="4"></textarea>
+            </div>
+            <div>
+              <div class="form-label">Follow-Up Date</div>
+              <input class="form-input" type="datetime-local" value="2026-03-08T09:00"/>
+            </div>
+            <button class="btn-save" onclick="alert('Crisis response documented and saved to case file.')">Save Crisis Documentation</button>
+          </div>
+        </div>
+
+        <!-- INDIAN CRISIS HELPLINES -->
+        <div class="card">
+          <div class="card-head"><span class="card-title">Indian Crisis Helplines</span></div>
+          <div class="helpline-list">
+            <div class="helpline-item">
+              <div class="helpline-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E74C3C" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16z"/></svg></div>
+              <div class="helpline-info"><div class="helpline-name">iCall (TISS)</div><div class="helpline-num">9152987821 · Mon–Sat 8am–10pm</div></div>
+              <a href="tel:9152987821" class="helpline-call">Call →</a>
+            </div>
+            <div class="helpline-item">
+              <div class="helpline-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E74C3C" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16z"/></svg></div>
+              <div class="helpline-info"><div class="helpline-name">Vandrevala Foundation</div><div class="helpline-num">1860-2662-345 · 24/7</div></div>
+              <a href="tel:18602662345" class="helpline-call">Call →</a>
+            </div>
+            <div class="helpline-item">
+              <div class="helpline-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E74C3C" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16z"/></svg></div>
+              <div class="helpline-info"><div class="helpline-name">AASRA</div><div class="helpline-num">9820466627 · 24/7</div></div>
+              <a href="tel:9820466627" class="helpline-call">Call →</a>
+            </div>
+            <div class="helpline-item">
+              <div class="helpline-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E74C3C" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16z"/></svg></div>
+              <div class="helpline-info"><div class="helpline-name">Emergency Services</div><div class="helpline-num">112 · Police/Ambulance</div></div>
+              <a href="tel:112" class="helpline-call">Call →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+function resolveAlert(btn) {
+  const card = btn.closest('.alert-card');
+  card.classList.remove('medium','high');
+  card.classList.add('resolved');
+  const badge = card.querySelector('.alert-level-badge');
+  badge.className = 'alert-level-badge level-resolved';
+  badge.textContent = '✓ RESOLVED';
+  btn.style.display = 'none';
+  alert('Alert marked as resolved and documented in case file.');
+}
+function openModal(client){
+  alert(`Initiating contact with ${client === 'rk' ? 'Rohan Kumar' : 'Sneha Rao'}. Please use your registered counselor phone line or the Sakha secure video call system.`);
+}
+function handleLogout(){try{localStorage.removeItem('sakha_user_session');}catch{}window.location.href='/frontend/home/index.html';}
+</script>
+</body>
+</html>

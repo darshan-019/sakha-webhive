@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing Control — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">🧡</div><div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div></div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer"><div class="admin-profile"><div class="avatar">RK</div><div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div></div></div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="pricing-search" placeholder="Search plans or counselors..." autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+  <div class="content">
+
+    <div class="grid g-4">
+      <div class="stat-card coral"><div class="stat-icon coral"><i class="fa-solid fa-indian-rupee-sign"></i></i></div><div class="stat-value" id="stat-avg">₹840</div><div class="stat-label">Avg Session Price</div><div class="stat-change up">After discounts</div></div>
+      <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-graduation-cap"></i></div><div class="stat-value">25%</div><div class="stat-label">Student Discount</div><div class="stat-change up">Global default</div></div>
+      <div class="stat-card blue"><div class="stat-icon blue"><i class="fa-solid fa-money-bill-wave"></i></div><div class="stat-value" id="stat-fee">₹150</div><div class="stat-label">Platform Service Fee</div></div>
+      <div class="stat-card amber"><div class="stat-icon amber"><i class="fa-solid fa-hand-holding-dollar"></i></div><div class="stat-value">Free</div><div class="stat-label">Emergency Sessions</div><div class="stat-change up">BPL/Scholarship too</div></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="grid g-2">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-tag"></i> Category-Based Pricing</div>
+        <div class="card-sub">Set prices for each counseling category</div>
+        <div class="divider"></div>
+        <div id="category-pricing"></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;" onclick="saveCategoryPricing()">Save Category Pricing</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-globe"></i> Global Pricing Controls</div>
+        <div class="card-sub">Platform-wide pricing overrides</div>
+        <div class="divider"></div>
+        <div class="form-group">
+          <label class="form-label">Platform Service Fee (₹)</label>
+          <input class="form-input" id="g-platform-fee" type="number">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Minimum Counseling Cost (₹)</label>
+          <input class="form-input" id="g-min-cost" type="number">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Default Student Discount (%)</label>
+          <input class="form-input" id="g-student-discount" type="number">
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+            Student Discount Toggle (Global ON/OFF)
+            <div class="toggle" id="student-discount-toggle"></div>
+          </label>
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+            BPL / Scholarship Free Sessions
+            <div class="toggle" id="bpl-toggle"></div>
+          </label>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="saveGlobalPricing()">Save Global Config</button>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-user-md"></i> Counselor Rate Management</div>
+      <div class="card-sub">Update individual counselor rates</div>
+      <div class="table-container"><table class="data-table" style="margin-top:12px;">
+        <thead><tr><th>Counselor</th><th>Specialization</th><th>Current Rate</th><th>Student Discount</th><th>Effective Student Rate</th><th>Actions</th></tr></thead>
+        <tbody id="counselor-rates"></tbody>
+      </table></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- ─── SMART PRICING ENGINE (Feature 3) ─── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-brain"></i> Smart Pricing Engine</div>
+        <button class="btn btn-primary" onclick="saveSmartPricing()">Save Smart Rules</button>
+      </div>
+      <div class="card-sub" style="margin-bottom:16px;">Demand-based pricing, surcharges, experience multipliers, and scholarship mode</div>
+      <div class="grid g-2" style="gap:16px;margin-bottom:16px;">
+        <div>
+          <label class="form-label">Demand Multiplier (1.0 = no surge)</label>
+          <input class="form-input" id="smart-demand" type="number" min="1" max="2" step="0.05" value="1.15">
+        </div>
+        <div>
+          <label class="form-label">Urgent Session Surcharge (₹)</label>
+          <input class="form-input" id="smart-urgent" type="number" min="0" value="500">
+        </div>
+        <div>
+          <label class="form-label">Scholarship Discount (%)</label>
+          <input class="form-input" id="smart-scholarship" type="number" min="0" max="100" value="60">
+        </div>
+        <div>
+          <label class="form-label">Sliding Fee Minimum (₹)</label>
+          <input class="form-input" id="smart-slidingmin" type="number" min="0" value="200">
+        </div>
+      </div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;">
+          <div class="toggle" id="toggle-freeFirst" onclick="this.classList.toggle('on')"></div> Free First Session
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;">
+          <div class="toggle on" id="toggle-sliding" onclick="this.classList.toggle('on')"></div> Sliding Fee Scale
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;">
+          <div class="toggle on" id="toggle-student" onclick="this.classList.toggle('on')"></div> Student Mode Active
+        </label>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title" style="margin-bottom:12px;"><i class="fa-solid fa-calculator"></i> Dynamic Price Calculator</div>
+      <div class="grid g-3" style="gap:12px;margin-bottom:12px;">
+        <div><label class="form-label">Base Rate (₹)</label><input class="form-input" id="calc-base" type="number" value="800" oninput="runCalc()"></div>
+        <div><label class="form-label">Counselor Experience (yrs)</label><input class="form-input" id="calc-exp" type="number" value="8" oninput="runCalc()"></div>
+        <div><label class="form-label">Session Type</label>
+          <select class="form-input" id="calc-type" onchange="runCalc()" style="padding:10px;border-radius:8px;border:1px solid var(--border);font-family:inherit;">
+            <option value="normal">Regular</option><option value="urgent">Urgent</option><option value="emergency">Emergency</option>
+          </select>
+        </div>
+        <div><label class="form-label">User Type</label>
+          <select class="form-input" id="calc-user" onchange="runCalc()" style="padding:10px;border-radius:8px;border:1px solid var(--border);font-family:inherit;">
+            <option value="general">General</option><option value="student">Student</option><option value="scholarship">Scholarship</option><option value="first">First Session</option>
+          </select>
+        </div>
+      </div>
+      <div id="calc-result" style="background:var(--navy);color:white;border-radius:10px;padding:16px;font-size:13px;"></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="grid g-2">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-chart-bar"></i> Revenue by Category</div>
+        <div class="card-sub">Session revenue breakdown</div>
+        <div class="chart-wrap" style="height:200px;"><canvas id="revenueChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-chart-line"></i> Discount Impact</div>
+        <div class="card-sub">How discounts affect revenue</div>
+        <div class="chart-wrap" style="height:200px;"><canvas id="discountChart"></canvas></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+renderSidebar('pricing');
+renderTopbar('Counseling Pricing Control');
+
+function loadPricing() {
+  const pricing = SakhaDB.get('pricing');
+  document.getElementById('g-platform-fee').value = pricing.platformFee;
+  document.getElementById('g-min-cost').value = pricing.minimumCost;
+  document.getElementById('g-student-discount').value = pricing.studentRate;
+  document.getElementById('stat-fee').textContent = '₹' + pricing.platformFee;
+  if (pricing.studentDiscountEnabled) document.getElementById('student-discount-toggle').classList.add('on');
+  if (pricing.bplFreeSessionsEnabled) document.getElementById('bpl-toggle').classList.add('on');
+
+  // Category pricing
+  const cats = pricing.categories;
+  document.getElementById('category-pricing').innerHTML = Object.entries(cats).map(([key, cat]) => `
+    <div style="background:var(--cream);border-radius:10px;padding:14px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div>
+          <div style="font-size:13px;font-weight:700;">${cat.name}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">Category: ${key}</div>
+        </div>
+        <div class="toggle ${cat.enabled ? 'on' : ''}" data-cat="${key}"></div>
+      </div>
+      <div class="grid g-2" style="gap:10px;">
+        <div>
+          <label class="form-label">Base Rate (₹)</label>
+          <input class="form-input" id="cat-rate-${key}" type="number" value="${cat.baseRate}">
+        </div>
+        <div>
+          <label class="form-label">Discount (%)</label>
+          <input class="form-input" id="cat-discount-${key}" type="number" value="${cat.discount}" ${key === 'emergency' ? 'disabled' : ''}>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function saveCategoryPricing() {
+  const pricing = SakhaDB.get('pricing');
+  Object.keys(pricing.categories).forEach(key => {
+    const rate = parseInt(document.getElementById(`cat-rate-${key}`)?.value) || 0;
+    const discount = parseInt(document.getElementById(`cat-discount-${key}`)?.value) || 0;
+    pricing.categories[key].baseRate = rate;
+    pricing.categories[key].discount = discount;
+  });
+  SakhaDB.set('pricing', pricing);
+  Toast.success('Category pricing saved!');
+}
+
+function saveGlobalPricing() {
+  const pricing = SakhaDB.get('pricing');
+  pricing.platformFee = parseInt(document.getElementById('g-platform-fee').value);
+  pricing.minimumCost = parseInt(document.getElementById('g-min-cost').value);
+  pricing.studentRate = parseInt(document.getElementById('g-student-discount').value);
+  pricing.studentDiscountEnabled = document.getElementById('student-discount-toggle').classList.contains('on');
+  pricing.bplFreeSessionsEnabled = document.getElementById('bpl-toggle').classList.contains('on');
+  SakhaDB.set('pricing', pricing);
+  document.getElementById('stat-fee').textContent = '₹' + pricing.platformFee;
+  Toast.success('Global pricing configuration saved!');
+}
+
+function renderCounselorRates() {
+  const counselors = SakhaDB.get('counselors').filter(c => c.status === 'verified');
+  const pricing = SakhaDB.get('pricing');
+  document.getElementById('counselor-rates').innerHTML = counselors.map(c => {
+    const effectiveRate = c.studentDiscount > 0
+      ? Math.round(c.rate * (1 - c.studentDiscount / 100))
+      : c.rate;
+    return `<tr>
+      <td><strong>${c.name}</strong></td>
+      <td style="font-size:12px;color:var(--text-muted);">${c.specialization.split('·')[0]}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:14px;">₹</span>
+          <input class="form-input" id="rate-${c.id}" value="${c.rate}" type="number" style="width:80px;padding:6px 10px;">
+        </div>
+      </td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input class="form-input" id="disc-${c.id}" value="${c.studentDiscount}" type="number" style="width:60px;padding:6px 10px;">
+          <span>%</span>
+        </div>
+      </td>
+      <td><strong style="color:var(--green);">₹${effectiveRate.toLocaleString()}/hr</strong></td>
+      <td><button class="btn btn-primary btn-sm" onclick="updateCounselorRate('${c.id}')">Update</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function updateCounselorRate(id) {
+  const rate = parseInt(document.getElementById(`rate-${id}`).value);
+  const discount = parseInt(document.getElementById(`disc-${id}`).value);
+  SakhaDB.update('counselors', id, { rate, studentDiscount: discount });
+  renderCounselorRates();
+  Toast.success('Counselor rate updated!');
+}
+
+loadPricing();
+renderCounselorRates();
+
+// ─── SMART PRICING ENGINE ───
+// Load existing smart pricing rules into the form
+function loadSmartPricingForm() {
+  const rules = JSON.parse(localStorage.getItem('pricingRules') || 'null') || {};
+  if (rules.demandMultiplier) document.getElementById('smart-demand').value = rules.demandMultiplier;
+  if (rules.urgentSurcharge !== undefined) document.getElementById('smart-urgent').value = rules.urgentSurcharge;
+  if (rules.scholarshipDiscount) document.getElementById('smart-scholarship').value = Math.round(rules.scholarshipDiscount * 100);
+  if (rules.slidingFeeMin) document.getElementById('smart-slidingmin').value = rules.slidingFeeMin;
+  if (rules.freeFirstSession) document.getElementById('toggle-freeFirst').classList.add('on');
+  if (!rules.slidingFeeEnabled) document.getElementById('toggle-sliding').classList.remove('on');
+}
+
+// Save smart pricing rules to localStorage
+function saveSmartPricing() {
+  const rules = {
+    demandMultiplier: parseFloat(document.getElementById('smart-demand').value) || 1.0,
+    urgentSurcharge: parseInt(document.getElementById('smart-urgent').value) || 0,
+    scholarshipDiscount: (parseInt(document.getElementById('smart-scholarship').value) || 60) / 100,
+    slidingFeeMin: parseInt(document.getElementById('smart-slidingmin').value) || 200,
+    freeFirstSession: document.getElementById('toggle-freeFirst').classList.contains('on'),
+    slidingFeeEnabled: document.getElementById('toggle-sliding').classList.contains('on'),
+    experienceMultiplier: { '0-3': 0.8, '4-7': 1.0, '8-12': 1.2, '13+': 1.4 }
+  };
+  localStorage.setItem('pricingRules', JSON.stringify(rules));
+  if (typeof logAdminAction === 'function') logAdminAction('Pricing Update', 'pricingRules', 'Smart pricing rules updated');
+  Toast.success('Smart pricing rules saved!');
+  runCalc();
+}
+
+// Run the dynamic price calculator and show breakdown
+function runCalc() {
+  const baseRate = parseInt(document.getElementById('calc-base').value) || 800;
+  const counselorYears = parseInt(document.getElementById('calc-exp').value) || 5;
+  const type = document.getElementById('calc-type').value;
+  const userType = document.getElementById('calc-user').value;
+  const result = calculateDynamicPrice({
+    baseRate,
+    counselorYears,
+    isUrgent: type === 'urgent',
+    isStudent: userType === 'student',
+    hasScholarship: userType === 'scholarship',
+    isFirstSession: userType === 'first'
+  });
+  const rows = result.breakdown.map(b =>
+    '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.1);">' +
+    '<span style="color:rgba(255,255,255,0.7);">' + b.label + '</span>' +
+    '<span style="font-weight:700;color:' + (b.amount < 0 ? '#2DBF8A' : b.amount > 0 ? '#fff' : '#9CA3AF') + ';">' +
+    (b.amount > 0 ? '+' : '') + '₹' + Math.abs(b.amount).toLocaleString() + '</span>' +
+    '</div>'
+  ).join('');
+  document.getElementById('calc-result').innerHTML =
+    rows +
+    '<div style="display:flex;justify-content:space-between;padding:10px 0 0;margin-top:4px;">' +
+    '<span style="font-weight:800;font-size:15px;">Final Price</span>' +
+    '<span style="font-family:\'Sora\',sans-serif;font-weight:800;font-size:20px;color:#F5A623;">₹' + result.finalPrice.toLocaleString() + '</span>' +
+    '</div>';
+}
+
+loadSmartPricingForm();
+runCalc();
+
+const reports = SakhaDB.get('reports');
+new Chart(document.getElementById('revenueChart').getContext('2d'), {
+  type: 'bar',
+  data: { labels: ['Student', 'Professional', 'Emergency', 'Group'],
+    datasets: [{ data: [124000, 89000, 0, 28000], backgroundColor: ['#4A7CF6', '#E8603A', '#E84040', '#2DBF8A'], borderRadius: 6 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#F0EBE4' }, ticks: { callback: v => '₹' + (v/1000) + 'k' } } } }
+});
+
+new Chart(document.getElementById('discountChart').getContext('2d'), {
+  type: 'doughnut',
+  data: { labels: reports.discountUsage.labels, datasets: [{ data: reports.discountUsage.data, backgroundColor: ['#4A7CF6', '#2DBF8A', '#E84040', '#9CA3AF'], borderWidth: 0 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'right', labels: { font: { size: 11 }, padding: 8 } } } }
+});
+
+// ─── SEARCH: Pricing filter ───
+document.getElementById('pricing-search').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('#counselor-rates tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+  document.querySelectorAll('.card').forEach(card => {
+    const title = card.querySelector('.card-title');
+    if (title && title.textContent.toLowerCase().includes(q)) card.style.display = '';
+  });
+});
+
+</script>
+</body>
+</html>

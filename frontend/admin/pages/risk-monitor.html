@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Monitor — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ─── RISK MONITOR SPECIFIC STYLES ─── */
+.risk-pulse { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+.risk-pulse.critical { background:var(--red); box-shadow:0 0 0 3px rgba(232,64,64,0.3); animation:pulse-ring 1.2s infinite; }
+.risk-pulse.high { background:var(--amber); }
+.risk-pulse.moderate { background:var(--blue); }
+.risk-pulse.low { background:var(--green); }
+@keyframes pulse-ring {
+  0% { box-shadow:0 0 0 0 rgba(232,64,64,0.5); }
+  70% { box-shadow:0 0 0 8px rgba(232,64,64,0); }
+  100% { box-shadow:0 0 0 0 rgba(232,64,64,0); }
+}
+.risk-row { display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--border); }
+.risk-row:last-child { border-bottom:none; }
+.risk-user-id { font-family:'Sora',sans-serif; font-weight:700; font-size:13px; color:var(--navy); min-width:90px; }
+.risk-score-bar { flex:1; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+.risk-score-fill { height:100%; border-radius:3px; transition:width 0.6s ease; }
+.escalate-btn { background:var(--red); color:white; border:none; padding:7px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+.escalate-btn:hover { background:var(--coral-dark); transform:scale(1.04); }
+.flag-tag { background:var(--red-pale); color:var(--red); font-size:10.5px; padding:3px 8px; border-radius:6px; font-weight:600; }
+.emergency-history { background:var(--red-pale); border-radius:var(--radius-sm); padding:14px; margin-top:8px; }
+.ec-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid rgba(232,64,64,0.15); font-size:12.5px; }
+.ec-row:last-child { border-bottom:none; }
+
+@media (max-width: 900px) {
+  .risk-row { flex-wrap: wrap; align-items: flex-start; }
+  .risk-user-id { min-width: auto; }
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🧡</div>
+    <div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="brand-text">Sakha</span>
+        <span class="brand-badge">ADMIN</span>
+      </div>
+    </div>
+  </div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer">
+    <div class="admin-profile">
+      <div class="avatar">RK</div>
+      <div class="admin-info">
+        <div class="admin-name">Rohan Kumar</div>
+        <div class="admin-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search users or keywords..." id="page-search-input" autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="calendar-btn" onclick="toggleCalendarPanel()"><i class="fa-solid fa-calendar"></i></div>
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Stats Row -->
+    <div class="grid g-3" id="risk-stats">
+      <div class="stat-card red">
+        <div class="stat-icon red"><i class="fa-solid fa-exclamation"></i></div>
+        <div class="stat-value" id="stat-critical">0</div>
+        <div class="stat-label">Critical State Users</div>
+        <div class="stat-change down">Requires immediate action</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-icon amber"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div class="stat-value" id="stat-high">0</div>
+        <div class="stat-label">High Risk Today</div>
+        <div class="stat-change down">Mood significantly declined</div>
+      </div>
+      <div class="stat-card coral">
+        <div class="stat-icon coral">🆘</div>
+        <div class="stat-value" id="stat-emergency">0</div>
+        <div class="stat-label">Emergency Help Requests</div>
+        <div class="stat-change down">Active escalations</div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Risk Users Table -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-shield-alt"></i> Risk Level Monitor</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-ghost" id="filter-all" onclick="filterRisk('all')">All Users</button>
+          <button class="btn" style="background:var(--red-pale);color:var(--red);border:none;" onclick="filterRisk('critical')"><i class="fa-solid fa-circle"></i> Critical</button>
+          <button class="btn" style="background:var(--amber-pale);color:var(--amber);border:none;" onclick="filterRisk('high')"><i class="fa-solid fa-circle"></i> High</button>
+          <button class="btn" style="background:var(--blue-pale);color:var(--blue);border:none;" onclick="filterRisk('moderate')"><i class="fa-solid fa-circle"></i> Moderate</button>
+        </div>
+      </div>
+      <div id="risk-user-list"></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Emergency Escalation History -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-clipboard-list"></i> Escalation History</div>
+        <button class="btn btn-ghost" onclick="clearEscalationHistory()">Clear Resolved</button>
+      </div>
+      <div id="escalation-history"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+// ─── PAGE INIT ───
+
+renderSidebar('risk-monitor');
+renderTopbar('<i class="fa-solid fa-shield-alt"></i> Risk Detection & Emergency Escalation');
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderRiskStats();
+  renderRiskUsers('all');
+  renderFlaggedFeedback();
+  renderEscalationHistory();
+});
+
+
+// ─── RENDER RISK STATS ───
+function renderRiskStats() {
+  const users = SakhaDB.get('users');
+  const feedback = SakhaDB.get('feedback');
+  const cases = JSON.parse(localStorage.getItem('emergencyCases') || '[]');
+
+  const critical = users.filter(u => u.riskScore >= 70).length;
+  const high = users.filter(u => u.riskScore >= 45 && u.riskScore < 70).length;
+  const emergency = cases.filter(c => c.status === 'active').length;
+
+  document.getElementById('stat-critical').textContent = critical;
+  document.getElementById('stat-high').textContent = high;
+  document.getElementById('stat-emergency').textContent = emergency;
+}
+
+// ─── RENDER RISK USERS ───
+function renderRiskUsers(filterLevel) {
+  const users = SakhaDB.get('users');
+  const container = document.getElementById('risk-user-list');
+
+  let filtered = users;
+  if (filterLevel !== 'all') {
+    const ranges = { critical: [70,100], high: [45,69], moderate: [20,44], low: [0,19] };
+    const [min, max] = ranges[filterLevel] || [0, 100];
+    filtered = users.filter(u => u.riskScore >= min && u.riskScore <= max);
+  }
+
+  if (!filtered.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-user-slash"></i></div>No users in this risk range</div>';
+    return;
+  }
+
+  // Sort by risk score descending
+  filtered.sort((a, b) => b.riskScore - a.riskScore);
+
+  container.innerHTML = filtered.map(u => {
+    const level = u.riskScore >= 70 ? 'critical' : u.riskScore >= 45 ? 'high' : u.riskScore >= 20 ? 'moderate' : 'low';
+    const fillColor = level === 'critical' ? 'var(--red)' : level === 'high' ? 'var(--amber)' : level === 'moderate' ? 'var(--blue)' : 'var(--green)';
+    return `
+    <div class="risk-row">
+      <span class="risk-pulse ${level}"></span>
+      <div class="risk-user-id">${u.id}</div>
+      <div style="flex:1;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+          <span style="font-size:12px;color:var(--text-secondary);">${u.moodPattern} · ${u.ageGroup}</span>
+          <span style="font-size:12px;font-weight:700;">${u.riskScore}/100</span>
+        </div>
+        <div class="risk-score-bar">
+          <div class="risk-score-fill" style="width:${u.riskScore}%;background:${fillColor};"></div>
+        </div>
+      </div>
+      ${riskBadge(level)}
+      <button class="escalate-btn" onclick="openEscalateModal('${u.id}','${level}')">🆘 Escalate</button>
+    </div>`;
+  }).join('');
+}
+
+// ─── FILTER RISK USERS ───
+function filterRisk(level) { renderRiskUsers(level); }
+
+// ─── RENDER FLAGGED FEEDBACK ───
+function renderFlaggedFeedback() {
+  const countEl = document.getElementById('flagged-count');
+  const listEl = document.getElementById('flagged-feedback-list');
+  if (!countEl || !listEl) return;
+
+  const feedback = SakhaDB.get('feedback');
+  const flagged = feedback.filter(f => f.riskFlag || f.status === 'flagged' || f.status === 'escalated');
+  countEl.textContent = `${flagged.length} items`;
+
+  if (!flagged.length) {
+    listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">✅</div>No flagged feedback found</div>';
+    return;
+  }
+
+  listEl.innerHTML = flagged.map(f => {
+    const analysis = calculateRiskScore(f.text);
+    const keywords = analysis.matchedKeywords.map(k => `<span class="flag-tag">${k.kw}</span>`).join(' ');
+    return `
+    <div style="padding:14px 0;border-bottom:1px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
+        <span style="font-weight:700;font-size:13px;">${f.userId}</span>
+        ${riskBadge(analysis.level)}
+        <span style="font-size:11.5px;color:var(--text-muted);">${f.date}</span>
+        <span style="margin-left:auto;font-size:11.5px;background:var(--amber-pale);color:var(--amber);padding:2px 8px;border-radius:6px;font-weight:600;">${f.status.toUpperCase()}</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-secondary);background:var(--cream);padding:10px;border-radius:8px;margin-bottom:8px;">"${f.text}"</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">${keywords || '<span style="font-size:11.5px;color:var(--text-muted);">No specific keywords matched</span>'}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── RENDER ESCALATION HISTORY ───
+function renderEscalationHistory() {
+  const cases = JSON.parse(localStorage.getItem('emergencyCases') || '[]');
+  const container = document.getElementById('escalation-history');
+
+  if (!cases.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-clipboard-list"></i></div>No escalation history</div>';
+    return;
+  }
+
+  container.innerHTML = cases.map(c => `
+  <div class="ec-row">
+    <span style="font-size:18px;">${c.status === 'active' ? '<i class="fa-solid fa-arrow-right"></i>' : '<i class="fa-solid fa-check"></i>'}</span>
+    <div style="flex:1;">
+      <div style="font-weight:700;font-size:13px;">${c.userId} <span style="color:var(--text-muted);font-weight:400;">→ ${c.assignedCounselor}</span></div>
+      <div style="font-size:11.5px;color:var(--text-secondary);">${c.reason}</div>
+    </div>
+    <div style="text-align:right;font-size:11px;color:var(--text-muted);">${new Date(c.timestamp).toLocaleString()}<br>${c.adminName}</div>
+    ${c.status === 'active' ? `<button class="btn btn-ghost" style="font-size:11px;" onclick="resolveCase('${c.id}')">Mark Resolved</button>` : ''}
+  </div>`).join('');
+}
+
+// ─── OPEN ESCALATE MODAL ───
+function openEscalateModal(userId, level) {
+  const counselors = SakhaDB.get('counselors').filter(c => c.status === 'verified' && c.available);
+  const options = counselors.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  Modal.show(
+    '<i class="fa-solid fa-exclamation-triangle"></i> Emergency Escalation',
+    `Escalating user ${userId} (${level} risk). This will assign a counselor immediately and mark user as priority.`,
+    `<div style="display:flex;flex-direction:column;gap:12px;">
+       <label style="font-size:12.5px;font-weight:600;">Assign Counselor</label>
+       <select id="esc-counselor" style="padding:10px;border-radius:8px;border:1px solid var(--border);font-family:inherit;font-size:13px;">${options}</select>
+       <label style="font-size:12.5px;font-weight:600;">Reason</label>
+       <textarea id="esc-reason" rows="3" style="padding:10px;border-radius:8px;border:1px solid var(--border);font-family:inherit;font-size:13px;resize:none;" placeholder="Describe the emergency situation...">${level === 'critical' ? 'Critical risk level detected — immediate intervention required' : 'Elevated risk detected — priority counselor assignment needed'}</textarea>
+     </div>`,
+    [{ label: '<i class="fa-solid fa-bolt"></i> Escalate Now', cls: 'btn-primary', action: `performEscalation('${userId}')` }]
+  );
+}
+
+// ─── PERFORM ESCALATION ───
+function performEscalation(userId) {
+  const counselorId = document.getElementById('esc-counselor')?.value;
+  const reason = document.getElementById('esc-reason')?.value;
+  if (!counselorId || !reason) { Toast.error('Please select a counselor and enter a reason'); return; }
+  createEmergencyCase(userId, reason, counselorId);
+  Modal.close();
+  Toast.success(`<i class="fa-solid fa-bolt"></i> Emergency escalation created for ${userId}`);
+  renderRiskStats();
+  renderEscalationHistory();
+}
+
+// ─── RESOLVE CASE ───
+function resolveCase(id) {
+  const cases = JSON.parse(localStorage.getItem('emergencyCases') || '[]');
+  const idx = cases.findIndex(c => c.id === id);
+  if (idx !== -1) {
+    cases[idx].status = 'resolved';
+    localStorage.setItem('emergencyCases', JSON.stringify(cases));
+    logAdminAction('Resolve Emergency Case', id, 'Marked as resolved');
+    Toast.success('Case marked as resolved');
+    renderEscalationHistory();
+    renderRiskStats();
+  }
+}
+
+// ─── CLEAR RESOLVED ───
+function clearEscalationHistory() {
+  confirmAction('Remove all resolved escalation cases?', () => {
+    const cases = JSON.parse(localStorage.getItem('emergencyCases') || '[]');
+    const active = cases.filter(c => c.status === 'active');
+    localStorage.setItem('emergencyCases', JSON.stringify(active));
+    Toast.success('Resolved cases cleared');
+    renderEscalationHistory();
+  });
+}
+
+// ─── SEARCH: Risk monitor – filter risk rows ───
+document.addEventListener('DOMContentLoaded', function() {
+  const inp = document.getElementById('page-search-input');
+  if (!inp) return;
+  inp.addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#risk-user-list .risk-row').forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+    document.querySelectorAll('#flagged-feedback-list > div').forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+});
+
+</script>
+</body>
+</html>

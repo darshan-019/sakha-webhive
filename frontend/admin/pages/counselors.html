@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Counselor Management — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ── TABS ── */
+.cm-tabs{display:flex;gap:4px;background:var(--cream-2);padding:4px;border-radius:var(--radius-sm);margin-bottom:20px;}
+.cm-tab{flex:1;padding:9px 14px;border:none;border-radius:7px;background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text-secondary);cursor:pointer;transition:all var(--transition-normal);display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;}
+.cm-tab:hover{color:var(--navy);background:rgba(255,255,255,0.6);}
+.cm-tab.active{background:white;color:var(--coral);font-weight:600;box-shadow:var(--shadow-sm);}
+.tab-count{background:var(--coral);color:white;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:700;}
+.tab-count.amber{background:var(--amber);}.tab-count.green{background:var(--green);}.tab-count.red{background:var(--red);}
+.cm-panel{display:none;}.cm-panel.active{display:block;}
+
+/* ── TABLE ROWS ── */
+.counselor-row{display:grid;grid-template-columns:46px 1fr 190px 130px 110px 120px 130px;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);transition:background var(--transition-fast);}
+.counselor-row:hover{background:var(--cream);}
+.counselor-row:last-child{border-bottom:none;}
+.counselor-row-header{display:grid;grid-template-columns:46px 1fr 190px 130px 110px 120px 130px;gap:12px;padding:10px 16px;background:var(--cream-2);border-radius:var(--radius-xs) var(--radius-xs) 0 0;font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);}
+.cr-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:13px;font-weight:700;flex-shrink:0;}
+.cr-name{font-weight:600;font-size:13.5px;color:var(--navy);}
+.cr-spec{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+.cr-rate{font-size:13px;font-weight:600;color:var(--navy);}
+.cr-sub{font-size:11px;color:var(--text-muted);}
+
+/* ── PENDING CARDS ── */
+.pending-card{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:20px;margin-bottom:14px;background:white;transition:all var(--transition-normal);border-left:4px solid var(--amber);}
+.pending-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px);}
+.pending-meta{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0;}
+.pending-meta-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);}
+.pending-meta-item i{color:var(--coral);font-size:11px;}
+.pending-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+
+/* ── PROFILE DRAWER ── */
+.profile-drawer-overlay{display:none;position:fixed;inset:0;background:rgba(26,31,54,0.5);z-index:900;backdrop-filter:blur(2px);}
+.profile-drawer-overlay.open{display:flex;justify-content:flex-end;}
+.profile-drawer{width:540px;max-width:100vw;height:100dvh;background:white;display:flex;flex-direction:column;box-shadow:var(--shadow-xl);animation:drawerIn 0.28s cubic-bezier(0.34,1.2,0.64,1);overflow:hidden;}
+@keyframes drawerIn{from{transform:translateX(100%);opacity:0.7;}to{transform:translateX(0);opacity:1;}}
+.drawer-header{padding:24px 24px 16px;border-bottom:1px solid var(--border);flex-shrink:0;position:relative;}
+.drawer-close{position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:13px;transition:all var(--transition-fast);}
+.drawer-close:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-pale);}
+.drawer-body{flex:1;overflow-y:auto;padding:20px 24px;}
+.drawer-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;flex-shrink:0;background:white;}
+
+/* ── PROFILE INTERNALS ── */
+.drawer-profile-head{display:flex;align-items:flex-start;gap:16px;padding-bottom:0;}
+.drawer-avatar{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:22px;font-weight:800;flex-shrink:0;}
+.drawer-name{font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:var(--navy);margin-bottom:4px;}
+.drawer-section{margin-top:18px;}
+.drawer-section-title{font-family:'Sora',sans-serif;font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.info-item label{font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px;display:block;margin-bottom:3px;}
+.info-item span{font-size:13.5px;font-weight:500;color:var(--navy);}
+.cert-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--cream);border-radius:var(--radius-xs);margin-bottom:8px;font-size:13px;}
+.cert-item i{color:var(--coral);}
+.pricing-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.pricing-row:last-child{border-bottom:none;}
+.pricing-row label{color:var(--text-secondary);}
+.pricing-row span{font-weight:600;color:var(--navy);}
+.timeline-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
+.timeline-item:last-child{border-bottom:none;}
+.timeline-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;margin-top:2px;}
+.timeline-dot.green{background:var(--green-pale);color:var(--green);}
+.timeline-dot.amber{background:var(--amber-pale);color:var(--amber);}
+.timeline-dot.coral{background:var(--coral-pale);color:var(--coral);}
+.timeline-dot.red{background:var(--red-pale);color:var(--red);}
+.timeline-dot.blue{background:var(--blue-pale);color:var(--blue);}
+.timeline-time{font-size:11px;color:var(--text-muted);}
+
+/* ── STATUS CHIP ── */
+.status-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.status-chip.active{background:var(--green-pale);color:#1A9E6E;}
+.status-chip.pending{background:var(--amber-pale);color:#B07C1A;}
+.status-chip.suspended{background:var(--red-pale);color:#C53030;}
+.status-chip.rejected{background:var(--cream-2);color:var(--text-secondary);}
+.status-dot{width:6px;height:6px;border-radius:50%;}
+.status-dot.active{background:var(--green);}
+.status-dot.pending{background:var(--amber);}
+.status-dot.suspended{background:var(--red);}
+
+/* ── STARS ── */
+.stars{color:var(--amber);font-size:11px;letter-spacing:1px;}
+
+/* ── REJECT MODAL ── */
+.reject-reason{width:100%;min-height:80px;font-family:'DM Sans',sans-serif;font-size:13px;border:1.5px solid var(--border);border-radius:var(--radius-xs);padding:10px 12px;resize:vertical;color:var(--navy);}
+.reject-reason:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(232,64,64,0.1);}
+
+/* ── FILTER BAR ── */
+.filter-select{padding:7px 12px;border:1.5px solid var(--border);border-radius:var(--radius-xs);font-family:'DM Sans',sans-serif;font-size:12.5px;color:var(--navy);background:white;cursor:pointer;transition:border-color var(--transition-fast);}
+.filter-select:focus{outline:none;border-color:var(--coral);}
+.filter-select:hover{border-color:var(--border-hover);}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:48px 24px;color:var(--text-muted);}
+.empty-state i{font-size:32px;margin-bottom:12px;opacity:0.4;display:block;}
+
+/* ── REG FORM ── */
+.reg-section-title{font-family:'Sora',sans-serif;font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.cert-input-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.cert-input-row .form-input{flex:1;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .counselor-row,.counselor-row-header{grid-template-columns:38px 1fr auto;}
+  .counselor-row>*:nth-child(3),.counselor-row>*:nth-child(5),.counselor-row>*:nth-child(6),
+  .counselor-row-header>*:nth-child(3),.counselor-row-header>*:nth-child(5),.counselor-row-header>*:nth-child(6){display:none;}
+  .profile-drawer{width:100%;}
+  .info-grid{grid-template-columns:1fr;}
+  .form-grid-2,.form-grid-3{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">🧡</div><div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div></div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer"><div class="admin-profile"><div class="avatar">RK</div><div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div></div></div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="global-search" placeholder="Search counselors..." autocomplete="off">
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary btn-sm" onclick="openRegistrationDrawer()">
+        <i class="fa-solid fa-plus"></i> Add Counselor
+      </button>
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- STATS -->
+    <div class="grid g-4" id="counselor-stats" style="margin-bottom:20px;"></div>
+
+    <!-- TABS -->
+    <div class="cm-tabs">
+      <button class="cm-tab active" onclick="switchTab('all',this)">
+        <i class="fa-solid fa-list"></i> All Counselors <span class="tab-count" id="tc-all">0</span>
+      </button>
+      <button class="cm-tab" onclick="switchTab('pending',this)">
+        <i class="fa-solid fa-clock"></i> Pending Approval <span class="tab-count amber" id="tc-pending">0</span>
+      </button>
+      <button class="cm-tab" onclick="switchTab('active',this)">
+        <i class="fa-solid fa-circle-check"></i> Active <span class="tab-count green" id="tc-active">0</span>
+      </button>
+      <button class="cm-tab" onclick="switchTab('suspended',this)">
+        <i class="fa-solid fa-ban"></i> Suspended <span class="tab-count red" id="tc-suspended">0</span>
+      </button>
+    </div>
+
+    <!-- PANEL: ALL -->
+    <div class="cm-panel active" id="panel-all">
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:14px 16px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border);">
+          <div class="card-title" style="margin:0;flex:1;"><i class="fa-solid fa-user-doctor"></i> Counselor Directory</div>
+          <select class="filter-select" id="filter-status" onchange="renderAllTable()">
+            <option value="">All Statuses</option>
+            <option value="verified">Active</option>
+            <option value="pending">Pending</option>
+            <option value="suspended">Suspended</option>
+          </select>
+          <select class="filter-select" id="filter-expertise" onchange="renderAllTable()">
+            <option value="">All Expertise</option>
+            <option value="Anxiety">Anxiety</option>
+            <option value="Trauma">Trauma</option>
+            <option value="Adolescent">Adolescent</option>
+            <option value="Depression">Depression</option>
+            <option value="Child">Child Psychology</option>
+            <option value="Stress">Stress</option>
+          </select>
+        </div>
+        <div class="counselor-row-header">
+          <div></div><div>Counselor</div><div>Specialization</div>
+          <div>Rate &amp; Discount</div><div>Rating</div><div>Status</div><div>Actions</div>
+        </div>
+        <div id="all-list"></div>
+      </div>
+    </div>
+
+    <!-- PANEL: PENDING -->
+    <div class="cm-panel" id="panel-pending">
+      <div style="margin-bottom:16px;">
+        <div style="font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:var(--navy);">Pending Applications</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Review counselor applications and verify credentials before approving.</div>
+      </div>
+      <div id="pending-list"></div>
+    </div>
+
+    <!-- PANEL: ACTIVE -->
+    <div class="cm-panel" id="panel-active">
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:14px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);">
+          <div class="card-title" style="margin:0;"><i class="fa-solid fa-circle-check" style="color:var(--green);"></i> Active Counselors</div>
+        </div>
+        <div class="counselor-row-header">
+          <div></div><div>Counselor</div><div>Specialization</div>
+          <div>Rate &amp; Discount</div><div>Rating</div><div>Status</div><div>Actions</div>
+        </div>
+        <div id="active-list"></div>
+      </div>
+    </div>
+
+    <!-- PANEL: SUSPENDED -->
+    <div class="cm-panel" id="panel-suspended">
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:14px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);">
+          <div class="card-title" style="margin:0;"><i class="fa-solid fa-ban" style="color:var(--red);"></i> Suspended Counselors</div>
+        </div>
+        <div class="counselor-row-header">
+          <div></div><div>Counselor</div><div>Specialization</div>
+          <div>Rate &amp; Discount</div><div>Rating</div><div>Status</div><div>Actions</div>
+        </div>
+        <div id="suspended-list"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── PROFILE DRAWER ── -->
+<div class="profile-drawer-overlay" id="profile-drawer-overlay" onclick="if(event.target===this)closeProfileDrawer()">
+  <div class="profile-drawer">
+    <div class="drawer-header" id="drawer-header">
+      <button class="drawer-close" onclick="closeProfileDrawer()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-footer" id="drawer-footer"></div>
+  </div>
+</div>
+
+<!-- ── REGISTRATION DRAWER ── -->
+<div class="profile-drawer-overlay" id="reg-overlay" onclick="if(event.target===this)closeRegistrationDrawer()">
+  <div class="profile-drawer">
+    <div class="drawer-header" style="padding:20px 24px 16px;position:relative;">
+      <button class="drawer-close" onclick="closeRegistrationDrawer()"><i class="fa-solid fa-xmark"></i></button>
+      <div style="font-family:'Sora',sans-serif;font-size:16px;font-weight:700;margin-bottom:4px;padding-right:40px;">
+        <i class="fa-solid fa-user-plus" style="color:var(--coral);margin-right:8px;"></i>Register New Counselor
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);">Fill in the profile. Application will appear in Pending Approval.</div>
+    </div>
+    <div class="drawer-body">
+
+      <div style="margin-bottom:20px;">
+        <div class="reg-section-title"><i class="fa-solid fa-user"></i> Personal Information</div>
+        <div class="form-grid-2" style="margin-bottom:10px;">
+          <div class="form-group"><label class="form-label">Full Name *</label><input class="form-input" id="reg-name" placeholder="Dr. Full Name"></div>
+          <div class="form-group"><label class="form-label">Gender</label>
+            <select class="form-input" id="reg-gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Non-binary</option><option>Prefer not to say</option></select>
+          </div>
+        </div>
+        <div class="form-grid-2" style="margin-bottom:10px;">
+          <div class="form-group"><label class="form-label">Email Address *</label><input class="form-input" id="reg-email" type="email" placeholder="dr@example.com"></div>
+          <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="reg-phone" placeholder="+91 98765 43210"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Languages Spoken</label><input class="form-input" id="reg-languages" placeholder="e.g. English, Hindi, Tamil"></div>
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <div class="reg-section-title"><i class="fa-solid fa-briefcase"></i> Professional Details</div>
+        <div class="form-grid-2" style="margin-bottom:10px;">
+          <div class="form-group"><label class="form-label">Primary Specialization *</label><input class="form-input" id="reg-spec" placeholder="e.g. Anxiety · CBT"></div>
+          <div class="form-group"><label class="form-label">Years of Experience *</label><input class="form-input" id="reg-exp" placeholder="e.g. 5 yrs"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Areas of Expertise</label><input class="form-input" id="reg-expertise" placeholder="e.g. Depression, Trauma, PTSD, Family Therapy"></div>
+        <div class="form-group"><label class="form-label">Professional Bio</label><textarea class="form-input" id="reg-bio" rows="3" placeholder="Brief professional background and approach..."></textarea></div>
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <div class="reg-section-title"><i class="fa-solid fa-certificate"></i> Certifications &amp; Credentials</div>
+        <div id="cert-inputs">
+          <div class="cert-input-row">
+            <input class="form-input" placeholder="e.g. RCI Licensed Psychologist, CBT Certification">
+            <button class="btn btn-ghost btn-sm" onclick="removeCertRow(this)"><i class="fa-solid fa-minus"></i></button>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="addCertRow()" style="margin-top:4px;"><i class="fa-solid fa-plus"></i> Add Certification</button>
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <div class="reg-section-title"><i class="fa-solid fa-indian-rupee-sign"></i> Pricing &amp; Availability</div>
+        <div class="form-grid-3" style="margin-bottom:10px;">
+          <div class="form-group"><label class="form-label">Hourly Rate (₹) *</label><input class="form-input" id="reg-rate" type="number" placeholder="800"></div>
+          <div class="form-group"><label class="form-label">Student Discount %</label><input class="form-input" id="reg-discount" type="number" placeholder="0" min="0" max="50"></div>
+          <div class="form-group"><label class="form-label">Session Duration</label>
+            <select class="form-input" id="reg-duration"><option value="45">45 min</option><option value="60" selected>60 min</option><option value="90">90 min</option></select>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Availability</label><input class="form-input" id="reg-avail" placeholder="e.g. Mon–Fri, 9 AM – 6 PM"></div>
+      </div>
+
+    </div>
+    <div class="drawer-footer" style="justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="closeRegistrationDrawer()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitRegistration()"><i class="fa-solid fa-paper-plane"></i> Submit for Review</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── REJECT MODAL ── -->
+<div class="modal-overlay" id="reject-modal" style="display:none;">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-title"><i class="fa-solid fa-circle-xmark" style="color:var(--red);"></i> Decline Application</div>
+    <div class="modal-sub">Provide a reason. This will be recorded and communicated to the counselor.</div>
+    <div class="form-group">
+      <label class="form-label">Reason for Rejection</label>
+      <textarea class="reject-reason" id="reject-reason-text" placeholder="e.g. Insufficient experience for required specialization..."></textarea>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;">
+      <button class="btn btn-ghost btn-sm" onclick="fillReason('Insufficient qualifications or credentials provided.')">Insufficient qualifications</button>
+      <button class="btn btn-ghost btn-sm" onclick="fillReason('Does not meet the minimum 3-year experience requirement.')">Below min. experience</button>
+      <button class="btn btn-ghost btn-sm" onclick="fillReason('Unable to verify submitted documents at this time.')">Document verification failed</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeRejectModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmReject()"><i class="fa-solid fa-xmark"></i> Decline Application</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+/* ── API CONFIG ── */
+const API_BASE = (new URLSearchParams(location.search).get('api')) || 'http://localhost:5000/api';
+function getAuthToken() {
+  try {
+    const s = JSON.parse(localStorage.getItem('sakha_user_session'));
+    return s?.token || '';
+  } catch { return ''; }
+}
+async function postAdmin(path, body) {
+  const token = getAuthToken();
+  if (!token) { return { ok:false, skipped:true, status:0, data:{ error:'no_token' } }; }
+  const res = await fetch(API_BASE + path, {
+    method: 'POST',
+    headers: { 'Content-Type':'application/json', 'Authorization': 'Bearer ' + token },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await res.json().catch(()=>({}));
+  return { ok: res.ok, status: res.status, data, skipped:false };
+}
+async function isAdminAuthed() {
+  const token = getAuthToken();
+  if (!token) return false;
+  try {
+    const res = await fetch(API_BASE + '/auth/me', { headers: { 'Authorization': 'Bearer ' + token } });
+    const data = await res.json();
+    return res.ok && data?.user?.role === 'admin';
+  } catch { return false; }
+}
+function redirectToAdminLogin() {
+  const here = window.location.pathname + window.location.search;
+  const ret = encodeURIComponent(here);
+  const authUrl = '../../home/auth.html?role=admin&return=' + ret;
+  window.location.replace(authUrl);
+}
+renderSidebar('counselors');
+renderTopbar('Counselor Management');
+
+/* ── COLOR MAP ── */
+const CLR = {
+  coral:  'background:linear-gradient(135deg,var(--coral-pale),var(--coral));color:var(--coral-dark);',
+  blue:   'background:linear-gradient(135deg,var(--blue-pale),var(--blue));color:var(--blue);',
+  amber:  'background:var(--amber-pale);color:var(--amber);',
+  purple: 'background:linear-gradient(135deg,var(--purple-pale),var(--purple));color:var(--purple);',
+  green:  'background:linear-gradient(135deg,var(--green-pale),var(--green));color:var(--green);',
+};
+
+/* ── ENRICH COUNSELORS WITH EXTENDED DATA ── */
+function enrichCounselors() {
+  const cs = SakhaDB.get('counselors');
+  const enriched = cs.map(c => ({
+    email:          c.email          || c.name.toLowerCase().replace(/[^a-z]/g,'').substring(0,12) + '@sakha.care',
+    phone:          c.phone          || '+91 98765 43210',
+    gender:         c.gender         || 'Not specified',
+    languages:      c.languages      || 'English, Hindi',
+    bio:            c.bio            || `${c.name} is a dedicated mental health professional specializing in ${c.specialization}. With ${c.experience} of clinical experience, they use evidence-based approaches tailored to each client.`,
+    certifications: c.certifications || ['RCI Licensed Psychologist', 'CBT Practitioner (Beck Institute)'],
+    expertise:      c.expertise      || c.specialization.split(' · '),
+    sessionDuration:c.sessionDuration|| 60,
+    availability:   c.availability   || 'Mon–Fri, 9 AM – 6 PM',
+    joinedDate:     c.joinedDate     || 'Jan 15, 2026',
+    ...c,
+  }));
+  SakhaDB.set('counselors', enriched);
+  return enriched;
+}
+
+/* ── HELPERS ── */
+function stars(r) {
+  if (!r) return '<span style="font-size:11px;color:var(--text-muted);">No rating yet</span>';
+  let s = '';
+  for (let i=0;i<5;i++) {
+    if (i < Math.floor(r)) s += '<i class="fa-solid fa-star"></i>';
+    else if (i===Math.floor(r) && r%1>=0.5) s += '<i class="fa-solid fa-star-half-stroke"></i>';
+    else s += '<i class="fa-regular fa-star"></i>';
+  }
+  return `<span class="stars">${s}</span> <span style="font-size:12px;font-weight:700;">${r}</span>`;
+}
+
+function statusChip(status) {
+  const map = {
+    verified:  ['active',    'circle-check', 'Active'],
+    pending:   ['pending',   'clock',        'Pending'],
+    suspended: ['suspended', 'ban',          'Suspended'],
+    rejected:  ['rejected',  'xmark-circle', 'Rejected'],
+  };
+  const [cls, icon, label] = map[status] || ['rejected','xmark-circle','Unknown'];
+  return `<span class="status-chip ${cls}"><span class="status-dot ${cls}"></span>${label}</span>`;
+}
+
+/* ── STATS ── */
+function renderStats() {
+  const cs = SakhaDB.get('counselors');
+  const total     = cs.length;
+  const pending   = cs.filter(c=>c.status==='pending').length;
+  const active    = cs.filter(c=>c.status==='verified').length;
+  const suspended = cs.filter(c=>c.status==='suspended').length;
+  const ratedCs   = cs.filter(c=>c.rating);
+  const avgRating = ratedCs.length ? (ratedCs.reduce((a,b)=>a+b.rating,0)/ratedCs.length).toFixed(1) : '—';
+
+  document.getElementById('counselor-stats').innerHTML = `
+    <div class="stat-card coral"><div class="stat-icon coral"><i class="fa-solid fa-user-doctor"></i></div><div class="stat-value">${total}</div><div class="stat-label">Total Counselors</div></div>
+    <div class="stat-card amber"><div class="stat-icon amber"><i class="fa-solid fa-clock"></i></div><div class="stat-value">${pending}</div><div class="stat-label">Pending Approval</div></div>
+    <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div class="stat-value">${active}</div><div class="stat-label">Active</div></div>
+    <div class="stat-card blue"><div class="stat-icon blue"><i class="fa-solid fa-star"></i></div><div class="stat-value">${avgRating}</div><div class="stat-label">Avg. Rating</div></div>
+  `;
+  document.getElementById('tc-all').textContent       = total;
+  document.getElementById('tc-pending').textContent   = pending;
+  document.getElementById('tc-active').textContent    = active;
+  document.getElementById('tc-suspended').textContent = suspended;
+}
+
+/* ── BUILD TABLE ROW ── */
+function buildRow(c) {
+  const isP = c.status==='pending', isV=c.status==='verified', isS=c.status==='suspended';
+  const discTag = c.studentDiscount>0
+    ? `<div style="font-size:11px;color:var(--green);margin-top:2px;"><i class="fa-solid fa-graduation-cap"></i> ${c.studentDiscount}% student</div>` : '';
+
+  let actions = '';
+  if (isP) {
+    actions=`<button class="btn btn-success btn-sm" onclick="approveCounselor('${c.id}')"><i class="fa-solid fa-check"></i></button>
+             <button class="btn btn-danger btn-sm"  onclick="openRejectModal('${c.id}')"><i class="fa-solid fa-xmark"></i></button>
+             <button class="btn btn-ghost btn-sm"   onclick="viewProfile('${c.id}')"><i class="fa-solid fa-eye"></i></button>`;
+  } else if (isV) {
+    actions=`<button class="btn btn-ghost btn-sm"  onclick="viewProfile('${c.id}')"><i class="fa-solid fa-eye"></i></button>
+             <button class="btn btn-ghost btn-sm"  onclick="editDrawer('${c.id}')"><i class="fa-solid fa-pen"></i></button>
+             <button class="btn btn-danger btn-sm" onclick="suspendCounselor('${c.id}')"><i class="fa-solid fa-ban"></i></button>`;
+  } else if (isS) {
+    actions=`<button class="btn btn-success btn-sm" onclick="activateCounselor('${c.id}')"><i class="fa-solid fa-rotate-left"></i> Activate</button>
+             <button class="btn btn-ghost btn-sm"   onclick="viewProfile('${c.id}')"><i class="fa-solid fa-eye"></i></button>`;
+  }
+
+  return `<div class="counselor-row" data-id="${c.id}" data-name="${c.name.toLowerCase()}" data-spec="${c.specialization.toLowerCase()}" data-status="${c.status}">
+    <div><div class="cr-avatar" style="${CLR[c.color]||CLR.coral}">${c.initials}</div></div>
+    <div><div class="cr-name">${c.name}</div><div class="cr-spec">${c.experience} · ${c.sessions} sessions</div></div>
+    <div><div style="font-size:12.5px;font-weight:500;color:var(--navy);">${c.specialization.split('·')[0].trim()}</div><div class="cr-sub">${c.specialization.split('·').slice(1).join('·').trim()}</div></div>
+    <div><div class="cr-rate">₹${c.rate.toLocaleString()}/hr</div>${discTag}</div>
+    <div>${stars(c.rating)}</div>
+    <div>${statusChip(c.status)}</div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap;">${actions}</div>
+  </div>`;
+}
+
+/* ── RENDER FUNCTIONS ── */
+function renderAllTable() {
+  const sf = document.getElementById('filter-status').value;
+  const ef = document.getElementById('filter-expertise').value;
+  let cs = SakhaDB.get('counselors');
+  if (sf) cs = cs.filter(c=>c.status===sf);
+  if (ef) cs = cs.filter(c=>c.specialization.toLowerCase().includes(ef.toLowerCase()));
+  const el = document.getElementById('all-list');
+  el.innerHTML = cs.length
+    ? cs.map(buildRow).join('')
+    : `<div class="empty-state"><i class="fa-solid fa-user-slash"></i><p>No counselors match the selected filters.</p></div>`;
+}
+
+function renderPending() {
+  const cs = SakhaDB.get('counselors').filter(c=>c.status==='pending');
+  const el = document.getElementById('pending-list');
+  if (!cs.length) {
+    el.innerHTML=`<div class="empty-state" style="background:white;border-radius:var(--radius-sm);border:1.5px solid var(--border);"><i class="fa-solid fa-inbox"></i><p>No pending applications. You're all caught up!</p></div>`;
+    return;
+  }
+  el.innerHTML = cs.map(c=>`
+    <div class="pending-card">
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div class="cr-avatar" style="${CLR[c.color]||CLR.coral};width:50px;height:50px;font-size:16px;border-radius:14px;flex-shrink:0;">${c.initials}</div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:15px;color:var(--navy);">${c.name}</span>
+            <span class="badge amber"><i class="fa-solid fa-clock"></i> Awaiting Review</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-top:3px;">${c.specialization}</div>
+          <div class="pending-meta">
+            <div class="pending-meta-item"><i class="fa-solid fa-briefcase"></i>${c.experience} experience</div>
+            <div class="pending-meta-item"><i class="fa-solid fa-indian-rupee-sign"></i>₹${c.rate.toLocaleString()}/hr proposed</div>
+            ${c.studentDiscount>0?`<div class="pending-meta-item"><i class="fa-solid fa-graduation-cap"></i>${c.studentDiscount}% student discount</div>`:''}
+            <div class="pending-meta-item"><i class="fa-solid fa-calendar"></i>Applied ${c.joinedDate||'Recently'}</div>
+          </div>
+          ${(c.certifications||[]).length?`<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">${(c.certifications).map(x=>`<span class="badge blue"><i class="fa-solid fa-certificate"></i> ${x}</span>`).join('')}</div>`:''}
+        </div>
+      </div>
+      <div class="pending-actions">
+        <button class="btn btn-success btn-sm" onclick="approveCounselor('${c.id}')"><i class="fa-solid fa-check"></i> Approve &amp; Activate</button>
+        <button class="btn btn-danger btn-sm"  onclick="openRejectModal('${c.id}')"><i class="fa-solid fa-xmark"></i> Decline</button>
+        <button class="btn btn-ghost btn-sm"   onclick="viewProfile('${c.id}')"><i class="fa-solid fa-eye"></i> View Full Profile</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderTab(status, id) {
+  const cs = SakhaDB.get('counselors').filter(c=>c.status===status);
+  const el = document.getElementById(id);
+  el.innerHTML = cs.length ? cs.map(buildRow).join('')
+    : `<div class="empty-state"><i class="fa-solid fa-inbox"></i><p>No counselors in this category.</p></div>`;
+}
+
+function renderAll() {
+  enrichCounselors();
+  renderStats();
+  renderAllTable();
+  renderPending();
+  renderTab('verified','active-list');
+  renderTab('suspended','suspended-list');
+}
+
+/* ── TABS ── */
+function switchTab(tab, btn) {
+  document.querySelectorAll('.cm-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.cm-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(`panel-${tab}`).classList.add('active');
+}
+
+/* ── APPROVE ── */
+async function approveCounselor(id) {
+  const item = SakhaDB.get('counselors').find(c=>c.id===id);
+  let ok = false, emailInfo = null, errMsg = '';
+  try {
+    if (!(await isAdminAuthed())) { redirectToAdminLogin(); return; }
+    if (item?.backendId) {
+      let resp = await postAdmin('/admin/counselors/'+item.backendId+'/approve');
+      if (resp.status===401 || resp.status===403) { redirectToAdminLogin(); return; }
+      ok = resp.ok;
+      emailInfo = resp.data;
+      if (!resp.ok && !resp.skipped) errMsg = (resp.data && (resp.data.error||resp.data.message)) || 'Backend approve failed';
+    } else if (item?.email) {
+      let resp = await postAdmin('/admin/counselors/notify', { email: item.email, type: 'approve', name: item.name });
+      if (resp.status===401 || resp.status===403) { redirectToAdminLogin(); return; }
+      ok = resp.ok;
+      emailInfo = resp.data;
+      if (!resp.ok && !resp.skipped) errMsg = (resp.data && (resp.data.error||resp.data.message)) || 'Backend notify failed';
+    }
+  } catch (e) { errMsg = 'Network error'; }
+  if (ok) {
+    SakhaDB.update('counselors', id, {status:'verified', available:true});
+    renderAll();
+    if (emailInfo && emailInfo.emailSent===false) Toast.warning('Approved. Email failed: ' + (emailInfo.error||'Unknown'));
+    else Toast.success('Counselor approved and activated!');
+  } else {
+    Toast.error('Approval failed: ' + (errMsg||'check admin login/backend URL'));
+  }
+}
+
+/* ── REJECT ── */
+let _rejectId = null;
+function openRejectModal(id) {
+  _rejectId = id;
+  document.getElementById('reject-reason-text').value='';
+  const m = document.getElementById('reject-modal');
+  m.style.display='flex';
+}
+function closeRejectModal() {
+  document.getElementById('reject-modal').style.display='none';
+  _rejectId=null;
+}
+function fillReason(t){ document.getElementById('reject-reason-text').value=t; }
+async function confirmReject() {
+  if (!_rejectId) return;
+  const reason = document.getElementById('reject-reason-text').value;
+  const item = SakhaDB.get('counselors').find(c=>c.id===_rejectId);
+  let ok = false, emailInfo = null, errMsg = '';
+  try {
+    if (!(await isAdminAuthed())) { redirectToAdminLogin(); return; }
+    if (item?.backendId) {
+      let resp = await postAdmin('/admin/counselors/'+item.backendId+'/reject', { reason });
+      if (resp.status===401 || resp.status===403) { redirectToAdminLogin(); return; }
+      ok = resp.ok;
+      emailInfo = resp.data;
+      if (!resp.ok && !resp.skipped) errMsg = (resp.data && (resp.data.error||resp.data.message)) || 'Backend reject failed';
+    } else if (item?.email) {
+      let resp = await postAdmin('/admin/counselors/notify', { email: item.email, type: 'reject', name: item.name, reason });
+      if (resp.status===401 || resp.status===403) { redirectToAdminLogin(); return; }
+      ok = resp.ok;
+      emailInfo = resp.data;
+      if (!resp.ok && !resp.skipped) errMsg = (resp.data && (resp.data.error||resp.data.message)) || 'Backend notify failed';
+    }
+  } catch (e) { errMsg = 'Network error'; }
+  if (ok) {
+    SakhaDB.update('counselors', _rejectId, {status:'rejected', rejectionReason: reason});
+    closeRejectModal();
+    renderAll();
+    if (emailInfo && emailInfo.emailSent===false) Toast.warning('Declined. Email failed: ' + (emailInfo.error||'Unknown'));
+    else Toast.error('Application declined and recorded.');
+  } else {
+    Toast.error('Decline failed: ' + (errMsg||'check admin login/backend URL'));
+  }
+}
+
+/* ── SUSPEND / ACTIVATE ── */
+function suspendCounselor(id) {
+  const c = SakhaDB.get('counselors').find(x=>x.id===id);
+  Modal.show('<i class="fa-solid fa-ban" style="color:var(--red);"></i> Suspend Counselor',
+    `Suspend <strong>${c.name}</strong>? They will be unable to accept new sessions.`, '',
+    [{label:'Yes, Suspend', cls:'btn-danger', action:`_doSuspend('${id}');Modal.close();`}]);
+}
+function _doSuspend(id) {
+  SakhaDB.update('counselors',id,{status:'suspended',available:false});
+  renderAll(); Toast.warning('Counselor suspended.');
+}
+function activateCounselor(id) {
+  SakhaDB.update('counselors',id,{status:'verified',available:true});
+  renderAll(); Toast.success('Counselor reactivated!');
+}
+
+/* ── PROFILE DRAWER ── */
+function viewProfile(id) {
+  const c = SakhaDB.get('counselors').find(x=>x.id===id);
+  if (!c) return;
+  const isP=c.status==='pending', isV=c.status==='verified', isS=c.status==='suspended';
+
+  document.getElementById('drawer-header').innerHTML=`
+    <button class="drawer-close" onclick="closeProfileDrawer()"><i class="fa-solid fa-xmark"></i></button>
+    <div class="drawer-profile-head">
+      <div class="drawer-avatar" style="${CLR[c.color]||CLR.coral}">${c.initials}</div>
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-right:40px;">
+          <div class="drawer-name">${c.name}</div>${statusChip(c.status)}
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">${c.specialization}</div>
+        <div style="margin-top:8px;">${stars(c.rating)}</div>
+      </div>
+    </div>`;
+
+  document.getElementById('drawer-body').innerHTML=`
+    <div class="drawer-section">
+      <div class="drawer-section-title"><i class="fa-solid fa-circle-info"></i> Personal Information</div>
+      <div class="info-grid">
+        <div class="info-item"><label>Email</label><span>${c.email||'—'}</span></div>
+        <div class="info-item"><label>Phone</label><span>${c.phone||'—'}</span></div>
+        <div class="info-item"><label>Gender</label><span>${c.gender||'—'}</span></div>
+        <div class="info-item"><label>Languages</label><span>${c.languages||'—'}</span></div>
+        <div class="info-item"><label>Experience</label><span>${c.experience}</span></div>
+        <div class="info-item"><label>Applied On</label><span>${c.joinedDate||'—'}</span></div>
+      </div>
+    </div>
+
+    ${c.bio?`<div class="drawer-section">
+      <div class="drawer-section-title"><i class="fa-solid fa-file-lines"></i> Professional Bio</div>
+      <p style="font-size:13px;color:var(--text-secondary);line-height:1.65;">${c.bio}</p>
+    </div>`:''}
+
+    <div class="drawer-section">
+      <div class="drawer-section-title"><i class="fa-solid fa-certificate"></i> Certifications &amp; Credentials</div>
+      ${(c.certifications||[]).length
+        ? (c.certifications).map(cert=>`<div class="cert-item"><i class="fa-solid fa-circle-check"></i><span>${cert}</span></div>`).join('')
+        : '<p style="font-size:13px;color:var(--text-muted);">No certifications on file.</p>'}
+    </div>
+
+    <div class="drawer-section">
+      <div class="drawer-section-title"><i class="fa-solid fa-indian-rupee-sign"></i> Pricing Details</div>
+      <div class="pricing-row"><label>Hourly Rate</label><span>₹${c.rate.toLocaleString()}/hr</span></div>
+      <div class="pricing-row"><label>Student Discount</label><span>${c.studentDiscount>0?c.studentDiscount+'%':'None'}</span></div>
+      <div class="pricing-row"><label>Session Duration</label><span>${c.sessionDuration||60} min</span></div>
+      <div class="pricing-row"><label>Availability</label><span>${c.availability||'Not specified'}</span></div>
+    </div>
+
+    ${(isV||isS)?`<div class="drawer-section">
+      <div class="drawer-section-title"><i class="fa-solid fa-chart-bar"></i> Performance</div>
+      <div class="info-grid">
+        <div class="info-item"><label>Total Sessions</label><span>${c.sessions}</span></div>
+        <div class="info-item"><label>Completion Rate</label><span>${c.completionRate}%</span></div>
+        <div class="info-item"><label>Platform Rating</label><span>${c.rating?c.rating+' / 5':'N/A'}</span></div>
+        <div class="info-item"><label>Availability</label><span>${isV?(c.available?'Online':'Offline'):'Suspended'}</span></div>
+      </div>
+    </div>`:''}
+
+    ${c.status==='rejected'&&c.rejectionReason?`<div class="drawer-section">
+      <div class="drawer-section-title" style="color:var(--red);"><i class="fa-solid fa-circle-xmark"></i> Rejection Reason</div>
+      <div style="background:var(--red-pale);border-radius:var(--radius-xs);padding:12px 14px;font-size:13px;color:#C53030;">${c.rejectionReason}</div>
+    </div>`:''}
+
+    <div class="drawer-section">
+      <div class="drawer-section-title"><i class="fa-solid fa-timeline"></i> Activity Log</div>
+      <div class="timeline-item">
+        <div class="timeline-dot coral"><i class="fa-solid fa-user-plus"></i></div>
+        <div><div style="font-weight:500;">Application Submitted</div><div class="timeline-time">${c.joinedDate||'Recently'}</div></div>
+      </div>
+      ${isV?`<div class="timeline-item">
+        <div class="timeline-dot green"><i class="fa-solid fa-check"></i></div>
+        <div><div style="font-weight:500;">Approved by Admin</div><div class="timeline-time">Profile activated</div></div>
+      </div>`:''}
+      ${isS?`<div class="timeline-item">
+        <div class="timeline-dot red"><i class="fa-solid fa-ban"></i></div>
+        <div><div style="font-weight:500;">Account Suspended</div><div class="timeline-time">Action taken by admin</div></div>
+      </div>`:''}
+      ${c.sessions>0?`<div class="timeline-item">
+        <div class="timeline-dot blue"><i class="fa-solid fa-calendar-check"></i></div>
+        <div><div style="font-weight:500;">${c.sessions} Sessions Completed</div><div class="timeline-time">${c.completionRate}% completion rate</div></div>
+      </div>`:''}
+    </div>`;
+
+  let footer=`<button class="btn btn-ghost" onclick="closeProfileDrawer()">Close</button>`;
+  if (isP) footer+=`
+    <button class="btn btn-danger"  onclick="openRejectModal('${c.id}');closeProfileDrawer();"><i class="fa-solid fa-xmark"></i> Decline</button>
+    <button class="btn btn-success" onclick="approveCounselor('${c.id}');closeProfileDrawer();"><i class="fa-solid fa-check"></i> Approve &amp; Activate</button>`;
+  else if (isV) footer+=`
+    <button class="btn btn-ghost"  onclick="editDrawer('${c.id}');closeProfileDrawer();"><i class="fa-solid fa-pen"></i> Edit</button>
+    <button class="btn btn-danger" onclick="suspendCounselor('${c.id}');closeProfileDrawer();"><i class="fa-solid fa-ban"></i> Suspend</button>`;
+  else if (isS) footer+=`
+    <button class="btn btn-success" onclick="activateCounselor('${c.id}');closeProfileDrawer();"><i class="fa-solid fa-rotate-left"></i> Reactivate</button>`;
+  document.getElementById('drawer-footer').innerHTML=footer;
+  document.getElementById('profile-drawer-overlay').classList.add('open');
+}
+function closeProfileDrawer(){ document.getElementById('profile-drawer-overlay').classList.remove('open'); }
+
+/* ── EDIT DRAWER ── */
+function editDrawer(id) {
+  const c = SakhaDB.get('counselors').find(x=>x.id===id);
+  Modal.show(`<i class="fa-solid fa-pen"></i> Edit Counselor`, `Editing: ${c.name}`, `
+    <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="e-name" value="${c.name}"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:0;">
+      <div class="form-group"><label class="form-label">Rate (₹/hr)</label><input class="form-input" id="e-rate" type="number" value="${c.rate}"></div>
+      <div class="form-group"><label class="form-label">Student Discount %</label><input class="form-input" id="e-discount" type="number" value="${c.studentDiscount}" min="0" max="50"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Specialization</label><input class="form-input" id="e-spec" value="${c.specialization}"></div>
+    <div class="form-group"><label class="form-label">Experience</label><input class="form-input" id="e-exp" value="${c.experience}"></div>
+    <div class="form-group"><label class="form-label">Availability Schedule</label><input class="form-input" id="e-avail" value="${c.availability||''}"></div>
+    <div class="form-group"><label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+      Available Now <div class="toggle ${c.available?'on':''}" id="e-toggle"></div>
+    </label></div>`,
+    [{label:'Save Changes', cls:'btn-primary', action:`_saveEdit('${id}');Modal.close();`}]);
+}
+function _saveEdit(id) {
+  const avail = document.getElementById('e-toggle').classList.contains('on');
+  SakhaDB.update('counselors', id, {
+    name:           document.getElementById('e-name').value,
+    rate:           parseInt(document.getElementById('e-rate').value)||800,
+    studentDiscount:parseInt(document.getElementById('e-discount').value)||0,
+    specialization: document.getElementById('e-spec').value,
+    experience:     document.getElementById('e-exp').value,
+    availability:   document.getElementById('e-avail').value,
+    available: avail,
+  });
+  renderAll(); Toast.success('Profile updated successfully!');
+}
+
+/* ── REGISTRATION ── */
+function addCertRow() {
+  const w = document.getElementById('cert-inputs');
+  const r = document.createElement('div');
+  r.className='cert-input-row';
+  r.innerHTML=`<input class="form-input" placeholder="Certification name"><button class="btn btn-ghost btn-sm" onclick="removeCertRow(this)"><i class="fa-solid fa-minus"></i></button>`;
+  w.appendChild(r);
+}
+function removeCertRow(btn) {
+  if (document.querySelectorAll('#cert-inputs .cert-input-row').length>1) btn.closest('.cert-input-row').remove();
+}
+function openRegistrationDrawer(){ document.getElementById('reg-overlay').classList.add('open'); }
+function closeRegistrationDrawer(){ document.getElementById('reg-overlay').classList.remove('open'); }
+function submitRegistration() {
+  const name = document.getElementById('reg-name').value.trim();
+  if (!name){ Toast.error('Please enter the counselor\'s full name.'); return; }
+  const certs = [...document.querySelectorAll('#cert-inputs .cert-input-row input')].map(i=>i.value.trim()).filter(Boolean);
+  const colors=['coral','blue','amber','purple','green'];
+  SakhaDB.add('counselors', {
+    id:'c'+Date.now(),
+    initials: name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase(),
+    name,
+    email:           document.getElementById('reg-email').value,
+    phone:           document.getElementById('reg-phone').value,
+    gender:          document.getElementById('reg-gender').value,
+    languages:       document.getElementById('reg-languages').value,
+    specialization:  document.getElementById('reg-spec').value||'General Counseling',
+    experience:      document.getElementById('reg-exp').value||'0 yrs',
+    expertise:       document.getElementById('reg-expertise').value,
+    bio:             document.getElementById('reg-bio').value,
+    certifications:  certs,
+    rate:            parseInt(document.getElementById('reg-rate').value)||800,
+    studentDiscount: parseInt(document.getElementById('reg-discount').value)||0,
+    sessionDuration: parseInt(document.getElementById('reg-duration').value)||60,
+    availability:    document.getElementById('reg-avail').value,
+    rating:null, status:'pending', available:false,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    sessions:0, completionRate:0,
+    joinedDate: new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+  });
+  closeRegistrationDrawer();
+  renderAll();
+  // Switch to Pending tab
+  const tabs = document.querySelectorAll('.cm-tab');
+  const panels = document.querySelectorAll('.cm-panel');
+  tabs.forEach(t=>t.classList.remove('active'));
+  panels.forEach(p=>p.classList.remove('active'));
+  tabs[1].classList.add('active');
+  document.getElementById('panel-pending').classList.add('active');
+  Toast.success(`${name} added to Pending Approval queue!`);
+}
+
+/* ── GLOBAL SEARCH ── */
+document.getElementById('global-search').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('.counselor-row[data-id]').forEach(r=>{
+    r.style.display = (r.dataset.name.includes(q)||r.dataset.spec.includes(q)) ? '' : 'none';
+  });
+  document.querySelectorAll('.pending-card').forEach(c=>{
+    c.style.display = c.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+
+/* ── KEYBOARD ESC ── */
+document.addEventListener('keydown', e=>{
+  if (e.key==='Escape'){ closeProfileDrawer(); closeRegistrationDrawer(); closeRejectModal(); }
+});
+
+/* ── INIT ── */
+// Redirect to admin login if not authenticated
+(async () => {
+  if (!(await isAdminAuthed())) {
+    redirectToAdminLogin();
+    return;
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>

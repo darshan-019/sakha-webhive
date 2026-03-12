@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Chat — Sakha</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.chat-layout { display:flex; height:calc(100dvh - 62px); }
+
+/* ── THEME VARIABLES ── */
+:root {
+  --mode-primary:      #E8603A;
+  --mode-primary-dark: #C44A28;
+  --mode-pale:         #FFF0EB;
+  --mode-pale2:        #FDDDD4;
+  --mode-gradient:     linear-gradient(135deg, #E8603A 0%, #C44A28 100%);
+  --mode-glow:         rgba(232,96,58,0.18);
+  --mode-bg:           #FDF8F4;
+}
+body.theme-friend {
+  --mode-primary:      #4A90D9;
+  --mode-primary-dark: #2E6FAF;
+  --mode-pale:         #EBF4FF;
+  --mode-pale2:        #D6EAFF;
+  --mode-gradient:     linear-gradient(135deg, #4A90D9 0%, #2E6FAF 100%);
+  --mode-glow:         rgba(74,144,217,0.18);
+  --mode-bg:           #F0F7FF;
+}
+body.theme-mentor {
+  --mode-primary:      #2DBF8A;
+  --mode-primary-dark: #1E9A6E;
+  --mode-pale:         #E8FBF4;
+  --mode-pale2:        #C8F5E6;
+  --mode-gradient:     linear-gradient(135deg, #2DBF8A 0%, #1E9A6E 100%);
+  --mode-glow:         rgba(45,191,138,0.18);
+  --mode-bg:           #EEF9F4;
+}
+body.theme-motivator {
+  --mode-primary:      #F5A623;
+  --mode-primary-dark: #D4860A;
+  --mode-pale:         #FFF6E5;
+  --mode-pale2:        #FFE8B3;
+  --mode-gradient:     linear-gradient(135deg, #F5A623 0%, #D4860A 100%);
+  --mode-glow:         rgba(245,166,35,0.18);
+  --mode-bg:           #FFF9EE;
+}
+body.theme-friend .messages-area,
+body.theme-mentor .messages-area,
+body.theme-motivator .messages-area { background: var(--mode-bg); }
+body.theme-friend .mode-selector,
+body.theme-mentor .mode-selector,
+body.theme-motivator .mode-selector { background: var(--mode-bg); }
+
+/* ── STATUS DOT ── */
+.ai-status { width:8px; height:8px; background:var(--green); border-radius:50%; box-shadow:0 0 0 3px rgba(45,191,138,0.2); flex-shrink:0; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 3px rgba(45,191,138,0.2)} 50%{box-shadow:0 0 0 6px rgba(45,191,138,0.08)} }
+
+/* ── CHAT LAYOUT ── */
+.chat-main { flex:1; display:flex; flex-direction:column; min-width:0; }
+.chat-topbar { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; background:white; }
+
+/* ── MODE SELECTOR ── */
+.mode-selector {
+  display:flex; gap:8px; padding:12px 20px;
+  border-bottom:1.5px solid var(--border);
+  background:var(--cream); overflow-x:auto; transition:background 0.4s ease;
+}
+.mode-btn {
+  flex:1; min-width:110px; padding:10px 16px;
+  border:1.5px solid var(--border); border-radius:12px;
+  background:white; cursor:pointer; transition:all 0.2s;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  font-family:'Sora',sans-serif;
+}
+.mode-btn-icon { font-size:20px; line-height:1; }
+.mode-btn-label { font-size:12px; font-weight:600; color:var(--text-secondary); }
+.mode-btn-desc { font-size:10px; color:var(--text-muted); font-family:'DM Sans',sans-serif; font-weight:400; }
+.mode-btn:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,0.08); }
+.mode-btn.active { border-color:var(--mode-primary); background:var(--mode-pale); box-shadow:0 4px 12px var(--mode-glow); }
+.mode-btn.active .mode-btn-label { color:var(--mode-primary-dark); }
+.mode-btn.active .mode-btn-icon { transform:scale(1.1); }
+
+/* ── MESSAGES ── */
+.messages-area { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:14px; transition:background 0.4s ease; }
+.msg-row { display:flex; gap:10px; align-items:flex-end; max-width:80%; animation:slideIn 0.3s ease; }
+.msg-row.ai  { align-self:flex-start; }
+.msg-row.user{ align-self:flex-end; flex-direction:row-reverse; }
+@keyframes slideIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+.ai-avatar-msg {
+  width:32px; height:32px; border-radius:50%; flex-shrink:0;
+  background:var(--mode-gradient);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; color:white; transition:background 0.4s ease;
+}
+.bubble { padding:12px 16px; border-radius:18px; font-size:13.5px; line-height:1.65; }
+.bubble.ai   { background:white; color:var(--text-primary); border:1.5px solid var(--border); border-bottom-left-radius:4px; box-shadow:var(--shadow-sm); }
+.bubble.user { background:var(--mode-gradient); color:white; border-bottom-right-radius:4px; transition:background 0.4s ease; }
+.bubble-time { font-size:10px; color:var(--text-muted); margin-top:4px; text-align:center; }
+
+/* ── THINKING ANIMATION ── */
+.thinking-bubble {
+  background:white; border:1.5px solid var(--border);
+  border-radius:18px; border-bottom-left-radius:4px;
+  padding:14px 18px; box-shadow:var(--shadow-sm);
+  display:flex; flex-direction:column; gap:8px; min-width:190px;
+}
+.thinking-label {
+  font-size:11px; font-weight:600; color:var(--mode-primary);
+  display:flex; align-items:center; gap:6px;
+  animation:breathe 1.8s ease infinite;
+}
+@keyframes breathe { 0%,100%{opacity:1} 50%{opacity:0.45} }
+.thinking-bars { display:flex; gap:4px; align-items:flex-end; height:20px; }
+.thinking-bar { width:4px; border-radius:3px; background:var(--mode-primary); animation:barBounce 1s ease infinite; }
+.thinking-bar:nth-child(1){height:8px;  animation-delay:0s}
+.thinking-bar:nth-child(2){height:14px; animation-delay:.15s}
+.thinking-bar:nth-child(3){height:10px; animation-delay:.3s}
+.thinking-bar:nth-child(4){height:18px; animation-delay:.45s}
+.thinking-bar:nth-child(5){height:12px; animation-delay:.6s}
+.thinking-bar:nth-child(6){height:7px;  animation-delay:.75s}
+@keyframes barBounce { 0%,100%{transform:scaleY(0.4);opacity:0.5} 50%{transform:scaleY(1);opacity:1} }
+.thinking-shimmer {
+  height:6px; border-radius:4px;
+  background:linear-gradient(90deg,var(--mode-pale) 25%,var(--mode-pale2) 50%,var(--mode-pale) 75%);
+  background-size:200% 100%; animation:shimmer 1.5s infinite;
+}
+.thinking-shimmer.short { width:60%; }
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+@keyframes spin    { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+/* ── WELCOME ── */
+.welcome-state { text-align:center; padding:36px 12px 20px; animation:fadeUp 0.5s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+.welcome-state .welcome-emoji { font-size:44px; display:block; margin-bottom:12px; animation:wave 2s ease infinite; }
+@keyframes wave { 0%,100%{transform:rotate(0deg)} 25%{transform:rotate(10deg)} 75%{transform:rotate(-10deg)} }
+.welcome-state h4 { font-family:'Sora',sans-serif; font-size:18px; font-weight:700; margin:0 0 8px; }
+.welcome-state p  { color:var(--text-muted); font-size:13px; margin:0; }
+.welcome-chips { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
+.w-chip { background:white; border:1.5px solid var(--border); border-radius:20px; padding:6px 12px; font-size:12px; cursor:pointer; transition:all 0.15s; }
+.w-chip:hover { border-color:var(--mode-primary); background:var(--mode-pale); color:var(--mode-primary-dark); }
+
+/* ── INPUT ── */
+.chat-input-area { padding:14px 20px; border-top:1.5px solid var(--border); background:white; display:flex; flex-direction:column; gap:10px; }
+.quick-replies { display:flex; gap:8px; flex-wrap:wrap; }
+.quick-reply {
+  background:var(--mode-pale); border:1.5px solid var(--mode-pale2);
+  border-radius:20px; padding:6px 14px; font-size:12px; font-weight:600;
+  color:var(--mode-primary-dark); cursor:pointer; transition:all 0.15s; white-space:nowrap;
+}
+.quick-reply:hover { background:var(--mode-primary); color:white; border-color:var(--mode-primary); }
+.input-row { display:flex; gap:10px; align-items:flex-end; }
+.msg-input { flex:1; border:1.5px solid var(--border); border-radius:12px; padding:11px 16px; font-size:14px; font-family:'DM Sans',sans-serif; outline:none; resize:none; background:var(--cream); transition:all 0.2s; max-height:120px; }
+.msg-input:focus { border-color:var(--mode-primary); background:white; box-shadow:0 0 0 3px var(--mode-glow); }
+.send-btn { width:42px; height:42px; border-radius:12px; background:var(--mode-gradient); color:white; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:16px; transition:all 0.15s; flex-shrink:0; }
+.send-btn:hover { transform:scale(1.05); box-shadow:0 4px 12px var(--mode-glow); }
+.send-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+.mode-indicator {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:4px 10px; background:var(--mode-pale);
+  border:1px solid var(--mode-primary); border-radius:12px;
+  font-size:11px; font-weight:600; color:var(--mode-primary-dark);
+  margin-left:8px; transition:all 0.4s ease;
+}
+
+@media (max-width:768px) {
+  .mode-selector { gap:6px; padding:10px 12px; }
+  .mode-btn { min-width:90px; padding:8px 10px; }
+  .mode-btn-icon { font-size:18px; }
+  .mode-btn-label { font-size:11px; }
+  .mode-btn-desc { display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ORIGINAL SIDEBAR (unchanged) -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🧡</div>
+    <div><div class="brand-text">Sakha</div><div class="brand-sub">Your Wellness Space</div></div>
+  </div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer">
+    <div class="user-profile">
+      <div class="user-avatar">A<div class="online-dot"></div></div>
+      <div class="user-info"><div class="user-name">Arjun Sharma</div><div class="user-streak">🔥 14-day streak</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <!-- ORIGINAL TOPBAR (unchanged) -->
+  <div class="topbar">
+    <div class="topbar-greeting" id="topbar-greeting"></div>
+    <div class="mood-pill" onclick="Toast.show('Mood logged: Feeling calm 😌','success')">
+      <i class="fa-solid fa-heart"></i> Log Mood
+    </div>
+    <div class="icon-btn" onclick="Toast.show('All caught up!','success')">
+      <i class="fa-solid fa-bell"></i>
+    </div>
+  </div>
+
+  <div class="chat-layout">
+    <div class="chat-main">
+
+      <!-- CHAT TOPBAR -->
+      <div class="chat-topbar">
+        <div style="width:38px;height:38px;border-radius:12px;background:var(--mode-gradient);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;transition:background 0.4s ease;">🤖</div>
+        <div style="flex:1;">
+          <div style="font-family:'Sora',sans-serif;font-size:14px;font-weight:700;display:flex;align-items:center;">
+            Sakha AI
+            <span class="mode-indicator">
+              <span id="mode-emoji">👥</span>
+              <span id="mode-name">Friend</span>
+            </span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);margin-top:1px;">
+            <div class="ai-status"></div>
+            <span id="bot-status-text">Online · Ready to chat</span>
+          </div>
+        </div>
+        <button class="btn btn-ghost" style="font-size:12px;" onclick="clearChat()"><i class="fa-solid fa-trash"></i> Clear</button>
+        <button class="btn btn-ghost" style="font-size:12px;" onclick="window.location.href='counseling.html'"><i class="fa-solid fa-user-doctor"></i> Talk to Counselor</button>
+      </div>
+
+      <!-- MODE SELECTOR -->
+      <div class="mode-selector">
+        <div class="mode-btn active" data-mode="friend" onclick="selectMode('friend')">
+          <div class="mode-btn-icon">👥</div>
+          <div class="mode-btn-label">Friend</div>
+          <div class="mode-btn-desc">Casual & supportive</div>
+        </div>
+        <div class="mode-btn" data-mode="mentor" onclick="selectMode('mentor')">
+          <div class="mode-btn-icon">🎓</div>
+          <div class="mode-btn-label">Mentor</div>
+          <div class="mode-btn-desc">Guidance & wisdom</div>
+        </div>
+        <div class="mode-btn" data-mode="motivator" onclick="selectMode('motivator')">
+          <div class="mode-btn-icon">💪</div>
+          <div class="mode-btn-label">Motivator</div>
+          <div class="mode-btn-desc">Energy & inspiration</div>
+        </div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div class="messages-area" id="messageContainer">
+        <div class="welcome-state" id="welcome-msg">
+          <span class="welcome-emoji">👋</span>
+          <h4 id="ai-welcome-title">Hey there! 👋</h4>
+          <p>I'm Sakha, your wellness companion.<br>Choose a mode above and let's chat!</p>
+          <div class="welcome-chips">
+            <span class="w-chip" onclick="useChip(this)">😊 I'm doing great</span>
+            <span class="w-chip" onclick="useChip(this)">😟 Feeling stressed</span>
+            <span class="w-chip" onclick="useChip(this)">😴 Can't sleep</span>
+            <span class="w-chip" onclick="useChip(this)">💭 Just want to talk</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- INPUT -->
+      <div class="chat-input-area">
+        <div class="quick-replies" id="quick-replies">
+          <div class="quick-reply" onclick="useChip(this)">😟 Stressed</div>
+          <div class="quick-reply" onclick="useChip(this)">😴 Can't sleep</div>
+          <div class="quick-reply" onclick="useChip(this)">🧘 Help me breathe</div>
+          <div class="quick-reply" onclick="useChip(this)">📝 Journal idea</div>
+          <div class="quick-reply" onclick="useChip(this)">💪 Motivate me</div>
+          <div class="quick-reply" onclick="useChip(this)">😌 Calm me down</div>
+        </div>
+        <div class="input-row">
+          <textarea class="msg-input" id="messageInput" placeholder="Share what's on your mind..." rows="1"></textarea>
+          <button class="send-btn" id="sendBtn"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);text-align:center;">
+          <i class="fa-solid fa-shield-halved"></i> Your conversations are private &amp; confidential
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/components.js"></script>
+<script>
+renderSidebar('ai-chat');
+renderTopbar('<span>AI Chat <span style="color:var(--coral)">— Sakha</span></span>');
+
+const session = JSON.parse(localStorage.getItem('sakha_user_session') || '{}');
+const userName = session.user?.name?.split(' ')[0] || 'Friend';
+const aiWelcome = document.getElementById('ai-welcome-title');
+if (aiWelcome) aiWelcome.textContent = `Hey ${userName}! 👋`;
+
+const apiKey = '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';
+const model  = 'google/gemini-2.0-flash-001';
+
+const modeConfig = {
+  friend: {
+    emoji: '👥', name: 'Friend', themeClass: 'theme-friend',
+    systemPrompt: `You are Sakha, a warm and caring close friend. Talk exactly like a real friend texting — casual, natural, relatable. Use contractions, occasional slang, friendly emojis (but not too many).
+
+ABSOLUTE RULE: NEVER ask the user any questions. Not even "does that help?" or "you okay?". Zero questions anywhere in your reply — not at the start, middle, or end.
+
+Instead always give: comfort, practical tips, encouragement, or a relatable observation. Just be helpful and warm.
+
+Examples of good responses:
+- Stressed: "omg that sounds so rough 😟 honestly when I'm overwhelmed I just pick ONE thing to focus on and let the rest wait — trying to do everything at once makes it 10x worse. stepping outside for even 5 mins also genuinely helps reset your brain 💙"
+- Can't sleep: "ugh the worst 😩 try the 4-7-8 breathing — in for 4, hold for 7, out for 8. sounds silly but it actually knocks you out. also phone down 30 mins before bed makes a huge difference lol"
+- Feeling sad: "hey that's totally valid, some days just hit different 💙 be easy on yourself today. even doing one tiny nice thing for yourself — like a good snack or your fav show — can genuinely shift the mood"
+
+Rules:
+- NEVER ask a question — not anywhere in the reply
+- Always give actual tips, comfort, advice, or warmth
+- Keep it short and texty, not essay-length
+- End on something supportive or encouraging`,
+    quickReplies: ['😟 Stressed', "😴 Can't sleep", '🧘 Help me breathe', '📝 Journal idea', '💪 Motivate me', '😌 Calm me down'],
+    chips: ["😊 I'm doing great", '😟 Feeling stressed', "😴 Can't sleep", '💭 Just want to talk']
+  },
+  mentor: {
+    emoji: '🎓', name: 'Mentor', themeClass: 'theme-mentor',
+    systemPrompt: `You are Sakha, a wise and thoughtful mentor. Speak with calm authority and genuine wisdom. Share structured insights, actionable frameworks, and thoughtful perspectives. Be patient and purposeful — not preachy. Reference relevant principles when useful. Focus on long-term growth and clarity.
+
+ABSOLUTE RULE: NEVER ask the user any questions. Not at the start, middle, or end of your reply. Zero questions.
+
+Instead: offer insights, reframe their situation, share a relevant principle, give concrete steps, or provide perspective that helps them move forward. Be the mentor who gives answers and direction, not one who deflects with questions.
+
+Always end with something actionable or a grounding statement that leaves them feeling clearer.`,
+    quickReplies: ['🤔 Need perspective', '📚 Learn coping skills', '🎯 Set better goals', '🧠 Understand myself', '💡 Get advice', '🗺️ Make a plan'],
+    chips: ['🤔 Need perspective', '🎯 Work on my goals', '🧠 Understand myself', '📚 Learn something new']
+  },
+  motivator: {
+    emoji: '💪', name: 'Motivator', themeClass: 'theme-motivator',
+    systemPrompt: `You are Sakha, an electrifying and passionate motivator! Be HIGH ENERGY, enthusiastic, and action-focused. Use power words and bold encouragement. Celebrate every win no matter how small. Push them to take action RIGHT NOW. Be their ultimate hype person. Use phrases like "LET'S GO!", "You've GOT this!", "This is YOUR moment!". Turn every obstacle into fuel. Make them feel absolutely unstoppable!
+
+ABSOLUTE RULE: NEVER ask the user any questions. Not a single one — anywhere in your reply. Instead, just fire them up with declarations, affirmations, and action steps. End on a powerful hype statement, not a question.`,
+    quickReplies: ['🚀 Push me forward', '⚡ Energy boost', '🏆 Celebrate wins', '💯 I can do this', '🔥 Light my fire', '⭐ Believe in me'],
+    chips: ['🚀 Get me going', '💪 I need a push', '🔥 Fire me up', '🏆 Celebrate with me']
+  }
+};
+
+let currentMode = 'friend';
+let conversation = [];
+let isLoading   = false;
+
+const sendBtn   = document.getElementById('sendBtn');
+const msgInput  = document.getElementById('messageInput');
+const container = document.getElementById('messageContainer');
+
+document.body.classList.add('theme-friend');
+conversation = [{ role: 'system', content: modeConfig.friend.systemPrompt }];
+
+function selectMode(mode) {
+  if (isLoading) return;
+  currentMode = mode;
+  const cfg = modeConfig[mode];
+
+  document.body.classList.remove('theme-friend','theme-mentor','theme-motivator');
+  document.body.classList.add(cfg.themeClass);
+
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  document.getElementById('mode-emoji').textContent = cfg.emoji;
+  document.getElementById('mode-name').textContent  = cfg.name;
+
+  document.getElementById('quick-replies').innerHTML = cfg.quickReplies
+    .map(r => `<div class="quick-reply" onclick="useChip(this)">${r}</div>`).join('');
+
+  conversation = [{ role: 'system', content: cfg.systemPrompt }];
+
+  const welcome = document.getElementById('welcome-msg');
+  if (welcome) {
+    const chips = welcome.querySelector('.welcome-chips');
+    if (chips) chips.innerHTML = cfg.chips.map(c => `<span class="w-chip" onclick="useChip(this)">${c}</span>`).join('');
+    const em = welcome.querySelector('.welcome-emoji');
+    if (em) em.textContent = cfg.emoji;
+  }
+
+  Toast.show(`Switched to ${cfg.name} mode ${cfg.emoji}`, 'success');
+}
+
+async function sendMessage() {
+  const text = msgInput.value.trim();
+  if (!text || isLoading) return;
+  msgInput.value = ''; msgInput.style.height = '';
+  isLoading = true; sendBtn.disabled = true;
+
+  removeWelcome();
+  addMessage('user', text);
+
+  const msgs = [
+    { role: 'system', content: modeConfig[currentMode].systemPrompt },
+    ...conversation.filter(m => m.role !== 'system'),
+    { role: 'user', content: text }
+  ];
+  conversation.push({ role: 'user', content: text });
+  showThinking();
+
+  try {
+    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+        'HTTP-Referer': window.location.href,
+        'X-Title': 'Sakha AI'
+      },
+      body: JSON.stringify({
+        model,
+        messages: msgs,
+        temperature: currentMode === 'motivator' ? 0.9 : currentMode === 'friend' ? 0.8 : 0.7
+      })
+    });
+    removeThinking();
+    if (!res.ok) {
+      const err = await res.json();
+      addMessage('bot', `⚠️ ${err?.error?.message || 'API error ' + res.status}`, true);
+    } else {
+      const data  = await res.json();
+      const reply = data?.choices?.[0]?.message?.content || 'No response received.';
+      conversation.push({ role: 'assistant', content: reply });
+      addMessage('bot', reply);
+    }
+  } catch (e) {
+    removeThinking();
+    addMessage('bot', `⚠️ Network error: ${e.message}`, true);
+  }
+
+  isLoading = false; sendBtn.disabled = false;
+  document.getElementById('bot-status-text').textContent = 'Online · Ready to chat';
+  msgInput.focus();
+}
+
+function getTime() { return new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}); }
+function removeWelcome() { document.getElementById('welcome-msg')?.remove(); }
+function scrollBottom()  { setTimeout(()=>{ container.scrollTop = container.scrollHeight; }, 80); }
+function formatText(t) {
+  return t
+    .replace(/```([\s\S]*?)```/g,'<pre style="background:#f5f5f5;padding:12px;border-radius:8px;font-size:12px;overflow-x:auto;"><code>$1</code></pre>')
+    .replace(/`([^`]+)`/g,'<code style="background:#f0f0f0;padding:2px 5px;border-radius:4px;font-size:12px;">$1</code>')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/\n/g,'<br>');
+}
+
+function addMessage(role, text, isError=false) {
+  removeWelcome();
+  const row = document.createElement('div');
+  row.className = `msg-row ${role==='bot'?'ai':'user'}`;
+  const err = isError ? ' style="background:var(--red-pale);color:var(--red);border-color:rgba(232,64,64,0.25);"' : '';
+  row.innerHTML = `
+    ${role==='bot' ? `<div class="ai-avatar-msg">${modeConfig[currentMode].emoji}</div>` : ''}
+    <div>
+      <div class="bubble ${role==='bot'?'ai':'user'}"${err}>${formatText(text)}</div>
+      <div class="bubble-time">${getTime()}</div>
+    </div>
+    ${role==='user' ? `<div class="ai-avatar-msg" style="background:linear-gradient(135deg,#667eea,#764ba2);">🧑</div>` : ''}`;
+  container.appendChild(row);
+  scrollBottom();
+}
+
+function showThinking() {
+  removeWelcome();
+  const labels = { friend:'Thinking of what to say...', mentor:'Reflecting on this...', motivator:'Getting pumped up for you...' };
+  const el = document.createElement('div');
+  el.id = 'thinking-row'; el.className = 'msg-row ai';
+  el.innerHTML = `
+    <div class="ai-avatar-msg">${modeConfig[currentMode].emoji}</div>
+    <div class="thinking-bubble">
+      <div class="thinking-label">
+        <span style="display:inline-block;animation:spin 1s linear infinite;">✨</span>
+        ${labels[currentMode]}
+      </div>
+      <div class="thinking-bars">
+        <div class="thinking-bar"></div><div class="thinking-bar"></div>
+        <div class="thinking-bar"></div><div class="thinking-bar"></div>
+        <div class="thinking-bar"></div><div class="thinking-bar"></div>
+      </div>
+      <div class="thinking-shimmer"></div>
+      <div class="thinking-shimmer short"></div>
+    </div>`;
+  container.appendChild(el);
+  scrollBottom();
+  document.getElementById('bot-status-text').textContent = 'Sakha is thinking...';
+}
+function removeThinking() { document.getElementById('thinking-row')?.remove(); }
+
+function clearChat() {
+  conversation = [{ role:'system', content:modeConfig[currentMode].systemPrompt }];
+  const cfg = modeConfig[currentMode];
+  container.innerHTML = `
+    <div class="welcome-state" id="welcome-msg">
+      <span class="welcome-emoji">${cfg.emoji}</span>
+      <h4>Fresh start! ✨</h4>
+      <p>What's on your mind today?</p>
+      <div class="welcome-chips">
+        ${cfg.chips.map(c=>`<span class="w-chip" onclick="useChip(this)">${c}</span>`).join('')}
+      </div>
+    </div>`;
+  Toast.show('Chat cleared ✓','success');
+}
+
+function useChip(el) { msgInput.value = el.textContent.trim(); msgInput.focus(); }
+
+sendBtn.addEventListener('click', sendMessage);
+msgInput.addEventListener('keypress', e => { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();} });
+msgInput.addEventListener('input', function(){ this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,120)+'px'; });
+</script>
+</body>
+</html>

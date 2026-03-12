@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crisis Support — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.crisis-hero{background:linear-gradient(135deg,#C44A28 0%,#E84040 100%);border-radius:var(--radius);padding:24px;color:white;margin-bottom:20px;}
+.helpline-card{background:white;border-radius:var(--radius-sm);padding:18px;border:2px solid var(--border);transition:all 0.2s;cursor:pointer;}
+.helpline-card:hover{border-color:var(--coral);transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.helpline-number{font-family:'Sora',sans-serif;font-weight:800;font-size:22px;color:var(--navy);}
+.ngo-card{background:var(--cream-2);border-radius:var(--radius-sm);padding:16px;border-left:4px solid var(--green);}
+.critical-user-row{display:flex;align-items:center;gap:12px;padding:14px;background:var(--red-pale);border-radius:var(--radius-sm);border:1px solid rgba(232,64,64,0.2);margin-bottom:8px;}
+.blink-icon{animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🧡</div>
+    <div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div>
+  </div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer">
+    <div class="admin-profile">
+      <div class="avatar">RK</div>
+      <div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div>
+    </div>
+  </div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search crisis resources..." id="page-search-input" autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="calendar-btn" onclick="toggleCalendarPanel()"><i class="fa-solid fa-calendar"></i></div>
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="crisis-hero">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+        <span class="blink-icon" style="font-size:36px;"><i class="fa-solid fa-exclamation-triangle"></i></span>
+        <div>
+          <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:22px;">Crisis Support Command Center</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.8);">Real-time crisis management, helpline directory and emergency counselor connect</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <div><div id="hero-critical" style="font-family:'Sora';font-weight:800;font-size:28px;">0</div><div style="font-size:11px;color:rgba(255,255,255,0.7);">Critical Users Now</div></div>
+        <div><div id="hero-active-ec" style="font-family:'Sora';font-weight:800;font-size:28px;">0</div><div style="font-size:11px;color:rgba(255,255,255,0.7);">Active Escalations</div></div>
+        <div><div id="hero-counselors" style="font-family:'Sora';font-weight:800;font-size:28px;">0</div><div style="font-size:11px;color:rgba(255,255,255,0.7);">On-Call Counselors</div></div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title"><span class="blink-icon"><i class="fa-solid fa-circle-exclamation"></i></span> Critical Risk Users - Action Required</div></div>
+      <div id="critical-users-list"></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title"><i class="fa-solid fa-phone-volume"></i> Mental Health Helplines (India)</div></div>
+      <div class="grid g-2" style="gap:14px;" id="helplines-grid"></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title"><i class="fa-solid fa-hand-holding-heart"></i> Free NGO Support Organizations</div></div>
+      <div id="ngo-grid" class="grid g-2" style="gap:12px;"></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-user-doctor"></i> Emergency Counselor Connect</div>
+        <span style="font-size:11.5px;background:var(--green-pale);color:var(--green);padding:4px 10px;border-radius:20px;font-weight:700;" id="on-call-count">0 On-Call</span>
+      </div>
+      <div id="emergency-counselors"></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title"><i class="fa-solid fa-paper-plane"></i> Dispatch Crisis Resource to User</div></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:1;min-width:160px;">
+          <label style="font-size:12px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Select User</label>
+          <select id="dispatch-user" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);font-family:inherit;font-size:13px;"></select>
+        </div>
+        <div style="flex:1;min-width:160px;">
+          <label style="font-size:12px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Resource Type</label>
+          <select id="dispatch-type" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);font-family:inherit;font-size:13px;">
+            <option value="helpline">Emergency Helpline Numbers</option>
+            <option value="ngo">NGO Support Directory</option>
+            <option value="breathing">Breathing Exercise</option>
+            <option value="emergency">Emergency Counselor Contact</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="dispatchResource()"><i class="fa-solid fa-paper-plane"></i> Dispatch Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+const HELPLINES=[
+  {name:'iCall (TISS)',number:'9152987821',hours:'Mon-Sat 8am-10pm',type:'Mental Health',color:'var(--coral)'},
+  {name:'Vandrevala Foundation',number:'1860-2662-345',hours:'24/7',type:'Crisis & Suicide',color:'var(--red)'},
+  {name:'Fortis Stress Helpline',number:'8376804102',hours:'24/7',type:'Emotional Support',color:'var(--blue)'},
+  {name:'NIMHANS Bangalore',number:'080-46110007',hours:'Mon-Fri 9am-1pm',type:'Psychiatric Support',color:'var(--purple)'},
+  {name:'Snehi Foundation',number:'044-24640050',hours:'8am-10pm',type:'Suicide Prevention',color:'var(--amber)'},
+  {name:'iHoW Youth Support',number:'9999666555',hours:'24/7',type:'Youth & Students',color:'var(--green)'},
+];
+const NGOS=[
+  {name:'iCall — Tata Institute',desc:'Free counseling for students, low-income, and marginalized communities',website:'icallhelpline.org',tags:['Free','Students','Online']},
+  {name:'The MINDS Foundation',desc:'Rural mental health, free psychiatrist connect',website:'mindsfoundation.org',tags:['Free','Rural','Psychiatry']},
+  {name:'Vandrevala Foundation',desc:'Free 24/7 helpline in English, Hindi, and regional languages',website:'vandrevalafoundation.com',tags:['Free','24/7','Multilingual']},
+  {name:'Aasra',desc:'Suicide prevention helpline, free and confidential',website:'aasra.info',tags:['Free','Suicide Prevention','24/7']},
+];
+
+renderSidebar('crisis-support');
+renderTopbar('<i class="fa-solid fa-exclamation-triangle"></i> Crisis Support Module');
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderHeroStats();renderCriticalUsers();renderHelplines();renderNGOs();renderEmergencyCounselors();populateDispatchUsers();
+});
+
+function renderHeroStats(){
+  const users=SakhaDB.get('users');
+  const cases=JSON.parse(localStorage.getItem('emergencyCases')||'[]');
+  const counselors=SakhaDB.get('counselors');
+  document.getElementById('hero-critical').textContent=users.filter(u=>u.riskScore>=70).length;
+  document.getElementById('hero-active-ec').textContent=cases.filter(c=>c.status==='active').length;
+  document.getElementById('hero-counselors').textContent=counselors.filter(c=>c.available&&c.status==='verified').length;
+}
+function renderCriticalUsers(){
+  const users=SakhaDB.get('users').filter(u=>u.riskScore>=70);
+  const container=document.getElementById('critical-users-list');
+  if(!users.length){container.innerHTML='<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-circle-xmark"></i></div>No critical risk users right now</div>';return;}
+  container.innerHTML=users.map(u=>`
+  <div class="critical-user-row">
+    <span class="blink-icon" style="font-size:20px;"><i class="fa-solid fa-circle-exclamation"></i></span>
+    <div style="flex:1;"><div style="font-weight:700;font-size:13px;">${u.id} · ${u.moodPattern}</div><div style="font-size:11.5px;color:var(--text-secondary);">Age: ${u.ageGroup} · Last active: ${u.lastActive}</div></div>
+    <div style="font-family:'Sora';font-weight:800;font-size:16px;color:var(--red);">${u.riskScore}/100</div>
+    <button class="btn btn-primary" style="font-size:12px;padding:7px 14px;" onclick="quickEscalate('${u.id}')"><i class="fa-solid fa-rocket"></i> Quick Escalate</button>
+  </div>`).join('');
+}
+function renderHelplines(){
+  document.getElementById('helplines-grid').innerHTML=HELPLINES.map(h=>`
+  <div class="helpline-card" onclick="copyNumber('${h.number}')">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <span style="width:10px;height:10px;border-radius:50%;background:${h.color};flex-shrink:0;"></span>
+      <span style="font-size:11px;font-weight:700;color:var(--text-muted);">${h.type}</span>
+      <span style="margin-left:auto;font-size:10.5px;background:var(--green-pale);color:var(--green);padding:2px 7px;border-radius:6px;font-weight:600;">${h.hours}</span>
+    </div>
+    <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${h.name}</div>
+    <div class="helpline-number">${h.number}</div>
+    <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Click to copy number</div>
+  </div>`).join('');
+}
+function renderNGOs(){
+  document.getElementById('ngo-grid').innerHTML=NGOS.map(n=>`
+  <div class="ngo-card">
+    <div style="font-weight:700;font-size:13px;margin-bottom:4px;">${n.name}</div>
+    <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:8px;">${n.desc}</div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;">${n.tags.map(t=>'<span style="background:var(--green-pale);color:var(--green);padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:600;">'+t+'</span>').join('')}</div>
+    <a href="https://${n.website}" target="_blank" style="font-size:11.5px;color:var(--blue);"><i class="fa-solid fa-external-link"></i> ${n.website}</a>
+  </div>`).join('');
+}
+function renderEmergencyCounselors(){
+  const counselors=SakhaDB.get('counselors').filter(c=>c.available&&c.status==='verified');
+  document.getElementById('on-call-count').textContent=counselors.length+' On-Call';
+  const colors={coral:'#E8603A',blue:'#4A7CF6',amber:'#F5A623',purple:'#9B6FF5',green:'#2DBF8A'};
+  document.getElementById('emergency-counselors').innerHTML=counselors.map(c=>`
+  <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);">
+    <div style="width:44px;height:44px;border-radius:50%;background:${colors[c.color]||'#E8603A'};display:flex;align-items:center;justify-content:center;font-family:'Sora';font-weight:800;font-size:15px;color:white;">${c.initials}</div>
+    <div style="flex:1;"><div style="font-weight:700;font-size:13px;">${c.name} <span style="font-size:11px;background:var(--green-pale);color:var(--green);padding:2px 7px;border-radius:6px;font-weight:600;margin-left:4px;"><i class="fa-solid fa-circle-check"></i> Available</span></div><div style="font-size:11.5px;color:var(--text-muted);">${c.specialization}</div></div>
+    <div style="text-align:right;font-size:12px;color:var(--text-muted);">${c.experience} · ★${c.rating||'N/A'}</div>
+    <button class="btn btn-primary" style="font-size:12px;" onclick="assignEmergencyCounselor('${c.id}','${c.name}')">Assign</button>
+  </div>`).join('');
+}
+function populateDispatchUsers(){
+  const users=SakhaDB.get('users');
+  document.getElementById('dispatch-user').innerHTML=users.map(u=>'<option value="'+u.id+'">'+u.id+' ('+u.moodPattern+')</option>').join('');
+}
+function copyNumber(num){navigator.clipboard.writeText(num).then(()=>Toast.success('Copied: '+num)).catch(()=>Toast.warning('Number: '+num));}
+function quickEscalate(userId){
+  const counselors=SakhaDB.get('counselors').filter(c=>c.available);
+  const top=counselors[0];
+  if(top){createEmergencyCase(userId,'Critical risk detected - quick escalation',top.id);Toast.success('Escalated '+userId+' to '+top.name);renderHeroStats();renderCriticalUsers();}
+  else{Toast.error('No available counselors at this time');}
+}
+function assignEmergencyCounselor(counselorId,name){Toast.success(name+' assigned as emergency counselor. Notification sent.');logAdminAction('Emergency Counselor Assigned',counselorId,name+' assigned for emergency coverage');}
+function dispatchResource(){
+  const userId=document.getElementById('dispatch-user').value;
+  const type=document.getElementById('dispatch-type').value;
+  const labels={helpline:'Emergency Helpline Numbers',ngo:'NGO Support Directory',breathing:'Breathing Exercise',emergency:'Emergency Counselor Contact'};
+  Toast.success('<i class="fa-solid fa-paper-plane"></i> '+labels[type]+' dispatched to '+userId);
+  logAdminAction('Crisis Resource Dispatched',userId,'Sent: '+labels[type]);
+}
+
+// ─── SEARCH: Crisis support – filter helplines, NGOs, counselors ───
+document.addEventListener('DOMContentLoaded', function() {
+  const inp = document.getElementById('page-search-input');
+  if (!inp) return;
+  inp.addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('.helpline-card, .ngo-card, .critical-user-row').forEach(el => {
+      el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+});
+
+</script>
+</body>
+</html>

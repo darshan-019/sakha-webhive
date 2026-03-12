@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sakha — My Sessions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/styles.css"/>
+  <style>
+    :root {
+      --brand-orange:#FF6B35;--brand-orange-soft:#FFE8D6;--deep:#1A1A2E;--surface:#F8F4F0;--card:#FFFFFF;
+      --text-primary:#1A1A2E;--text-secondary:#6B6B7B;--text-muted:#A0A0B0;
+      --green:#2ECC71;--green-soft:#E8F8EF;--yellow:#F5C518;--yellow-soft:#FEF9E7;
+      --red:#E74C3C;--red-soft:#FDEDEC;--blue:#3498DB;--blue-soft:#EBF5FB;
+      --border:#EDE9E4;--shadow-sm:0 2px 8px rgba(26,26,46,0.06);--shadow-md:0 8px 24px rgba(26,26,46,0.10);--shadow-lg:0 16px 48px rgba(26,26,46,0.14);
+      --radius:16px;--radius-sm:10px;--sidebar-w:260px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-primary);min-height:100vh;display:flex;overflow-x:hidden;}
+
+    .sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--deep);display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:100;padding:0 0 24px;}
+    .sidebar-logo{display:flex;align-items:center;gap:10px;padding:28px 24px 24px;border-bottom:1px solid rgba(255,255,255,0.07);}
+    .logo-orb{width:36px;height:36px;background:var(--brand-orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:white;flex-shrink:0;}
+    .logo-wordmark{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:white;letter-spacing:2px;}
+    .logo-sub{font-size:10px;color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase;margin-top:1px;}
+    .sidebar-section-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.25);padding:20px 24px 8px;}
+    .sidebar-nav{flex:1;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;font-size:14px;font-weight:500;color:rgba(255,255,255,0.55);cursor:pointer;transition:all 0.2s;text-decoration:none;position:relative;}
+    .nav-item:hover{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.05);}
+    .nav-item.active{color:white;background:rgba(255,107,53,0.18);}
+    .nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand-orange);border-radius:0 2px 2px 0;}
+    .nav-icon{width:18px;height:18px;opacity:0.7;flex-shrink:0;}
+    .nav-item.active .nav-icon{opacity:1;}
+    .sidebar-footer{padding:16px 24px 0;border-top:1px solid rgba(255,255,255,0.07);}
+    .counselor-card{display:flex;align-items:center;gap:12px;}
+    .counselor-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--brand-orange),#E8461E);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:white;flex-shrink:0;}
+    .counselor-info{flex:1;min-width:0;}
+    .counselor-name{font-size:13px;font-weight:600;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .counselor-status{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,0.4);margin-top:1px;}
+    .status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+    .logout-btn{margin-top:12px;width:100%;display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.45);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .18s;}
+    .logout-btn:hover{background:rgba(239,68,68,0.15);color:#FCA5A5;border-color:rgba(239,68,68,0.3);}
+
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+    .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:50;}
+    .topbar-left{flex:1;}
+    .topbar-left h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;}
+    .topbar-left p{font-size:12px;color:var(--text-muted);margin-top:1px;}
+    .topbar-actions{display:flex;align-items:center;gap:10px;}
+    .icon-btn{width:38px;height:38px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;position:relative;}
+    .icon-btn:hover{background:var(--brand-orange-soft);border-color:var(--brand-orange);}
+    .notif-dot{width:8px;height:8px;background:var(--red);border-radius:50%;position:absolute;top:6px;right:6px;border:1.5px solid white;}
+    .btn-primary{background:var(--brand-orange);color:white;border:none;border-radius:var(--radius-sm);padding:9px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background 0.2s;display:flex;align-items:center;gap:7px;white-space:nowrap;}
+    .btn-primary:hover{background:#E8561F;}
+    .page-content{padding:28px 32px 40px;flex:1;}
+
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+    .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow-sm);transition:transform 0.2s,box-shadow 0.2s;animation:fadeUp 0.4s ease both;}
+    .stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+    .stat-card:nth-child(1){animation-delay:.05s}.stat-card:nth-child(2){animation-delay:.10s}.stat-card:nth-child(3){animation-delay:.15s}.stat-card:nth-child(4){animation-delay:.20s}
+    .stat-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+    .stat-label-sm{font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);}
+    .stat-icon-wrap{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+    .stat-icon-wrap.orange{background:var(--brand-orange-soft)}.stat-icon-wrap.green{background:var(--green-soft)}.stat-icon-wrap.blue{background:var(--blue-soft)}.stat-icon-wrap.yellow{background:var(--yellow-soft)}
+    .stat-value{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;line-height:1;}
+    .stat-change{font-size:11px;font-weight:600;margin-top:4px;}
+    .stat-change.up{color:var(--green)}.stat-change.neutral{color:var(--text-muted)}.stat-change.down{color:var(--red)}
+
+    .tabs-bar{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:6px;margin-bottom:20px;box-shadow:var(--shadow-sm);width:fit-content;}
+    .tab-btn{padding:8px 18px;border-radius:10px;font-size:13px;font-weight:600;color:var(--text-muted);border:none;background:none;cursor:pointer;transition:all 0.2s;}
+    .tab-btn.active{background:var(--brand-orange);color:white;}
+    .tab-btn:not(.active):hover{background:var(--surface);color:var(--text-primary);}
+    .tab-panel{display:none;}
+    .tab-panel.active{display:block;}
+
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;animation:fadeUp 0.4s ease both;animation-delay:0.2s;}
+    .card-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 14px;border-bottom:1px solid var(--border);}
+    .card-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+    .card-action{font-size:12px;font-weight:600;color:var(--brand-orange);text-decoration:none;cursor:pointer;}
+    .divider{height:1px;background:var(--border);margin:0 22px;}
+
+    .sessions-layout{display:grid;grid-template-columns:1fr 320px;gap:20px;}
+    .col-right{display:flex;flex-direction:column;gap:20px;}
+    .left-col{display:flex;flex-direction:column;gap:20px;}
+
+    .week-grid{padding:16px 22px 20px;}
+    .week-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+    .day-col{text-align:center;}
+    .day-name{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin-bottom:6px;}
+    .day-num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--text-secondary);margin:0 auto;cursor:pointer;transition:all 0.15s;position:relative;}
+    .day-num:hover{background:var(--surface);}
+    .day-num.today{background:var(--brand-orange);color:white;}
+    .day-num.has-session::after{content:'';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--brand-orange);}
+    .day-num.today.has-session::after{background:white;}
+
+    .timeline{padding:8px 22px 20px;}
+    .timeline-slot{display:flex;gap:14px;min-height:56px;position:relative;}
+    .timeline-slot+.timeline-slot{margin-top:10px;}
+    .slot-time{font-size:11px;color:var(--text-muted);font-weight:500;width:52px;flex-shrink:0;padding-top:6px;}
+    .slot-line{width:1px;background:var(--border);position:absolute;left:66px;top:0;bottom:0;}
+    .slot-content{flex:1;padding-left:16px;}
+    .session-block{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--brand-orange);border-radius:var(--radius-sm);padding:10px 14px;cursor:pointer;transition:all 0.2s;}
+    .session-block:hover{box-shadow:var(--shadow-md);transform:translateX(2px);}
+    .session-block.completed{border-left-color:var(--green);}
+    .session-block.active-now{border-left-color:var(--brand-orange);background:var(--brand-orange-soft);}
+    .session-block.upcoming{border-left-color:var(--blue);}
+    .sb-row{display:flex;align-items:center;justify-content:space-between;}
+    .sb-name{font-size:13px;font-weight:700;color:var(--text-primary);}
+    .sb-meta{font-size:11px;color:var(--text-muted);margin-top:3px;}
+    .sb-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;}
+    .badge-done{background:var(--green-soft);color:#27AE60;}
+    .badge-now{background:var(--brand-orange-soft);color:var(--brand-orange);}
+    .badge-up{background:var(--blue-soft);color:var(--blue);}
+    .empty-slot{padding:14px 0 4px 16px;color:var(--text-muted);font-size:12px;font-style:italic;}
+
+    .upcoming-list{padding:8px 0;}
+    .upcoming-item{display:flex;align-items:center;gap:12px;padding:10px 22px;cursor:pointer;transition:background 0.15s;}
+    .upcoming-item:hover{background:#FAFAF9;}
+    .up-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0;}
+    .up-info{flex:1;min-width:0;}
+    .up-name{font-size:13px;font-weight:600;}
+    .up-meta{font-size:11px;color:var(--text-muted);margin-top:1px;}
+    .up-time{font-size:12px;font-weight:700;color:var(--brand-orange);white-space:nowrap;}
+
+    .form-grid{padding:16px 22px 20px;display:flex;flex-direction:column;gap:12px;}
+    .form-label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;}
+    .form-input{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text-primary);background:var(--surface);outline:none;transition:border-color 0.2s;}
+    .form-input:focus{border-color:var(--brand-orange);background:white;}
+    .btn-submit{background:var(--brand-orange);color:white;border:none;border-radius:var(--radius-sm);padding:10px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background 0.2s;width:100%;margin-top:4px;}
+    .btn-submit:hover{background:#E8561F;}
+
+    .filter-row{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+    .search-wrap{position:relative;flex:1;min-width:200px;max-width:320px;}
+    .search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);}
+    .search-input{width:100%;padding:9px 12px 9px 34px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;background:var(--card);outline:none;transition:border-color 0.2s;}
+    .search-input:focus{border-color:var(--brand-orange);}
+    .filter-chip{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid var(--border);background:var(--card);color:var(--text-secondary);cursor:pointer;transition:all 0.15s;}
+    .filter-chip.active,.filter-chip:hover{background:var(--brand-orange-soft);border-color:var(--brand-orange);color:var(--brand-orange);}
+
+    .session-table-header{display:grid;grid-template-columns:2fr 1.2fr 1.4fr 0.8fr 1fr 80px;gap:12px;padding:10px 22px;background:var(--surface);border-bottom:1px solid var(--border);}
+    .th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);}
+    .session-row{display:grid;grid-template-columns:2fr 1.2fr 1.4fr 0.8fr 1fr 80px;gap:12px;padding:14px 22px;align-items:center;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;}
+    .session-row:last-child{border-bottom:none;}
+    .session-row:hover{background:#FAFAF9;}
+    .sr-client{display:flex;align-items:center;gap:10px;}
+    .sr-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0;}
+    .sr-name{font-size:13px;font-weight:600;}
+    .sr-id{font-size:11px;color:var(--text-muted);}
+    .sr-cell{font-size:13px;color:var(--text-secondary);}
+    .badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;display:inline-block;}
+    .badge-green{background:var(--green-soft);color:#27AE60;}
+    .badge-orange{background:var(--brand-orange-soft);color:var(--brand-orange);}
+    .badge-blue{background:var(--blue-soft);color:var(--blue);}
+    .badge-grey{background:var(--surface);color:var(--text-muted);border:1px solid var(--border);}
+
+    /* Enhanced Session Card Styles */
+    .session-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: white;
+    }
+    .session-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--brand-orange);
+    }
+    .session-card-body {
+      padding: 20px;
+      flex: 1;
+    }
+    .session-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .client-avatar-wrap {
+      position: relative;
+    }
+    .client-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--brand-orange-soft);
+      color: var(--brand-orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      font-family: 'Syne', sans-serif;
+    }
+    .client-status {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid white;
+    }
+    .client-status.online { background: var(--green); }
+    .client-info { flex: 1; }
+    .client-name { font-weight: 700; font-size: 15px; color: var(--text-primary); font-family: 'Syne', sans-serif; }
+    .client-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .session-time-badge {
+      text-align: right;
+    }
+    .stb-time { font-weight: 800; font-size: 14px; color: var(--brand-orange); }
+    .stb-label { font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; }
+    .session-tags { display: flex; gap: 8px; }
+    .tag {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .tag.blue { background: var(--blue-soft); color: var(--blue); }
+    .tag.orange { background: var(--brand-orange-soft); color: var(--brand-orange); }
+    .session-card-foot {
+      padding: 0 20px 20px;
+      background: transparent;
+      border-top: none;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+    }
+    .btn-primary-sm {
+      background: var(--brand-orange);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary-sm:hover { background: #E8561F; }
+    .btn-ghost-sm {
+      background: none;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-ghost-sm:hover {
+      background: var(--brand-orange);
+      color: white;
+      border-color: var(--brand-orange);
+    }
+    .icon-btn-sm {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .modal-overlay{position:fixed;inset:0;background:rgba(26,26,46,0.45);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow-lg);width:520px;max-width:94vw;animation:fadeUp 0.25s ease;overflow:hidden;}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border);}
+    .modal-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+    .modal-close{width:30px;height:30px;border-radius:8px;background:var(--surface);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text-muted);transition:all 0.15s;}
+    .modal-close:hover{background:var(--red-soft);color:var(--red);}
+    .modal-body{padding:22px 24px;}
+    .modal-client-header{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--border);}
+    .modal-avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:white;flex-shrink:0;}
+    .modal-client-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+    .modal-client-meta{font-size:12px;color:var(--text-muted);margin-top:3px;}
+    .modal-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .modal-info-cell{background:var(--surface);border-radius:var(--radius-sm);padding:12px 14px;}
+    .mic-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin-bottom:4px;}
+    .mic-val{font-size:14px;font-weight:600;color:var(--text-primary);}
+    .modal-notes{margin-top:16px;}
+    .modal-notes-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin-bottom:8px;}
+    .modal-notes-text{font-size:13px;color:var(--text-secondary);line-height:1.6;background:var(--surface);border-radius:var(--radius-sm);padding:12px 14px;}
+    .modal-footer{display:flex;gap:10px;padding:16px 24px;border-top:1px solid var(--border);}
+    .btn-ghost{flex:1;padding:9px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--text-secondary);cursor:pointer;transition:all 0.15s;}
+    .btn-ghost:hover{border-color:var(--brand-orange);color:var(--brand-orange);}
+    .btn-modal-primary{flex:1;padding:9px;border-radius:var(--radius-sm);background:var(--brand-orange);border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:white;cursor:pointer;transition:background 0.15s;}
+    .btn-modal-primary:hover{background:#E8561F;}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(0.8);}}
+    ::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-orb">◉</div>
+    <div>
+      <div class="logo-wordmark">SAKHA</div>
+      <div class="logo-sub">Counselor Portal</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Main</div>
+        <a href="counselor-dashboard.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a href="clients.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      My Clients
+      <span class="nav-badge">18</span>
+    </a>
+    <a href="sessions.html" class="nav-item active">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Sessions
+    </a>
+    <a href="chat.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Chat
+      <span class="nav-badge">3</span>
+    </a>
+    <a href="video-call.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      Video Call
+    </a>
+    <a href="crisis-alerts.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Crisis Alerts
+      <span class="nav-badge" style="background:var(--red)">2</span>
+    </a>
+    <div class="sidebar-section-label">Account</div>
+    <a href="profile.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      My Profile
+    </a>
+    <a href="settings.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M2 12h2M20 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/></svg>
+      Settings
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="counselor-card">
+      <div class="counselor-avatar">DR</div>
+      <div class="counselor-info">
+        <div class="counselor-name">Dr. Riya Sharma</div>
+        <div class="counselor-status">
+          <div class="status-dot"></div>
+          Available · 4 slots open
+        </div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="handleLogout()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log Out</button>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <h2>My Sessions</h2>
+      <p>Saturday, 7 March 2026 &nbsp;·&nbsp; 3 today &nbsp;·&nbsp; 11 this week</p>
+    </div>
+    <div class="topbar-actions">
+      <div class="icon-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6B7B" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-card-header"><span class="stat-label-sm">Today</span><div class="stat-icon-wrap orange"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div></div>
+        <div class="stat-value">3</div><div class="stat-change neutral">1 done · 2 upcoming</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-header"><span class="stat-label-sm">This Week</span><div class="stat-icon-wrap blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3498DB" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div></div>
+        <div class="stat-value">11</div><div class="stat-change up">↑ 2 vs last week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-header"><span class="stat-label-sm">Completion Rate</span><div class="stat-icon-wrap green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2ECC71" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div></div>
+        <div class="stat-value">89%</div><div class="stat-change up">↑ 4% vs last month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-header"><span class="stat-label-sm">Avg. Duration</span><div class="stat-icon-wrap yellow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C8A000" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div>
+        <div class="stat-value">48<span style="font-size:16px;font-weight:600;color:var(--text-muted)">m</span></div><div class="stat-change neutral">Target: 45 min</div>
+      </div>
+    </div>
+
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="switchSessionTab(this, 'upcoming')">Upcoming Sessions</button>
+      <button class="tab-btn" onclick="switchSessionTab(this, 'completed')">Completed</button>
+      <button class="tab-btn" onclick="switchSessionTab(this, 'cancelled')">Cancelled</button>
+    </div>
+
+    <!-- SESSIONS GRID -->
+    <div id="sessions-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+      <!-- Dynamic sessions will be loaded here -->
+    </div>
+
+    <!-- Legacy TODAY TAB (hidden) -->
+    <div class="tab-panel" id="tab-today" style="display:none;">
+      <div class="sessions-layout">
+        <div class="left-col">
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Week of Mar 7–13, 2026</span>
+              <div style="display:flex;gap:6px;">
+                <div style="width:26px;height:26px;border-radius:6px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:var(--text-secondary);">‹</div>
+                <div style="width:26px;height:26px;border-radius:6px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:var(--text-secondary);">›</div>
+              </div>
+            </div>
+            <div class="week-grid">
+              <div class="week-days">
+                <div class="day-col"><div class="day-name">Sat</div><div class="day-num today has-session">7</div></div>
+                <div class="day-col"><div class="day-name">Sun</div><div class="day-num">8</div></div>
+                <div class="day-col"><div class="day-name">Mon</div><div class="day-num has-session">9</div></div>
+                <div class="day-col"><div class="day-name">Tue</div><div class="day-num has-session">10</div></div>
+                <div class="day-col"><div class="day-name">Wed</div><div class="day-num has-session">11</div></div>
+                <div class="day-col"><div class="day-name">Thu</div><div class="day-num has-session">12</div></div>
+                <div class="day-col"><div class="day-name">Fri</div><div class="day-num">13</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Today's Timeline</span>
+              <span style="font-size:12px;color:var(--text-muted);">Sat 7 Mar · 3 sessions</span>
+            </div>
+            <div class="timeline">
+              <div class="timeline-slot">
+                <div class="slot-time">9:00 AM</div><div class="slot-line"></div>
+                <div class="slot-content">
+                  <div class="session-block completed" onclick="openModal('AM','Ananya Mehta','#A041','Anxiety — CBT Session 6','Video Call','45 min','Completed','linear-gradient(135deg,#3498DB,#1A6DAB)')">
+                    <div class="sb-row"><div class="sb-name">Ananya Mehta — CBT Session 6</div><span class="sb-badge badge-done">Completed</span></div>
+                    <div class="sb-meta">Anxiety · Video Call · 45 min</div>
+                  </div>
+                </div>
+              </div>
+              <div class="timeline-slot">
+                <div class="slot-time">10:30 AM</div><div class="slot-line"></div>
+                <div class="slot-content"><div class="empty-slot">— No session</div></div>
+              </div>
+              <div class="timeline-slot">
+                <div class="slot-time">11:30 AM</div><div class="slot-line"></div>
+                <div class="slot-content">
+                  <div class="session-block active-now" onclick="openModal('RK','Rohan Kumar','#R112','Depression — Initial Assessment','Chat','50 min','In Progress','linear-gradient(135deg,#FF6B35,#C84B1A)')">
+                    <div class="sb-row"><div class="sb-name">Rohan Kumar — Initial Assessment</div><span class="sb-badge badge-now">Now</span></div>
+                    <div class="sb-meta">Depression · Chat · 50 min</div>
+                  </div>
+                </div>
+              </div>
+              <div class="timeline-slot">
+                <div class="slot-time">1:00 PM</div><div class="slot-line"></div>
+                <div class="slot-content"><div class="empty-slot">— Lunch break</div></div>
+              </div>
+              <div class="timeline-slot">
+                <div class="slot-time">3:00 PM</div><div class="slot-line"></div>
+                <div class="slot-content">
+                  <div class="session-block active-now" onclick="openModal('PS','Priya Sharma','#P089','Stress Management — Session 3','Video Call','45 min','In Progress','linear-gradient(135deg,#9B59B6,#6C3483)')">
+                    <div class="sb-row"><div class="sb-name">Priya Sharma — Session 3</div><span class="sb-badge badge-now">Now</span></div>
+                    <div class="sb-meta">Stress Management · Video Call · 45 min</div>
+                  </div>
+                </div>
+              </div>
+              <div class="timeline-slot">
+                <div class="slot-time">4:30 PM</div><div class="slot-line"></div>
+                <div class="slot-content"><div class="empty-slot">— No session</div></div>
+              </div>
+              <div class="timeline-slot">
+                <div class="slot-time">5:30 PM</div><div class="slot-line"></div>
+                <div class="slot-content">
+                  <div class="session-block upcoming" onclick="openModal('VT','Vikram Thakur','#V067','Social Anxiety — Group Check-in','Chat','30 min','Upcoming','linear-gradient(135deg,#2ECC71,#1A8A4A)')">
+                    <div class="sb-row"><div class="sb-name">Vikram Thakur — Group Check-in</div><span class="sb-badge badge-up">Upcoming</span></div>
+                    <div class="sb-meta">Social Anxiety · Chat · 30 min</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="col-right">
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Coming Up This Week</span></div>
+            <div class="upcoming-list">
+              <div class="upcoming-item"><div class="up-avatar" style="background:linear-gradient(135deg,#9B59B6,#6C3483)">PS</div><div class="up-info"><div class="up-name">Priya Sharma</div><div class="up-meta">Session 3 · Video</div></div><div class="up-time">Today 3 PM</div></div>
+              <div class="divider"></div>
+              <div class="upcoming-item"><div class="up-avatar" style="background:linear-gradient(135deg,#2ECC71,#1A8A4A)">VT</div><div class="up-info"><div class="up-name">Vikram Thakur</div><div class="up-meta">Group Check-in · Chat</div></div><div class="up-time">Today 5:30</div></div>
+              <div class="divider"></div>
+              <div class="upcoming-item"><div class="up-avatar" style="background:linear-gradient(135deg,#5DADE2,#2980B9)">KP</div><div class="up-info"><div class="up-name">Kavya Pillai</div><div class="up-meta">Session 6 · Video</div></div><div class="up-time">Mon 10 AM</div></div>
+              <div class="divider"></div>
+              <div class="upcoming-item"><div class="up-avatar" style="background:linear-gradient(135deg,#E74C3C,#922B21)">SR</div><div class="up-info"><div class="up-name">Sneha Rao</div><div class="up-meta">Follow-up · Chat</div></div><div class="up-time">Tue 2 PM</div></div>
+              <div class="divider"></div>
+              <div class="upcoming-item"><div class="up-avatar" style="background:linear-gradient(135deg,#58D68D,#1E8449)">DM</div><div class="up-info"><div class="up-name">Dev Mehta</div><div class="up-meta">Session 15 · Video</div></div><div class="up-time">Wed 11 AM</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Quick Schedule</span></div>
+            <div class="form-grid">
+              <div><div class="form-label">Client</div>
+                <select class="form-input"><option>Select client…</option><option>Ananya Mehta (#A041)</option><option>Rohan Kumar (#R112)</option><option>Priya Sharma (#P089)</option><option>Vikram Thakur (#V067)</option><option>Sneha Rao (#S203)</option></select>
+              </div>
+              <div><div class="form-label">Date & Time</div><input class="form-input" type="datetime-local" value="2026-03-09T10:00"/></div>
+              <div><div class="form-label">Session Type</div>
+                <select class="form-input"><option>Video Call</option><option>Chat</option><option>Phone</option><option>In-Person</option></select>
+              </div>
+              <div><div class="form-label">Duration</div>
+                <select class="form-input"><option>30 minutes</option><option selected>45 minutes</option><option>60 minutes</option><option>90 minutes</option></select>
+              </div>
+              <button class="btn-submit" id="qSchedBtn" onclick="quickSchedule()">Schedule Session</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL SESSIONS TAB -->
+    <div class="tab-panel" id="tab-all">
+      <div class="filter-row">
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A0A0B0" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-input" placeholder="Search by client or ID…" oninput="filterSessions(this.value)"/>
+        </div>
+        <div class="filter-chip active" onclick="setFilter('all',this)">All</div>
+        <div class="filter-chip" onclick="setFilter('completed',this)">Completed</div>
+        <div class="filter-chip" onclick="setFilter('upcoming',this)">Upcoming</div>
+        <div class="filter-chip" onclick="setFilter('cancelled',this)">Cancelled</div>
+      </div>
+      <div class="card">
+        <div class="session-table-header">
+          <div class="th">Client</div><div class="th">Type</div><div class="th">Date & Time</div><div class="th">Duration</div><div class="th">Status</div><div class="th">Notes</div>
+        </div>
+        <div id="sessionTableBody"></div>
+      </div>
+    </div>
+
+    <!-- IN PROGRESS TAB -->
+    <div class="tab-panel" id="tab-progress">
+
+      <!-- live header -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:22px;">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse-dot 1.2s ease-in-out infinite;flex-shrink:0;"></div>
+        <span style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;">Live Right Now</span>
+        <span style="font-size:12px;color:var(--text-muted);">1 active session</span>
+      </div>
+
+      <!-- single session card — full width -->
+      <div style="max-width:680px;">
+        <div class="card" style="border:2px solid var(--brand-orange);box-shadow:0 0 0 5px var(--brand-orange-soft);overflow:visible;">
+
+          <!-- coloured header band -->
+          <div style="background:linear-gradient(135deg,var(--brand-orange),#C84B1A);padding:22px 26px 20px;border-radius:var(--radius) var(--radius) 0 0;">
+
+            <!-- top row: avatar + name + LIVE badge -->
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+              <div style="display:flex;align-items:center;gap:13px;">
+                <div style="width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:17px;color:white;border:2px solid rgba(255,255,255,0.35);">RK</div>
+                <div>
+                  <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:white;">Rohan Kumar</div>
+                  <div style="font-size:12px;color:rgba(255,255,255,0.7);margin-top:2px;">Client #R112 · Depression · Session 1 of 10</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:7px;background:rgba(255,255,255,0.18);padding:6px 14px;border-radius:20px;border:1px solid rgba(255,255,255,0.3);">
+                <div style="width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse-dot 1s infinite;"></div>
+                <span style="font-size:12px;font-weight:800;color:white;letter-spacing:0.5px;">LIVE</span>
+              </div>
+            </div>
+
+            <!-- session type + countdown timer row -->
+            <div style="display:grid;grid-template-columns:1fr auto;align-items:end;gap:16px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:26px;">💬</span>
+                <div>
+                  <div style="font-size:11px;color:rgba(255,255,255,0.65);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Session Type</div>
+                  <div style="font-size:18px;font-weight:800;color:white;">Chat Session</div>
+                </div>
+              </div>
+
+              <!-- COUNTDOWN TIMER -->
+              <div style="text-align:center;">
+                <div style="font-size:10px;color:rgba(255,255,255,0.65);font-weight:700;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px;">Time Remaining</div>
+                <div id="sessionTimerDisplay" style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:white;letter-spacing:2px;line-height:1;">--:--</div>
+                <div style="margin-top:6px;background:rgba(255,255,255,0.2);border-radius:6px;height:5px;width:160px;overflow:hidden;">
+                  <div id="timerProgressBar" style="height:100%;background:white;border-radius:6px;width:100%;transition:width 1s linear;"></div>
+                </div>
+                <div style="font-size:10px;color:rgba(255,255,255,0.55);margin-top:4px;">of 50 min session</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- body -->
+          <div style="padding:18px 26px 22px;">
+
+            <!-- crisis alert -->
+            <div style="background:var(--red-soft);border:1px solid #FECACA;border-radius:var(--radius-sm);padding:11px 15px;margin-bottom:16px;display:flex;align-items:center;gap:10px;">
+              <span style="font-size:18px;">🚨</span>
+              <span style="font-size:13px;color:var(--red);font-weight:600;">Crisis flagged — Client expressing hopelessness. High risk. Safety plan active.</span>
+            </div>
+
+            <!-- notes -->
+            <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">Session Notes</div>
+            <div style="font-size:13.5px;color:var(--text-secondary);line-height:1.65;margin-bottom:20px;">Client reporting persistent low mood. Exploring behavioural activation strategies and safety planning. Monitor closely.</div>
+
+            <!-- action button -->
+            <button onclick="window.location.href='chat.html?client=Rohan%20Kumar'" style="width:100%;background:var(--brand-orange);color:white;border:none;border-radius:var(--radius-sm);padding:13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:background .2s;box-shadow:0 4px 14px rgba(255,107,53,0.35);">
+              💬 Continue Chat Session
+            </button>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  <script src="../home/config.js"></script>
+  <script>
+  // Auth Check
+  (function authGuard(){
+    const sessionStr = localStorage.getItem('sakha_user_session');
+    if (!sessionStr) { window.location.href = '../home/auth.html'; return; }
+    try {
+      const session = JSON.parse(sessionStr);
+      if (!session || !session.token || session.user.role !== 'counsellor') {
+        localStorage.removeItem('sakha_user_session');
+        window.location.href = '../home/auth.html';
+        return;
+      }
+      // Update counselor info in sidebar
+      const user = session.user;
+      const initials = (user.name || 'C').split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+      const nameEl = document.querySelector('.counselor-name');
+      const avatarEl = document.querySelector('.counselor-avatar');
+      if (nameEl) nameEl.textContent = user.name || 'Counsellor';
+      if (avatarEl) avatarEl.textContent = initials;
+    } catch(e) {
+      localStorage.removeItem('sakha_user_session');
+      window.location.href = '../home/auth.html';
+    }
+  })();
+
+  let allSessions = [];
+
+  async function fetchSessions() {
+    const sessionStr = localStorage.getItem('sakha_user_session');
+    if (!sessionStr) return;
+    const session = JSON.parse(sessionStr);
+
+    try {
+      const res = await fetch(`${SAKHA_CONFIG.apiBase}/bookings/counselor`, {
+        headers: { 'Authorization': `Bearer ${session.token}` }
+      });
+      const data = await res.json();
+      if (res.ok) {
+        allSessions = data;
+        renderSessions('upcoming');
+        updateStats();
+      }
+    } catch (e) {
+      console.error('Error fetching sessions:', e);
+    }
+  }
+
+  function renderSessions(filter = 'upcoming') {
+    const grid = document.getElementById('sessions-grid');
+    if (!grid) return;
+
+    const filtered = allSessions.filter(s => s.status === filter);
+    
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div style="text-align:center; padding:60px 20px; color:var(--text-muted); grid-column: 1 / -1;">
+          <i class="bi bi-calendar-x" style="font-size:48px; display:block; margin-bottom:16px;"></i>
+          <p style="font-size:14px; font-weight:600;">No ${filter} sessions found</p>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(s => {
+      const user = s.userId;
+      const initials = (user.name || user.username || 'U').split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+      const isVideo = s.type === 'video';
+      
+      return `
+        <div class="card session-card" onclick="openSessionModal('${s._id}')">
+          <div class="session-card-body">
+            <div class="session-main">
+              <div class="client-avatar-wrap">
+                <div class="client-avatar">${initials}</div>
+                <div class="client-status online"></div>
+              </div>
+              <div class="client-info">
+                <div class="client-name">${user.name || user.username}</div>
+                <div class="client-meta">${user.ageRange || 'Adult'} · ${s.type.toUpperCase()}</div>
+              </div>
+              <div class="session-time-badge">
+                <div class="stb-time">${s.time}</div>
+                <div class="stb-label">Today</div>
+              </div>
+            </div>
+            <div class="session-tags">
+              <span class="tag ${isVideo ? 'blue' : 'orange'}">${isVideo ? '🎥 Video Call' : '💬 Chat Session'}</span>
+              <span class="tag">Anxiety</span>
+            </div>
+          </div>
+          <div class="session-card-foot">
+            <button class="btn-primary-sm" onclick="event.stopPropagation(); startSession('${s._id}', '${s.type}')">
+              ${isVideo ? '🎥 Start Now' : '💬 Open Chat'}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function updateStats() {
+    const upcoming = allSessions.filter(s => s.status === 'upcoming').length;
+    const completed = allSessions.filter(s => s.status === 'completed').length;
+    
+    const upcomingEl = document.querySelector('.stat-card:nth-child(1) .stat-value');
+    if (upcomingEl) upcomingEl.textContent = upcoming;
+    
+    const completedEl = document.querySelector('.stat-card:nth-child(2) .stat-value');
+    if (completedEl) completedEl.textContent = completed;
+
+    const totalEl = document.querySelector('.stat-card:nth-child(3) .stat-value');
+    if (totalEl) totalEl.textContent = allSessions.length;
+  }
+
+  let _currentSessionId = '';
+  let _currentSessionType = '';
+
+  window.openSessionModal = function(id) {
+    const s = allSessions.find(sess => sess._id === id);
+    if (!s) return;
+
+    _currentSessionId = s._id;
+    _currentSessionType = s.type === 'video' ? 'Video Call' : 'Chat';
+
+    const modal = document.getElementById('sessionModal');
+    const user = s.userId;
+    const initials = (user.name || user.username || 'U').split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+    
+    document.getElementById('mAvatar').textContent = initials;
+    document.getElementById('mName').textContent = user.name || user.username;
+    document.getElementById('mMeta').textContent = `${user.ageRange || 'Adult'} · Client Since Mar 2026`;
+    document.getElementById('mBadge').textContent = s.status.toUpperCase();
+    document.getElementById('mBadge').className = `badge ${s.status === 'upcoming' ? 'green' : 'blue'}`;
+    
+    document.getElementById('mType').textContent = s.type === 'video' ? 'Video Call' : 'Chat Session';
+    document.getElementById('mTypeIcon').textContent = s.type === 'video' ? '🎥' : '💬';
+    document.getElementById('mDur').textContent = '50 Minutes';
+    document.getElementById('mId').textContent = s._id.substring(s._id.length - 8).toUpperCase();
+    document.getElementById('mNotes').textContent = 'Session booked for ' + s.date + ' at ' + s.time + '. No notes yet.';
+
+    const footerBtn = document.getElementById('mFooterBtn');
+    if (s.status === 'completed') {
+      footerBtn.textContent = '✓ Completed';
+      footerBtn.style.background = 'var(--green)';
+      footerBtn.disabled = true;
+      footerBtn.style.opacity = '0.7';
+      footerBtn.style.cursor = 'default';
+    } else if (s.status === 'cancelled') {
+      footerBtn.textContent = '✕ Cancelled';
+      footerBtn.style.background = 'var(--text-muted)';
+      footerBtn.disabled = true;
+      footerBtn.style.opacity = '0.6';
+      footerBtn.style.cursor = 'default';
+    } else {
+       const isUpcoming = s.status === 'upcoming';
+       footerBtn.textContent = isUpcoming ? 'Start Session →' : (s.type === 'video' ? '🎥 Join Video Call' : '💬 Join Chat Session');
+       footerBtn.style.background = 'var(--brand-orange)';
+       footerBtn.disabled = false;
+       footerBtn.style.opacity = '1';
+       footerBtn.style.cursor = 'pointer';
+       footerBtn.onclick = () => startSession(s._id, s.type);
+     }
+
+    modal.classList.add('open');
+  }
+
+  function startSession(id, type) {
+    const sid = id || _currentSessionId;
+    const stype = type || (_currentSessionType === 'Video Call' ? 'video' : 'chat');
+    
+    if (stype === 'video' || stype === 'Video Call') {
+      // Redirect to the real Jitsi video call page in the root directory
+      window.location.href = `../video-call.html?id=${sid}&role=counselor`;
+    } else {
+      // For chat, redirect to chat.html with client name if available
+      const name = document.getElementById('mName').textContent.trim();
+      window.location.href = `chat.html?id=${sid}&client=${encodeURIComponent(name)}`;
+    }
+  }
+
+  function switchSessionTab(el, filter) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    renderSessions(filter);
+  }
+
+  fetchSessions();
+  </script>
+
+  </div>
+</main>
+
+<!-- SESSION DETAIL MODAL -->
+<div class="modal-overlay" id="sessionModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal" style="width:560px;">
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--brand-orange)" id="mStatusDot"></div>
+        <div class="modal-title">Session Details</div>
+      </div>
+      <button class="modal-close" onclick="document.getElementById('sessionModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" style="padding:0;">
+
+      <!-- Client strip -->
+      <div style="display:flex;align-items:center;gap:14px;padding:20px 24px 16px;border-bottom:1px solid var(--border);">
+        <div class="modal-avatar" id="mAvatar"></div>
+        <div style="flex:1">
+          <div class="modal-client-name" id="mName"></div>
+          <div class="modal-client-meta" id="mMeta" style="margin-top:2px;"></div>
+        </div>
+        <span class="badge" id="mBadge"></span>
+      </div>
+
+      <!-- Info grid -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-bottom:1px solid var(--border);">
+        <div style="padding:14px 20px;border-right:1px solid var(--border);">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin-bottom:5px;">Session Type</div>
+          <div style="display:flex;align-items:center;gap:7px;" id="mTypeWrap">
+            <span id="mTypeIcon" style="font-size:16px;"></span>
+            <span style="font-size:14px;font-weight:600;color:var(--text-primary);" id="mType"></span>
+          </div>
+        </div>
+        <div style="padding:14px 20px;border-right:1px solid var(--border);">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin-bottom:5px;">Duration</div>
+          <div style="font-size:14px;font-weight:600;color:var(--text-primary);" id="mDur"></div>
+        </div>
+        <div style="padding:14px 20px;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin-bottom:5px;">Client ID</div>
+          <div style="font-size:14px;font-weight:600;color:var(--text-primary);" id="mId"></div>
+        </div>
+      </div>
+
+      <!-- Session notes -->
+      <div style="padding:16px 24px 20px;">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin-bottom:8px;">Session Notes</div>
+        <div style="font-size:13px;color:var(--text-secondary);line-height:1.65;background:var(--surface);border-radius:var(--radius-sm);padding:12px 14px;border:1px solid var(--border);" id="mNotes"></div>
+      </div>
+    </div>
+
+    <div class="modal-footer" style="padding:14px 24px;">
+      <button class="btn-ghost" onclick="document.getElementById('sessionModal').classList.remove('open')">Close</button>
+      <button class="btn-modal-primary" id="mFooterBtn" onclick="startSession()">Start Session →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SESSION DESCRIPTION MODAL (Upcoming) -->
+<div class="modal-overlay" id="sessionDescModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal" style="width:500px;">
+    <div class="modal-head">
+      <div class="modal-title">📋 Session Description</div>
+      <button class="modal-close" onclick="document.getElementById('sessionDescModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" style="padding:20px 24px;">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+        <div id="sdAvatar" style="width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:#fff;flex-shrink:0;"></div>
+        <div>
+          <div id="sdName" style="font-weight:700;font-size:15px;font-family:'Syne',sans-serif;"></div>
+          <div id="sdMeta" style="font-size:12px;color:var(--text-muted);margin-top:3px;"></div>
+        </div>
+        <div style="margin-left:auto;"><span class="badge badge-blue">Upcoming</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div style="background:var(--surface);border-radius:var(--radius-sm);padding:12px;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin-bottom:6px;">Session Type</div>
+          <div id="sdType" style="font-size:13px;font-weight:600;"></div>
+        </div>
+        <div style="background:var(--surface);border-radius:var(--radius-sm);padding:12px;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin-bottom:6px;">Duration</div>
+          <div id="sdDur" style="font-size:13px;font-weight:600;"></div>
+        </div>
+        <div style="background:var(--surface);border-radius:var(--radius-sm);padding:12px;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin-bottom:6px;">Client ID</div>
+          <div id="sdId" style="font-size:13px;font-weight:600;"></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin-bottom:8px;">Session Notes</div>
+        <div id="sdNotes" style="font-size:13px;color:var(--text-secondary);line-height:1.6;background:var(--surface);border-radius:var(--radius-sm);padding:12px 14px;"></div>
+      </div>
+    </div>
+    <div class="modal-footer" style="padding:14px 24px;">
+      <button class="btn-ghost" onclick="document.getElementById('sessionDescModal').classList.remove('open')">Close</button>
+      <button class="btn-modal-primary" id="reminderBtn" style="background:var(--blue);" onclick="sendReminder(this)">🔔 Send Reminder</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCHEDULE MODAL -->
+<div class="modal-overlay" id="scheduleModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Schedule New Session</div>
+      <button class="modal-close" onclick="document.getElementById('scheduleModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div><div class="form-label">Client</div>
+          <select class="form-input"><option>Select client…</option><option>Ananya Mehta (#A041)</option><option>Rohan Kumar (#R112)</option><option>Priya Sharma (#P089)</option><option>Vikram Thakur (#V067)</option><option>Sneha Rao (#S203)</option></select>
+        </div>
+        <div><div class="form-label">Date & Time</div><input class="form-input" type="datetime-local" value="2026-03-10T10:00"/></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div><div class="form-label">Type</div><select class="form-input"><option>Video Call</option><option>Chat</option><option>Phone</option><option>In-Person</option></select></div>
+          <div><div class="form-label">Duration</div><select class="form-input"><option>30 min</option><option selected>45 min</option><option>60 min</option><option>90 min</option></select></div>
+        </div>
+        <div><div class="form-label">Notes (optional)</div><textarea class="form-input" rows="3" style="resize:none" placeholder="Pre-session notes or agenda…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="document.getElementById('scheduleModal').classList.remove('open')">Cancel</button>
+      <button class="btn-modal-primary" id="confirmBtn" onclick="confirmSchedule()">Confirm Schedule</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const noteMap = {
+  'Ananya Mehta':'Significant improvement in identifying anxiety triggers. Practised grounding techniques. Homework: complete thought record for 5 days.',
+  'Rohan Kumar':'Session in progress. Client reporting persistent low mood. Exploring behavioural activation strategies and safety planning.',
+  'Priya Sharma':'Pre-notes: review sleep hygiene module and stress log from last session. Introduce body-scan mindfulness.',
+  default:'No notes available for this session yet.'
+};
+const badgeCls = {'Completed':'badge-green','In Progress':'badge-orange','Upcoming':'badge-blue','Cancelled':'badge-grey'};
+
+function openModal(ini,name,id,meta,type,dur,status,grad){
+  document.getElementById('mAvatar').textContent=ini;
+  document.getElementById('mAvatar').style.background=grad;
+  document.getElementById('mName').textContent=name;
+  document.getElementById('mMeta').textContent=meta;
+  document.getElementById('mType').textContent=type;
+  document.getElementById('mDur').textContent=dur;
+  document.getElementById('mId').textContent=id;
+  document.getElementById('mNotes').textContent=noteMap[name]||noteMap.default;
+  const b=document.getElementById('mBadge');
+  b.className='badge '+(badgeCls[status]||'badge-blue');
+  b.textContent=status;
+
+  // Session type icon
+  const icons={'Video Call':'📹','Chat':'💬','Phone':'📞','In-Person':'🏥'};
+  document.getElementById('mTypeIcon').textContent=icons[type]||'📋';
+
+  // Status dot color
+  const dotColors={'Completed':'var(--green)','In Progress':'var(--brand-orange)','Upcoming':'var(--blue)','Cancelled':'var(--text-muted)'};
+  document.getElementById('mStatusDot').style.background=dotColors[status]||'var(--blue)';
+
+  // Footer button — based on STATUS first, then type
+  _currentSessionType = type;
+  _currentSessionId = id;
+  const footerBtn = document.getElementById('mFooterBtn');
+  footerBtn.style.display = '';
+  footerBtn.disabled = false;
+  footerBtn.style.opacity = '1';
+  footerBtn.style.cursor = 'pointer';
+  footerBtn.onclick = () => startSession(id, type);
+
+  if(status === 'Completed'){
+    footerBtn.textContent = '✓ Completed';
+    footerBtn.style.background = 'var(--green)';
+    footerBtn.disabled = true;
+    footerBtn.style.opacity = '0.7';
+    footerBtn.style.cursor = 'default';
+  } else if(status === 'Cancelled'){
+    footerBtn.textContent = '✕ Cancelled';
+    footerBtn.style.background = 'var(--text-muted)';
+    footerBtn.disabled = true;
+    footerBtn.style.opacity = '0.6';
+    footerBtn.style.cursor = 'default';
+  } else if(status === 'Upcoming'){
+    footerBtn.textContent = '🕐 Upcoming — Scheduled';
+    footerBtn.style.background = 'var(--blue)';
+    footerBtn.disabled = false;
+    footerBtn.style.opacity = '1';
+    footerBtn.style.cursor = 'pointer';
+    footerBtn.onclick = function(){ openScheduleDetails(name, id, meta, type, dur); };
+  } else if(status === 'In Progress'){
+    if(type === 'Video Call'){
+      footerBtn.textContent = '🎥 Join Video Call';
+      footerBtn.style.background = '#2980B9';
+    } else if(type === 'Chat'){
+      footerBtn.textContent = '💬 Join Chat Session';
+      footerBtn.style.background = 'var(--brand-orange)';
+    } else if(type === 'Phone'){
+      footerBtn.textContent = '📞 Join Phone Session';
+      footerBtn.style.background = '#27AE60';
+    } else {
+      footerBtn.textContent = '▶ Join Session';
+      footerBtn.style.background = 'var(--brand-orange)';
+    }
+  } else {
+    footerBtn.style.display = 'none';
+  }
+
+  document.getElementById('sessionModal').classList.add('open');
+}
+
+function sendReminder(btn){
+  btn.textContent = '✓ Reminder Sent!';
+  btn.style.background = '#2ECC71';
+  btn.disabled = true;
+  btn.style.opacity = '0.85';
+  setTimeout(() => {
+    btn.textContent = '🔔 Send Reminder';
+    btn.style.background = 'var(--blue)';
+    btn.disabled = false;
+    btn.style.opacity = '1';
+  }, 2000);
+}
+
+function openScheduleDetails(name, id, meta, type, dur){
+  // Reuse avatar gradient from already-open modal
+  const srcAvatar = document.getElementById('mAvatar');
+  const sdAvatar = document.getElementById('sdAvatar');
+  sdAvatar.textContent = srcAvatar.textContent;
+  sdAvatar.style.background = srcAvatar.style.background;
+
+  document.getElementById('sdName').textContent = name;
+  document.getElementById('sdMeta').textContent = meta;
+
+  const icons={'Video Call':'📹 Video Call','Chat':'💬 Chat','Phone':'📞 Phone','In-Person':'🏥 In-Person'};
+  document.getElementById('sdType').textContent = icons[type] || type;
+  document.getElementById('sdDur').textContent = dur;
+  document.getElementById('sdId').textContent = id;
+  document.getElementById('sdNotes').textContent = noteMap[name] || noteMap.default;
+
+  // Close session modal, open description modal
+  document.getElementById('sessionModal').classList.remove('open');
+  document.getElementById('sessionDescModal').classList.add('open');
+}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='all') renderTable();
+}
+
+const sessions=[
+  {i:'AM',g:'linear-gradient(135deg,#3498DB,#1A6DAB)',n:'Ananya Mehta',id:'#A041',t:'Video Call',d:'Sat 7 Mar, 9:00 AM',dur:'45 min',s:'Completed',notes:true},
+  {i:'RK',g:'linear-gradient(135deg,#FF6B35,#C84B1A)',n:'Rohan Kumar',id:'#R112',t:'Chat',d:'Sat 7 Mar, 11:30 AM',dur:'50 min',s:'In Progress',notes:false},
+ 
+  {i:'VT',g:'linear-gradient(135deg,#2ECC71,#1A8A4A)',n:'Vikram Thakur',id:'#V067',t:'Chat',d:'Sat 7 Mar, 5:30 PM',dur:'30 min',s:'Upcoming',notes:false},
+  {i:'KP',g:'linear-gradient(135deg,#5DADE2,#2980B9)',n:'Kavya Pillai',id:'#K301',t:'Video Call',d:'Mon 9 Mar, 10:00 AM',dur:'45 min',s:'Upcoming',notes:false},
+  {i:'SR',g:'linear-gradient(135deg,#E74C3C,#922B21)',n:'Sneha Rao',id:'#S203',t:'Chat',d:'Tue 10 Mar, 2:00 PM',dur:'30 min',s:'Upcoming',notes:false},
+  {i:'DM',g:'linear-gradient(135deg,#58D68D,#1E8449)',n:'Dev Mehta',id:'#D501',t:'Video Call',d:'Wed 11 Mar, 11:00 AM',dur:'60 min',s:'Upcoming',notes:false},
+  {i:'AN',g:'linear-gradient(135deg,#F39C12,#C87A00)',n:'Arjun Nair',id:'#A301',t:'Phone',d:'Thu 12 Mar, 4:00 PM',dur:'45 min',s:'Upcoming',notes:false},
+  {i:'AM',g:'linear-gradient(135deg,#3498DB,#1A6DAB)',n:'Ananya Mehta',id:'#A041',t:'Video Call',d:'Sat 28 Feb, 9:00 AM',dur:'45 min',s:'Completed',notes:true},
+  {i:'PS',g:'linear-gradient(135deg,#9B59B6,#6C3483)',n:'Priya Sharma',id:'#P089',t:'Video Call',d:'Wed 4 Mar, 3:00 PM',dur:'45 min',s:'Completed',notes:true},
+  {i:'VT',g:'linear-gradient(135deg,#2ECC71,#1A8A4A)',n:'Vikram Thakur',id:'#V067',t:'Chat',d:'Fri 6 Mar, 5:00 PM',dur:'30 min',s:'Cancelled',notes:false},
+];
+
+let curFilter='all', curSearch='';
+function renderTable(){
+  const body=document.getElementById('sessionTableBody');
+  const list=sessions.filter(s=>{
+    const mf=curFilter==='all'||s.s.toLowerCase().includes(curFilter);
+    const ms=s.n.toLowerCase().includes(curSearch)||s.id.includes(curSearch);
+    return mf&&ms;
+  });
+  body.innerHTML=list.map(s=>`
+    <div class="session-row" onclick="openModal('${s.i}','${s.n}','${s.id}','${s.t}','${s.t}','${s.dur}','${s.s}','${s.g}')">
+      <div class="sr-client"><div class="sr-avatar" style="background:${s.g}">${s.i}</div><div><div class="sr-name">${s.n}</div><div class="sr-id">${s.id}</div></div></div>
+      <div class="sr-cell">${s.t}</div>
+      <div class="sr-cell">${s.d}</div>
+      <div class="sr-cell">${s.dur}</div>
+      <div class="sr-cell"><span class="badge ${badgeCls[s.s]||'badge-grey'}">${s.s}</span></div>
+      <div class="sr-cell">${s.notes?`<a href="sessions.html" style="color:var(--brand-orange);font-size:12px;font-weight:600;">View →</a>`:`<span style="color:var(--text-muted);font-size:12px;">—</span>`}</div>
+    </div>`).join('');
+}
+function setFilter(f,el){curFilter=f;document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');renderTable();}
+function filterSessions(v){curSearch=v.toLowerCase();renderTable();}
+function quickSchedule(){const b=document.getElementById('qSchedBtn');b.textContent='Scheduled ✓';b.style.background='#2ECC71';setTimeout(()=>{b.textContent='Schedule Session';b.style.background='';},2000);}
+function confirmSchedule(){const b=document.getElementById('confirmBtn');b.textContent='Scheduled ✓';b.style.background='#2ECC71';setTimeout(()=>{b.textContent='Confirm Schedule';b.style.background='';document.getElementById('scheduleModal').classList.remove('open');},1500);}
+function handleLogout(){try{localStorage.removeItem('sakha_user_session');}catch{}window.location.href='/frontend/home/index.html';}
+renderTable();
+</script>
+</body>
+</html>

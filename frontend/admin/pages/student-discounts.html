@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Discounts — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">🧡</div><div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div></div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer"><div class="admin-profile"><div class="avatar">RK</div><div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div></div></div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="discount-search" placeholder="Search students or codes..." autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="grid g-4">
+      <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-user-check"></i></div><div class="stat-value" id="stat-verified">0</div><div class="stat-label">Verified Students</div></div>
+      <div class="stat-card blue"><div class="stat-icon blue"><i class="fa-solid fa-clock"></i></div><div class="stat-value" id="stat-pending">0</div><div class="stat-label">Pending Verification</div></div>
+      <div class="stat-card coral"><div class="stat-icon coral"><i class="fa-solid fa-percent"></i></div><div class="stat-value">₹2.4L</div><div class="stat-label">Discount Given (month)</div></div>
+      <div class="stat-card amber"><div class="stat-icon amber"><i class="fa-solid fa-chart-line"></i></div><div class="stat-value">38%</div><div class="stat-label">Sessions With Discount</div></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="grid g-2">
+      <div class="card">
+        <div class="section-header">
+          <div class="card-title"><i class="fa-solid fa-sliders"></i> Student Discount Master Switch</div>
+        </div>
+        <div style="background:var(--cream);border-radius:12px;padding:20px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div>
+              <div style="font-size:15px;font-weight:700;color:var(--navy);">Global Student Discount</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Toggle to enable/disable all student discounts platform-wide</div>
+            </div>
+            <div class="toggle" id="global-toggle" style="width:52px;height:28px;"></div>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-muted);background:white;padding:10px;border-radius:8px;border:1px solid var(--border);">
+            <i class="fa-solid fa-info-circle"></i> Turning this OFF will immediately disable all student discounts for new bookings. Existing confirmed sessions retain their discount.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Default Discount Percentage</label>
+          <div style="display:flex;align-items:center;gap:8px;"><input class="form-input" id="default-discount" type="number" min="0" max="100"><span>%</span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Maximum Allowed Discount</label>
+          <div style="display:flex;align-items:center;gap:8px;"><input class="form-input" id="max-discount" type="number" min="0" max="100"><span>%</span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+            Require Document Verification
+            <div class="toggle on" id="verify-toggle"></div>
+          </label>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="saveDiscountPolicy()">Save Discount Policy</button>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title"><i class="fa-solid fa-chart-line"></i> Discount Usage Analytics</div>
+          <div class="card-sub">Monthly student session discounts</div>
+          <div class="chart-wrap" style="height:180px;"><canvas id="discountUsageChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-tags"></i> Discount Tiers</div>
+          <div class="card-sub">Active discount programs</div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:var(--cream);border-radius:8px;">
+              <div><div style="font-size:13px;font-weight:700;"><i class="fa-solid fa-user-graduate"></i> Student Basic</div><div style="font-size:11.5px;color:var(--text-muted);">Enrolled students with ID</div></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span class="badge green">25% OFF</span><div class="toggle on"></div></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:var(--cream);border-radius:8px;">
+              <div><div style="font-size:13px;font-weight:700;"><i class="fa-solid fa-graduation-cap"></i> College Partner</div><div style="font-size:11.5px;color:var(--text-muted);">Partner institution students</div></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span class="badge blue">35% OFF</span><div class="toggle on"></div></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:var(--cream);border-radius:8px;">
+              <div><div style="font-size:13px;font-weight:700;"><i class="fa-solid fa-hand-holding-dollar"></i> BPL / Scholarship</div><div style="font-size:11.5px;color:var(--text-muted);">Income-based free sessions</div></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span class="badge coral">100% FREE</span><div class="toggle on"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="card">
+      <div class="section-header">
+        <div class="card-title"><i class="fa-solid fa-list-check"></i> Student Verification Queue</div>
+        <span class="badge amber" id="queue-count">0 Pending</span>
+      </div>
+      <div class="table-container"><table class="data-table">
+        <thead><tr><th>User ID</th><th>Submitted</th><th>Document Type</th><th>Institution</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="verification-table"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+renderSidebar('student-discounts');
+renderTopbar('Student Discounts');
+
+const verificationQueue = [
+  { id: 'anon_7203', submitted: 'Feb 20, 2026', docType: 'Student ID Card', institution: 'IIT Mumbai', status: 'pending' },
+  { id: 'anon_1094', submitted: 'Feb 19, 2026', docType: 'College Letter', institution: 'St. Xavier\'s College', status: 'pending' },
+  { id: 'anon_2281', submitted: 'Feb 18, 2026', docType: 'Enrollment Certificate', institution: 'Delhi University', status: 'approved' },
+  { id: 'anon_9182', submitted: 'Feb 17, 2026', docType: 'Student ID Card', institution: 'BITS Pilani', status: 'rejected' },
+];
+
+function renderStats() {
+  const users = SakhaDB.get('users');
+  const verified = users.filter(u => u.studentVerified).length;
+  const pending = verificationQueue.filter(v => v.status === 'pending').length;
+  document.getElementById('stat-verified').textContent = verified + 418;
+  document.getElementById('stat-pending').textContent = pending;
+  document.getElementById('queue-count').textContent = pending + ' Pending';
+}
+
+function loadSettings() {
+  const settings = SakhaDB.get('settings');
+  const dp = settings.discountPolicy;
+  document.getElementById('default-discount').value = dp.globalStudentDiscount;
+  document.getElementById('max-discount').value = dp.maxDiscountAllowed;
+  if (SakhaDB.get('pricing').studentDiscountEnabled) {
+    document.getElementById('global-toggle').classList.add('on');
+  }
+  if (!dp.discountVerificationRequired) document.getElementById('verify-toggle').classList.remove('on');
+}
+
+function saveDiscountPolicy() {
+  const settings = SakhaDB.get('settings');
+  settings.discountPolicy.globalStudentDiscount = parseInt(document.getElementById('default-discount').value);
+  settings.discountPolicy.maxDiscountAllowed = parseInt(document.getElementById('max-discount').value);
+  settings.discountPolicy.discountVerificationRequired = document.getElementById('verify-toggle').classList.contains('on');
+  SakhaDB.set('settings', settings);
+  const pricing = SakhaDB.get('pricing');
+  pricing.studentDiscountEnabled = document.getElementById('global-toggle').classList.contains('on');
+  pricing.studentRate = settings.discountPolicy.globalStudentDiscount;
+  SakhaDB.set('pricing', pricing);
+  Toast.success('Discount policy saved!');
+}
+
+function renderVerificationTable() {
+  document.getElementById('verification-table').innerHTML = verificationQueue.map(v => {
+    const badge = v.status === 'approved' ? 'green' : v.status === 'rejected' ? 'red' : 'amber';
+    const label = v.status === 'approved' ? '<i class="fa-solid fa-check"></i> Approved' : v.status === 'rejected' ? '<i class="fa-solid fa-xmark"></i> Rejected' : '<i class="fa-solid fa-clock"></i> Pending';
+    const actions = v.status === 'pending'
+      ? `<div style="display:flex;gap:4px;">
+          <button class="btn btn-success btn-sm" onclick="approveVerification('${v.id}')">Approve</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectVerification('${v.id}')">Reject</button>
+        </div>`
+      : `<span style="font-size:12px;color:var(--text-muted);">Processed</span>`;
+    return `<tr>
+      <td><strong style="font-family:'Sora',sans-serif;">${v.id}</strong></td>
+      <td>${v.submitted}</td>
+      <td>${v.docType}</td>
+      <td>${v.institution}</td>
+      <td><span class="badge ${badge}">${label}</span></td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join('');
+}
+
+function approveVerification(id) {
+  const v = verificationQueue.find(x => x.id === id);
+  if (v) v.status = 'approved';
+  SakhaDB.update('users', id, { studentVerified: true });
+  renderVerificationTable();
+  renderStats();
+  Toast.success(`Student verification approved for ${id}!`);
+}
+
+function rejectVerification(id) {
+  const v = verificationQueue.find(x => x.id === id);
+  if (v) v.status = 'rejected';
+  renderVerificationTable();
+  renderStats();
+  Toast.error(`Verification rejected for ${id}.`);
+}
+
+loadSettings();
+renderStats();
+renderVerificationTable();
+
+const reports = SakhaDB.get('reports');
+new Chart(document.getElementById('discountUsageChart').getContext('2d'), {
+  type: 'bar',
+  data: {
+    labels: reports.monthly.labels,
+    datasets: [
+      { label: 'Sessions With Discount', data: [54, 89, 112, 148, 167, 183], backgroundColor: '#4A7CF6', borderRadius: 4 },
+      { label: 'Full Price Sessions', data: [88, 121, 175, 192, 245, 304], backgroundColor: '#E8603A', borderRadius: 4 },
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { size: 10 }, padding: 8 } } }, scales: { x: { grid: { display: false }, stacked: false }, y: { grid: { color: '#F0EBE4' } } } }
+});
+
+// ─── SEARCH: Student discounts filter ───
+document.getElementById('discount-search').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('#verification-table tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+
+</script>
+</body>
+</html>

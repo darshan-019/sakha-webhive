@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feedback — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">🧡</div><div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div></div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer"><div class="admin-profile"><div class="avatar">RK</div><div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div></div></div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="feedback-search" placeholder="Search feedback..." autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="grid g-4">
+      <div class="stat-card blue"><div class="stat-icon blue"><i class="fa-solid fa-star"></i></div><div class="stat-value">4.6</div><div class="stat-label">Platform Avg Rating</div><div class="stat-change up">▲ 0.2 this month</div></div>
+      <div class="stat-card red"><div class="stat-icon red"><i class="fa-solid fa-flag"></i></div><div class="stat-value" id="stat-flagged">0</div><div class="stat-label">High-Risk Flagged</div></div>
+      <div class="stat-card amber"><div class="stat-icon amber"><i class="fa-solid fa-clock"></i></div><div class="stat-value" id="stat-pending">0</div><div class="stat-label">Pending Review</div></div>
+      <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-check"></i></div><div class="stat-value" id="stat-positive">0%</div><div class="stat-label">Positive Sentiment</div></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="grid g-2">
+      <div class="card">
+        <div class="section-header">
+          <div class="card-title"><i class="fa-solid fa-comment"></i> Feedback Reviews</div>
+          <div style="display:flex;gap:8px;">
+            <select class="form-input" style="width:130px;padding:7px 12px;" id="fb-filter">
+              <option value="">All</option>
+              <option value="flagged">Flagged / High Risk</option>
+              <option value="pending">Pending</option>
+              <option value="negative">Negative Sentiment</option>
+              <option value="positive">Positive Sentiment</option>
+            </select>
+          </div>
+        </div>
+        <div id="feedback-list"></div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title"><i class="fa-solid fa-chart-bar"></i> Sentiment Analysis</div>
+          <div class="card-sub">Overall platform feedback breakdown</div>
+          <div class="chart-wrap" style="height:180px;"><canvas id="sentimentChart"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-star"></i> Rating Distribution</div>
+          <div class="card-sub">User ratings across the platform</div>
+          <div style="margin-top:12px;">
+            <div class="mood-bar-wrap"><div class="mood-bar-header"><span class="mood-bar-label"><i class="fa-solid fa-star"></i> 5 Stars</span><span class="mood-bar-val">284 reviews</span></div><div class="mood-bar-track"><div class="mood-bar-fill" style="width:74%;background:var(--green);"></div></div></div>
+            <div class="mood-bar-wrap"><div class="mood-bar-header"><span class="mood-bar-label"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> 4 Stars</span><span class="mood-bar-val">61 reviews</span></div><div class="mood-bar-track"><div class="mood-bar-fill" style="width:16%;background:var(--green);opacity:0.7;"></div></div></div>
+            <div class="mood-bar-wrap"><div class="mood-bar-header"><span class="mood-bar-label"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> 3 Stars</span><span class="mood-bar-val">23 reviews</span></div><div class="mood-bar-track"><div class="mood-bar-fill" style="width:6%;background:var(--amber);"></div></div></div>
+            <div class="mood-bar-wrap"><div class="mood-bar-header"><span class="mood-bar-label"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> 2 Stars</span><span class="mood-bar-val">11 reviews</span></div><div class="mood-bar-track"><div class="mood-bar-fill" style="width:3%;background:var(--amber);"></div></div></div>
+            <div class="mood-bar-wrap"><div class="mood-bar-header"><span class="mood-bar-label"><i class="fa-solid fa-star"></i> 1 Star</span><span class="mood-bar-val">5 reviews</span></div><div class="mood-bar-track"><div class="mood-bar-fill" style="width:1%;background:var(--red);"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+renderSidebar('feedback');
+renderTopbar('Feedback & Moderation');
+
+const sentimentColors = { positive: 'green', negative: 'red', neutral: 'amber' };
+const statusColors = { approved: 'green', pending: 'amber', flagged: 'red', escalated: 'red' };
+const stars = n => '<i class="fa-solid fa-star"></i>'.repeat(n);
+
+function renderStats(feedback) {
+  const flagged = feedback.filter(f => f.riskFlag).length;
+  const pending = feedback.filter(f => f.status === 'pending').length;
+  const positive = feedback.filter(f => f.sentiment === 'positive').length;
+  const pct = Math.round((positive / feedback.length) * 100);
+  document.getElementById('stat-flagged').textContent = flagged;
+  document.getElementById('stat-pending').textContent = pending;
+  document.getElementById('stat-positive').textContent = pct + '%';
+}
+
+function renderFeedback(feedback) {
+  const list = document.getElementById('feedback-list');
+  if (!feedback.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-comment"></i></div>No feedback matches your filter</div>';
+    return;
+  }
+  list.innerHTML = feedback.map(f => {
+    const bgStyle = f.riskFlag ? 'background:var(--red-pale);border-color:var(--red);' : f.sentiment === 'positive' ? 'background:var(--green-pale);border-color:var(--green);' : '';
+    const riskTag = f.riskFlag ? `<span class="badge red" style="margin-left:auto;"><i class="fa-solid fa-triangle-exclamation"></i> High Risk</span>` : `<span class="badge ${sentimentColors[f.sentiment]}" style="margin-left:auto;">${f.sentiment.charAt(0).toUpperCase()+f.sentiment.slice(1)}</span>`;
+    const actions = f.status === 'pending'
+      ? `<button class="btn btn-success btn-sm" onclick="approveFeedback('${f.id}')"><i class="fa-solid fa-check"></i> Approve</button>
+         ${f.riskFlag ? `<button class="btn btn-danger btn-sm" onclick="escalateFeedback('${f.id}')"><i class="fa-solid fa-exclamation-triangle"></i> Escalate</button>` : ''}
+         <button class="btn btn-ghost btn-sm" onclick="deleteFeedback('${f.id}')"><i class="fa-solid fa-trash"></i> Remove</button>`
+      : f.status === 'flagged' || f.status === 'escalated'
+      ? `<button class="btn btn-danger btn-sm" onclick="escalateFeedback('${f.id}')"><i class="fa-solid fa-exclamation-triangle"></i> Action</button>
+         <button class="btn btn-ghost btn-sm" onclick="dismissFeedback('${f.id}')"><i class="fa-solid fa-xmark"></i> Dismiss</button>`
+      : `<span class="badge ${statusColors[f.status] || 'gray'}">${f.status}</span>`;
+
+    return `<div class="post-card" style="${bgStyle}">
+      <div class="post-header">
+        <div class="post-avatar">${f.sentiment === 'positive' ? '😊' : f.sentiment === 'negative' ? '😔' : '😶'}</div>
+        <div>
+          <div class="post-user">${f.userId} · ${f.type} feedback</div>
+          <div style="font-size:10.5px;color:var(--text-muted);">${stars(f.rating)} · ${f.date}</div>
+        </div>
+        ${riskTag}
+      </div>
+      <div class="post-text">${f.riskFlag && f.status === 'pending' ? `<em style="color:var(--red);">"${f.text}"</em>` : `"${f.text}"`}</div>
+      <div class="post-actions">${actions}</div>
+    </div>`;
+  }).join('');
+}
+
+function approveFeedback(id) {
+  SakhaDB.update('feedback', id, { status: 'approved', riskFlag: false });
+  applyFilter();
+  Toast.success('Feedback approved!');
+}
+
+function escalateFeedback(id) {
+  SakhaDB.update('feedback', id, { status: 'escalated' });
+  applyFilter();
+  Toast.error('Feedback escalated to crisis team!');
+}
+
+function dismissFeedback(id) {
+  SakhaDB.update('feedback', id, { status: 'approved', riskFlag: false });
+  applyFilter();
+  Toast.show('Feedback dismissed.');
+}
+
+function deleteFeedback(id) {
+  SakhaDB.remove('feedback', id);
+  applyFilter();
+  Toast.show('Feedback removed.');
+}
+
+function applyFilter() {
+  const val = document.getElementById('fb-filter').value;
+  let feedback = SakhaDB.get('feedback');
+  if (val === 'flagged') feedback = feedback.filter(f => f.riskFlag);
+  if (val === 'pending') feedback = feedback.filter(f => f.status === 'pending');
+  if (val === 'negative') feedback = feedback.filter(f => f.sentiment === 'negative');
+  if (val === 'positive') feedback = feedback.filter(f => f.sentiment === 'positive');
+  renderStats(SakhaDB.get('feedback'));
+  renderFeedback(feedback);
+}
+
+document.getElementById('fb-filter').addEventListener('change', applyFilter);
+
+applyFilter();
+
+new Chart(document.getElementById('sentimentChart').getContext('2d'), {
+  type: 'doughnut',
+  data: { labels: ['Positive', 'Neutral', 'Negative'], datasets: [{ data: [72, 18, 10], backgroundColor: ['#2DBF8A', '#F5A623', '#E84040'], borderWidth: 0 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'right', labels: { font: { size: 11 }, padding: 8 } } } }
+});
+
+// ─── SEARCH: Feedback filter ───
+document.getElementById('feedback-search').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  const filterVal = document.getElementById('fb-filter').value;
+  let items = SakhaDB.get('feedback');
+  if (filterVal === 'flagged') items = items.filter(f => f.riskFlag);
+  if (filterVal === 'pending') items = items.filter(f => f.status === 'pending');
+  if (filterVal === 'negative') items = items.filter(f => f.sentiment === 'negative');
+  if (q) items = items.filter(f =>
+    (f.text && f.text.toLowerCase().includes(q)) ||
+    (f.userId && f.userId.toLowerCase().includes(q)) ||
+    (f.counselor && f.counselor.toLowerCase().includes(q))
+  );
+  renderFeedback(items);
+});
+
+</script>
+</body>
+</html>

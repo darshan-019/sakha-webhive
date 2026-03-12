@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trend Analysis — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🧡</div>
+    <div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div>
+  </div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer">
+    <div class="admin-profile">
+      <div class="avatar">RK</div>
+      <div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search trends..." id="page-search-input" autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="calendar-btn" onclick="toggleCalendarPanel()"><i class="fa-solid fa-calendar"></i></div>
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Period Selector -->
+    <div class="card" style="padding:16px;">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span style="font-weight:700;font-size:13px;">View Period:</span>
+        <div class="tabs" style="margin:0;">
+          <div class="tab active" onclick="changePeriod('week',this)">This Week</div>
+          <div class="tab" onclick="changePeriod('month',this)">This Month</div>
+          <div class="tab" onclick="changePeriod('quarter',this)">Quarter</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Summary Stats -->
+    <div class="grid g-4">
+      <div class="stat-card blue"><div class="stat-icon blue"><i class="fa-solid fa-head-side-virus"></i></div><div class="stat-value">68%</div><div class="stat-label">Anxiety Reports</div><div class="stat-change down">▲ 5% vs last week</div></div>
+      <div class="stat-card amber"><div class="stat-icon amber"><i class="fa-solid fa-book"></i></div><div class="stat-value">54%</div><div class="stat-label">Academic Stress</div><div class="stat-change down">▲ 11% exam season</div></div>
+      <div class="stat-card red"><div class="stat-icon red"><i class="fa-solid fa-face-sad-tear"></i></div><div class="stat-value">32%</div><div class="stat-label">Depression Indicators</div><div class="stat-change down">▲ 3% this week</div></div>
+      <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-fire"></i></div><div class="stat-value">29%</div><div class="stat-label">Burnout Reports</div><div class="stat-change up">▼ 2% improving</div></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Anxiety & Depression Line Charts -->
+    <div class="grid g-2" style="gap:20px;">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fa-solid fa-chart-line"></i> Weekly Anxiety Trend</div></div>
+        <canvas id="anxietyChart" height="200"></canvas>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#4A7CF6;"></div>Anxiety Level</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#E8603A;"></div>Panic Episodes</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fa-solid fa-chart-line"></i> Depression Pattern</div></div>
+        <canvas id="depressionChart" height="200"></canvas>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#9B6FF5;"></div>Depression Score</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#2DBF8A;"></div>Improved After Session</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Academic Stress Trend -->
+    <div class="card">
+      <div class="card-header"><div class="card-title"><i class="fa-solid fa-chart-line"></i> Academic Stress Trend</div></div>
+      <canvas id="stressChart" height="100"></canvas>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Common Issues Bar Chart -->
+    <div class="card">
+      <div class="card-header"><div class="card-title"><i class="fa-solid fa-chart-bar"></i>  Most Common Issues This Week</div></div>
+      <canvas id="issuesChart" height="100"></canvas>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Issue Breakdown -->
+    <div class="card">
+      <div class="card-header"><div class="card-title"><i class="fa-solid fa-list"></i> Issue Breakdown Details</div></div>
+      <div id="issue-breakdown"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+// ─── MOCK TREND DATA ───
+// Generates realistic-looking trend data per period
+function getTrendData(period) {
+  const n = period === 'week' ? 7 : period === 'month' ? 30 : 90;
+  const labels = ChartUtils.days(n);
+  const wave = (base, noise, i, amp) => Math.max(0, Math.min(100, base + Math.sin(i/3)*amp + (Math.random()-0.5)*noise));
+  return {
+    labels,
+    anxiety: Array.from({length:n},(_,i) => wave(55, 12, i, 15)),
+    panic: Array.from({length:n},(_,i) => wave(20, 8, i, 10)),
+    depression: Array.from({length:n},(_,i) => wave(40, 10, i, 12)),
+    improved: Array.from({length:n},(_,i) => wave(30, 8, i, 8)),
+    stress: Array.from({length:n},(_,i) => wave(50, 15, i, 20)),
+  };
+}
+
+let currentPeriod = 'week';
+
+// ─── INIT PAGE ───
+
+renderSidebar('trend-analysis');
+renderTopbar('<i class="fa-solid fa-chart-line"></i> Student Mental Health Trend Analysis');
+
+document.addEventListener('DOMContentLoaded', () => {
+  buildAllCharts('week');
+  buildIssueBreakdown();
+});
+
+
+// ─── CHANGE PERIOD ───
+function changePeriod(period, el) {
+  currentPeriod = period;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  buildAllCharts(period);
+}
+
+// ─── BUILD ALL CHARTS ───
+function buildAllCharts(period) {
+  const data = getTrendData(period);
+  buildAnxietyChart(data);
+  buildDepressionChart(data);
+  buildStressChart(data);
+  buildIssuesChart();
+}
+
+// ─── ANXIETY CHART ───
+function buildAnxietyChart(data) {
+  ChartUtils.destroy('anxietyChart');
+  const ctx = document.getElementById('anxietyChart').getContext('2d');
+  ChartUtils.instances['anxietyChart'] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.labels,
+      datasets: [
+        {
+          label: 'Anxiety Level', data: data.anxiety,
+          borderColor: '#4A7CF6', backgroundColor: 'rgba(74,124,246,0.1)',
+          fill: true, tension: 0.4, pointRadius: 2
+        },
+        {
+          label: 'Panic Episodes', data: data.panic,
+          borderColor: '#E8603A', backgroundColor: 'rgba(232,96,58,0.1)',
+          fill: true, tension: 0.4, pointRadius: 2
+        }
+      ]
+    },
+    options: { responsive:true, interaction:{ mode:'index', intersect:false }, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, max:100 } } }
+  });
+}
+
+// ─── DEPRESSION CHART ───
+function buildDepressionChart(data) {
+  ChartUtils.destroy('depressionChart');
+  const ctx = document.getElementById('depressionChart').getContext('2d');
+  ChartUtils.instances['depressionChart'] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.labels,
+      datasets: [
+        { label: 'Depression Score', data: data.depression, borderColor: '#9B6FF5', backgroundColor:'rgba(155,111,245,0.1)', fill:true, tension:0.4, pointRadius:2 },
+        { label: 'Improved After Session', data: data.improved, borderColor: '#2DBF8A', backgroundColor:'rgba(45,191,138,0.1)', fill:true, tension:0.4, pointRadius:2 }
+      ]
+    },
+    options: { responsive:true, interaction:{ mode:'index', intersect:false }, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, max:100 } } }
+  });
+}
+
+// ─── STRESS CHART ───
+function buildStressChart(data) {
+  ChartUtils.destroy('stressChart');
+  const ctx = document.getElementById('stressChart').getContext('2d');
+  ChartUtils.instances['stressChart'] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.labels,
+      datasets: [{ label: 'Academic Stress Index', data: data.stress, borderColor: '#F5A623', backgroundColor:'rgba(245,166,35,0.1)', fill:true, tension:0.4, pointRadius:2 }]
+    },
+    options: { responsive:true, plugins:{ legend:{ position:'top' } }, scales:{ y:{ beginAtZero:true, max:100 } } }
+  });
+}
+
+// ─── ISSUES BAR CHART ───
+function buildIssuesChart() {
+  ChartUtils.destroy('issuesChart');
+  const ctx = document.getElementById('issuesChart').getContext('2d');
+  const issues = ['Burnout', 'Loneliness', 'Career Stress', 'Relationship Issues', 'Academic Pressure', 'Family Issues', 'Sleep Problems', 'Self-Esteem'];
+  const values = [312, 287, 245, 201, 389, 176, 256, 143];
+  ChartUtils.instances['issuesChart'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: issues,
+      datasets: [{ label: 'Reports', data: values, backgroundColor: ['#E8603A','#4A7CF6','#9B6FF5','#F5A623','#E84040','#2DBF8A','#E8603A','#4A7CF6'], borderRadius:6 }]
+    },
+    options: { responsive:true, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } }
+  });
+}
+
+// ─── ISSUE BREAKDOWN TABLE ───
+function buildIssueBreakdown() {
+  const issues = [
+    { name: 'Academic Pressure', count: 389, trend: 'up', pct: 28, color: 'var(--red)' },
+    { name: 'Burnout', count: 312, trend: 'up', pct: 22, color: 'var(--coral)' },
+    { name: 'Loneliness', count: 287, trend: 'stable', pct: 21, color: 'var(--blue)' },
+    { name: 'Sleep Problems', count: 256, trend: 'up', pct: 18, color: 'var(--purple)' },
+    { name: 'Career Stress', count: 245, trend: 'down', pct: 17, color: 'var(--amber)' },
+    { name: 'Relationship Issues', count: 201, trend: 'stable', pct: 14, color: 'var(--green)' },
+  ];
+
+  document.getElementById('issue-breakdown').innerHTML = issues.map(i => `
+  <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);">
+    <div style="width:12px;height:12px;border-radius:3px;background:${i.color};flex-shrink:0;"></div>
+    <div style="flex:1;font-size:13px;font-weight:600;">${i.name}</div>
+    <div style="width:160px;">
+      <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden;">
+        <div style="width:${i.pct}%;height:100%;background:${i.color};border-radius:3px;"></div>
+      </div>
+    </div>
+    <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:13px;min-width:40px;text-align:right;">${i.count}</div>
+    <div style="font-size:11.5px;min-width:50px;text-align:center;color:${i.trend==='up'?'var(--red)':i.trend==='down'?'var(--green)':'var(--text-muted)'};">
+      ${i.trend==='up'?'▲ Rising':i.trend==='down'?'▼ Dropping':'→ Stable'}
+    </div>
+  </div>`).join('');
+}
+
+// ─── SEARCH: Trend analysis – filter issue breakdown rows ───
+document.addEventListener('DOMContentLoaded', function() {
+  const inp = document.getElementById('page-search-input');
+  if (!inp) return;
+  inp.addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#issue-breakdown > div').forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+});
+
+</script>
+</body>
+</html>

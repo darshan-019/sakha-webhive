@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sakha — My Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/styles.css"/>
+  <style>
+    :root{
+      --brand-orange:#FF6B35;--brand-orange-soft:#FFE8D6;--deep:#1A1A2E;--surface:#F8F4F0;--card:#FFFFFF;
+      --text-primary:#1A1A2E;--text-secondary:#6B6B7B;--text-muted:#A0A0B0;
+      --green:#2ECC71;--green-soft:#E8F8EF;--yellow:#F5C518;--yellow-soft:#FEF9E7;
+      --red:#E74C3C;--red-soft:#FDEDEC;--blue:#3498DB;--blue-soft:#EBF5FB;
+      --border:#EDE9E4;--shadow-sm:0 2px 8px rgba(26,26,46,0.06);--shadow-md:0 8px 24px rgba(26,26,46,0.10);--shadow-lg:0 16px 48px rgba(26,26,46,0.14);
+      --radius:16px;--radius-sm:10px;--sidebar-w:260px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-primary);min-height:100vh;display:flex;overflow-x:hidden;}
+
+    .sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--deep);display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:100;padding:0 0 24px;}
+    .sidebar-logo{display:flex;align-items:center;gap:10px;padding:28px 24px 24px;border-bottom:1px solid rgba(255,255,255,0.07);}
+    .logo-orb{width:36px;height:36px;background:var(--brand-orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:white;flex-shrink:0;}
+    .logo-wordmark{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:white;letter-spacing:2px;}
+    .logo-sub{font-size:10px;color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase;margin-top:1px;}
+    .sidebar-section-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.25);padding:20px 24px 8px;}
+    .sidebar-nav{flex:1;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;font-size:14px;font-weight:500;color:rgba(255,255,255,0.55);cursor:pointer;transition:all 0.2s;text-decoration:none;position:relative;}
+    .nav-item:hover{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.05);}
+    .nav-item.active{color:white;background:rgba(255,107,53,0.18);}
+    .nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand-orange);border-radius:0 2px 2px 0;}
+    .nav-icon{width:18px;height:18px;opacity:0.7;flex-shrink:0;}
+    .nav-item.active .nav-icon{opacity:1;}
+    .sidebar-footer{padding:16px 24px 0;border-top:1px solid rgba(255,255,255,0.07);}
+    .counselor-card{display:flex;align-items:center;gap:12px;}
+    .counselor-avatar-sm{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--brand-orange),#E8461E);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:white;flex-shrink:0;}
+    .counselor-info{flex:1;min-width:0;}
+    .counselor-name{font-size:13px;font-weight:600;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .counselor-status{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,0.4);margin-top:1px;}
+    .status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+    .logout-btn{margin-top:12px;width:100%;display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.45);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .18s;}
+    .logout-btn:hover{background:rgba(239,68,68,0.15);color:#FCA5A5;border-color:rgba(239,68,68,0.3);}
+
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+    .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:50;}
+    .topbar-left{flex:1;}
+    .topbar-left h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;}
+    .topbar-left p{font-size:12px;color:var(--text-muted);margin-top:1px;}
+    .topbar-actions{display:flex;align-items:center;gap:10px;}
+    .icon-btn{width:38px;height:38px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;position:relative;}
+    .icon-btn:hover{background:var(--brand-orange-soft);border-color:var(--brand-orange);}
+    .notif-dot{width:8px;height:8px;background:var(--red);border-radius:50%;position:absolute;top:6px;right:6px;border:1.5px solid white;}
+    .btn-primary{background:var(--brand-orange);color:white;border:none;border-radius:var(--radius-sm);padding:9px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background 0.2s;display:flex;align-items:center;gap:7px;}
+    .btn-primary:hover{background:#E8561F;}
+    .page-content{padding:28px 32px 40px;flex:1;}
+
+    /* PROFILE HERO */
+    .profile-hero{background:var(--deep);border-radius:var(--radius);padding:32px;margin-bottom:24px;position:relative;overflow:hidden;animation:fadeUp 0.4s ease both;}
+    .profile-hero::before{content:'';position:absolute;top:-60px;right:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,107,53,0.12);}
+    .profile-hero::after{content:'';position:absolute;bottom:-40px;right:80px;width:140px;height:140px;border-radius:50%;background:rgba(255,107,53,0.07);}
+    .hero-inner{display:flex;align-items:center;gap:28px;position:relative;z-index:1;}
+    .hero-avatar{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--brand-orange),#E8461E);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:28px;color:white;flex-shrink:0;position:relative;border:3px solid rgba(255,255,255,0.15);}
+    .avatar-edit{position:absolute;bottom:2px;right:2px;width:24px;height:24px;border-radius:50%;background:var(--brand-orange);border:2px solid var(--deep);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+    .hero-info{flex:1;}
+    .hero-name{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:white;margin-bottom:4px;}
+    .hero-role{font-size:14px;color:rgba(255,255,255,0.55);margin-bottom:12px;}
+    .hero-tags{display:flex;gap:8px;flex-wrap:wrap;}
+    .hero-tag{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.75);}
+    .hero-tag.orange{background:rgba(255,107,53,0.25);color:#FF9A6C;}
+    .hero-stats{display:flex;gap:32px;margin-left:auto;}
+    .hero-stat{text-align:center;}
+    .hero-stat-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:white;}
+    .hero-stat-label{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px;}
+
+    /* PROFILE GRID */
+    .profile-grid{display:grid;grid-template-columns:1fr 340px;gap:20px;}
+    .left-col{display:flex;flex-direction:column;gap:20px;}
+    .right-col{display:flex;flex-direction:column;gap:20px;}
+
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;animation:fadeUp 0.4s ease both;animation-delay:0.15s;}
+    .card-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 14px;border-bottom:1px solid var(--border);}
+    .card-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+    .card-action{font-size:12px;font-weight:600;color:var(--brand-orange);text-decoration:none;cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif;}
+    .card-action:hover{text-decoration:underline;}
+    .divider{height:1px;background:var(--border);margin:0 22px;}
+
+    /* FORM FIELDS */
+    .form-body{padding:20px 22px;display:flex;flex-direction:column;gap:16px;}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .form-group{display:flex;flex-direction:column;gap:6px;}
+    .form-group.full{grid-column:1/-1;}
+    .form-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);}
+    .form-input{padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text-primary);background:var(--surface);outline:none;transition:border-color 0.2s;width:100%;}
+    .form-input:focus{border-color:var(--brand-orange);background:white;}
+    .form-input[readonly]{background:var(--surface);color:var(--text-secondary);cursor:default;}
+    textarea.form-input{resize:vertical;min-height:80px;}
+    .form-footer{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--border);}
+    .btn-ghost{padding:9px 18px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--text-secondary);cursor:pointer;transition:all 0.15s;}
+    .btn-ghost:hover{border-color:var(--brand-orange);color:var(--brand-orange);}
+    .btn-save{padding:9px 22px;border-radius:var(--radius-sm);background:var(--brand-orange);border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:white;cursor:pointer;transition:background 0.15s;}
+    .btn-save:hover{background:#E8561F;}
+
+    /* STATS CARDS */
+    .stats-mini{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 22px 20px;}
+    .stat-mini{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;}
+    .stat-mini-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text-primary);}
+    .stat-mini-label{font-size:11px;color:var(--text-muted);margin-top:2px;}
+    .mini-bar-track{height:4px;background:var(--border);border-radius:4px;margin-top:8px;overflow:hidden;}
+    .mini-bar-fill{height:100%;border-radius:4px;}
+
+    /* SPECIALISATIONS */
+    .spec-list{padding:14px 22px 20px;display:flex;flex-wrap:wrap;gap:8px;}
+    .spec-tag{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid var(--border);background:var(--surface);color:var(--text-secondary);display:flex;align-items:center;gap:6px;}
+    .spec-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+    .spec-add{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px dashed var(--border);background:none;color:var(--text-muted);cursor:pointer;transition:all 0.15s;}
+    .spec-add:hover{border-color:var(--brand-orange);color:var(--brand-orange);}
+
+    /* AVAILABILITY */
+    .avail-grid{padding:16px 22px 20px;display:flex;flex-direction:column;gap:10px;}
+    .avail-day-row{display:flex;align-items:center;gap:12px;}
+    .avail-day-name{font-size:12px;font-weight:600;color:var(--text-secondary);width:36px;flex-shrink:0;}
+    .avail-slots{display:flex;gap:6px;flex-wrap:wrap;flex:1;}
+    .avail-slot{padding:4px 10px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;border:1.5px solid var(--border);background:var(--surface);color:var(--text-muted);}
+    .avail-slot.on{background:var(--green-soft);border-color:var(--green);color:#27AE60;}
+    .avail-slot:hover{border-color:var(--brand-orange);color:var(--brand-orange);}
+
+    /* CREDENTIALS */
+    .cred-list{padding:12px 22px 18px;display:flex;flex-direction:column;gap:12px;}
+    .cred-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--surface);border-radius:var(--radius-sm);border:1px solid var(--border);}
+    .cred-icon{width:34px;height:34px;border-radius:8px;background:var(--brand-orange-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .cred-info{flex:1;}
+    .cred-title{font-size:13px;font-weight:600;color:var(--text-primary);}
+    .cred-sub{font-size:11px;color:var(--text-muted);margin-top:2px;}
+    .cred-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--green-soft);color:#27AE60;margin-left:auto;white-space:nowrap;align-self:center;}
+
+    /* RECENT ACTIVITY */
+    .activity-list{padding:8px 0;}
+    .activity-item{display:flex;align-items:center;gap:12px;padding:10px 22px;border-bottom:1px solid var(--border);}
+    .activity-item:last-child{border-bottom:none;}
+    .activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+    .activity-text{flex:1;font-size:13px;color:var(--text-secondary);}
+    .activity-text strong{color:var(--text-primary);font-weight:600;}
+    .activity-time{font-size:11px;color:var(--text-muted);white-space:nowrap;}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:28px;right:28px;background:var(--deep);color:white;padding:12px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;transform:translateY(80px);opacity:0;transition:all 0.3s;z-index:300;}
+    .toast.show{transform:translateY(0);opacity:1;}
+    .toast-check{width:18px;height:18px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+    ::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-orb">◉</div>
+    <div>
+      <div class="logo-wordmark">SAKHA</div>
+      <div class="logo-sub">Counselor Portal</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Main</div>
+        <a href="counselor-dashboard.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a href="clients.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      My Clients
+      <span class="nav-badge">18</span>
+    </a>
+    <a href="sessions.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Sessions
+    </a>
+    <a href="chat.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Chat
+      <span class="nav-badge">3</span>
+    </a>
+    <a href="video-call.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      Video Call
+    </a>
+    <a href="crisis-alerts.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Crisis Alerts
+      <span class="nav-badge" style="background:var(--red)">2</span>
+    </a>
+    <div class="sidebar-section-label">Account</div>
+    <a href="profile.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      My Profile
+    </a>
+    <a href="settings.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M2 12h2M20 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/></svg>
+      Settings
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="counselor-card">
+      <div class="counselor-avatar">DR</div>
+      <div class="counselor-info">
+        <div class="counselor-name">Dr. Riya Sharma</div>
+        <div class="counselor-status">
+          <div class="status-dot"></div>
+          Available · 4 slots open
+        </div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="handleLogout()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log Out</button>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <h2>My Profile</h2>
+      <p>Manage your professional information and availability</p>
+    </div>
+    <div class="topbar-actions">
+      <div class="icon-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6B7B" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+
+    <!-- HERO -->
+    <div class="profile-hero">
+      <div class="hero-inner">
+        <div class="hero-avatar">
+          DR
+          <div class="avatar-edit">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </div>
+        </div>
+        <div class="hero-info">
+          <div class="hero-name">Dr. Riya Sharma</div>
+          <div class="hero-role">Licensed Mental Health Counselor &nbsp;·&nbsp; 7 years experience</div>
+          <div class="hero-tags">
+            <span class="hero-tag orange">CBT Specialist</span>
+            <span class="hero-tag">EMDR Certified</span>
+            <span class="hero-tag">Mindfulness</span>
+            <span class="hero-tag">Trauma-Informed</span>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-val">18</div>
+            <div class="hero-stat-label">Active Clients</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-val">312</div>
+            <div class="hero-stat-label">Sessions Done</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-val">4.9</div>
+            <div class="hero-stat-label">Rating</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="profile-grid">
+      <div class="left-col">
+
+        <!-- PERSONAL INFO -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Personal Information</span>
+            <button class="card-action" onclick="saveSection('info')">Save Changes</button>
+          </div>
+          <div class="form-body">
+            <div class="form-row">
+              <div class="form-group">
+                <div class="form-label">First Name</div>
+                <input class="form-input" value="Riya"/>
+              </div>
+              <div class="form-group">
+                <div class="form-label">Last Name</div>
+                <input class="form-input" value="Sharma"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <div class="form-label">Email Address</div>
+                <input class="form-input" type="email" value="riya.sharma@sakha.health"/>
+              </div>
+              <div class="form-group">
+                <div class="form-label">Phone Number</div>
+                <input class="form-input" value="+91 98765 43210"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <div class="form-label">City</div>
+                <input class="form-input" value="Mumbai"/>
+              </div>
+              <div class="form-group">
+                <div class="form-label">Language(s)</div>
+                <input class="form-input" value="English, Hindi, Marathi"/>
+              </div>
+            </div>
+            <div class="form-group full">
+              <div class="form-label">Professional Bio</div>
+              <textarea class="form-input">Dr. Riya Sharma is a licensed mental health counselor with 7 years of experience helping individuals navigate anxiety, depression, stress, and trauma. She specialises in Cognitive Behavioural Therapy (CBT) and EMDR, and adopts a compassionate, client-centred approach to care.</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROFESSIONAL DETAILS -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Professional Details</span>
+            <button class="card-action" onclick="saveSection('professional')">Save Changes</button>
+          </div>
+          <div class="form-body">
+            <div class="form-row">
+              <div class="form-group">
+                <div class="form-label">License Number</div>
+                <input class="form-input" value="MH-LPC-20194421"/>
+              </div>
+              <div class="form-group">
+                <div class="form-label">License Type</div>
+                <input class="form-input" value="Licensed Professional Counselor"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <div class="form-label">Years of Experience</div>
+                <select class="form-input">
+                  <option>5–7 years</option><option selected>7–10 years</option><option>10+ years</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <div class="form-label">Primary Approach</div>
+                <select class="form-input">
+                  <option selected>Cognitive Behavioural Therapy (CBT)</option>
+                  <option>EMDR</option><option>DBT</option><option>Psychodynamic</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <div class="form-label">Max Clients / Week</div>
+                <input class="form-input" type="number" value="20"/>
+              </div>
+              <div class="form-group">
+                <div class="form-label">Default Session Length</div>
+                <select class="form-input">
+                  <option>30 minutes</option><option selected>45 minutes</option><option>60 minutes</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SPECIALISATIONS -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Specialisations</span>
+            <button class="card-action">+ Add</button>
+          </div>
+          <div class="spec-list">
+            <div class="spec-tag"><span class="spec-dot" style="background:#FF6B35"></span>Anxiety Disorders</div>
+            <div class="spec-tag"><span class="spec-dot" style="background:#3498DB"></span>Depression</div>
+            <div class="spec-tag"><span class="spec-dot" style="background:#2ECC71"></span>Stress Management</div>
+            <div class="spec-tag"><span class="spec-dot" style="background:#9B59B6"></span>Trauma & PTSD</div>
+            <div class="spec-tag"><span class="spec-dot" style="background:#F5C518"></span>Grief & Loss</div>
+            <div class="spec-tag"><span class="spec-dot" style="background:#E74C3C"></span>Relationship Issues</div>
+            <div class="spec-tag"><span class="spec-dot" style="background:#1ABC9C"></span>Work Burnout</div>
+            <button class="spec-add">+ Add specialisation</button>
+          </div>
+        </div>
+
+        <!-- AVAILABILITY -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Weekly Availability</span>
+            <button class="card-action" onclick="saveSection('availability')">Save</button>
+          </div>
+          <div class="avail-grid">
+            <div class="avail-day-row">
+              <div class="avail-day-name">Mon</div>
+              <div class="avail-slots">
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">9–11 AM</div>
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">11–1 PM</div>
+                <div class="avail-slot" onclick="this.classList.toggle('on')">2–4 PM</div>
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">4–6 PM</div>
+              </div>
+            </div>
+            <div class="avail-day-row">
+              <div class="avail-day-name">Tue</div>
+              <div class="avail-slots">
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">9–11 AM</div>
+                <div class="avail-slot" onclick="this.classList.toggle('on')">11–1 PM</div>
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">2–4 PM</div>
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">4–6 PM</div>
+              </div>
+            </div>
+            <div class="avail-day-row">
+              <div class="avail-day-name">Wed</div>
+              <div class="avail-slots">
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">9–11 AM</div>
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">11–1 PM</div>
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">2–4 PM</div>
+                <div class="avail-slot" onclick="this.classList.toggle('on')">4–6 PM</div>
+              </div>
+            </div>
+            <div class="avail-day-row">
+              <div class="avail-day-name">Thu</div>
+              <div class="avail-slots">
+                <div class="avail-slot" onclick="this.classList.toggle('on')">9–11 AM</div>
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">11–1 PM</div>
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">2–4 PM</div>
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">4–6 PM</div>
+              </div>
+            </div>
+            <div class="avail-day-row">
+              <div class="avail-day-name">Fri</div>
+              <div class="avail-slots">
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">9–11 AM</div>
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">11–1 PM</div>
+                <div class="avail-slot" onclick="this.classList.toggle('on')">2–4 PM</div>
+                <div class="avail-slot" onclick="this.classList.toggle('on')">4–6 PM</div>
+              </div>
+            </div>
+            <div class="avail-day-row">
+              <div class="avail-day-name">Sat</div>
+              <div class="avail-slots">
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">9–11 AM</div>
+                <div class="avail-slot on" onclick="this.classList.toggle('on')">11–1 PM</div>
+                <div class="avail-slot" onclick="this.classList.toggle('on')">2–4 PM</div>
+                <div class="avail-slot" onclick="this.classList.toggle('on')">4–6 PM</div>
+              </div>
+            </div>
+            <div class="avail-day-row">
+              <div class="avail-day-name">Sun</div>
+              <div class="avail-slots">
+                <div class="avail-slot" onclick="this.classList.toggle('on')">9–11 AM</div>
+                <div class="avail-slot" onclick="this.classList.toggle('on')">11–1 PM</div>
+                <div class="avail-slot" onclick="this.classList.toggle('on')">2–4 PM</div>
+                <div class="avail-slot" onclick="this.classList.toggle('on')">4–6 PM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COL -->
+      <div class="right-col">
+
+        <!-- PERFORMANCE STATS -->
+        <div class="card">
+          <div class="card-head"><span class="card-title">Performance</span><span style="font-size:11px;color:var(--text-muted);">Last 30 days</span></div>
+          <div class="stats-mini">
+            <div class="stat-mini">
+              <div class="stat-mini-val">312</div>
+              <div class="stat-mini-label">Total Sessions</div>
+              <div class="mini-bar-track"><div class="mini-bar-fill" style="width:88%;background:var(--brand-orange)"></div></div>
+            </div>
+            <div class="stat-mini">
+              <div class="stat-mini-val">89%</div>
+              <div class="stat-mini-label">Completion Rate</div>
+              <div class="mini-bar-track"><div class="mini-bar-fill" style="width:89%;background:var(--green)"></div></div>
+            </div>
+            <div class="stat-mini">
+              <div class="stat-mini-val">4.9</div>
+              <div class="stat-mini-label">Client Rating</div>
+              <div class="mini-bar-track"><div class="mini-bar-fill" style="width:98%;background:var(--yellow)"></div></div>
+            </div>
+            <div class="stat-mini">
+              <div class="stat-mini-val">48m</div>
+              <div class="stat-mini-label">Avg Session</div>
+              <div class="mini-bar-track"><div class="mini-bar-fill" style="width:75%;background:var(--blue)"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CREDENTIALS -->
+        <div class="card">
+          <div class="card-head"><span class="card-title">Credentials</span><button class="card-action">+ Add</button></div>
+          <div class="cred-list">
+            <div class="cred-item">
+              <div class="cred-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <div class="cred-info">
+                <div class="cred-title">Licensed Professional Counselor</div>
+                <div class="cred-sub">Maharashtra State · Expires Dec 2027</div>
+              </div>
+              <span class="cred-badge">Verified</span>
+            </div>
+            <div class="cred-item">
+              <div class="cred-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              </div>
+              <div class="cred-info">
+                <div class="cred-title">EMDR Certification — Level II</div>
+                <div class="cred-sub">EMDR International Assoc. · 2022</div>
+              </div>
+              <span class="cred-badge">Verified</span>
+            </div>
+            <div class="cred-item">
+              <div class="cred-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              </div>
+              <div class="cred-info">
+                <div class="cred-title">M.Sc. Clinical Psychology</div>
+                <div class="cred-sub">TISS Mumbai · Graduated 2018</div>
+              </div>
+              <span class="cred-badge">Verified</span>
+            </div>
+            <div class="cred-item">
+              <div class="cred-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </div>
+              <div class="cred-info">
+                <div class="cred-title">B.A. Psychology (Hons.)</div>
+                <div class="cred-sub">Delhi University · Graduated 2016</div>
+              </div>
+              <span class="cred-badge">Verified</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECENT ACTIVITY -->
+        <div class="card">
+          <div class="card-head"><span class="card-title">Recent Activity</span></div>
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--green)"></div>
+              <div class="activity-text">Session completed with <strong>Ananya M.</strong></div>
+              <div class="activity-time">9:45 AM</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--brand-orange)"></div>
+              <div class="activity-text">Note saved for <strong>Rohan K.</strong></div>
+              <div class="activity-time">11:12 AM</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--blue)"></div>
+              <div class="activity-text">Session scheduled with <strong>Kavya P.</strong></div>
+              <div class="activity-time">Yesterday</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--green)"></div>
+              <div class="activity-text">Completed session with <strong>Priya S.</strong></div>
+              <div class="activity-time">4 Mar</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--yellow)"></div>
+              <div class="activity-text">Profile updated — availability changed</div>
+              <div class="activity-time">3 Mar</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+  <span id="toastMsg">Changes saved successfully</span>
+</div>
+
+<script>
+function saveSection(section){
+  const msgs={info:'Personal info saved!',professional:'Professional details saved!',availability:'Availability updated!'};
+  showToast(msgs[section]||'Saved!');
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+function handleLogout(){try{localStorage.removeItem('sakha_user_session');}catch{}window.location.href='/frontend/home/index.html';}
+</script>
+</body>
+</html>

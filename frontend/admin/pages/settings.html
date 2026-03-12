@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">🧡</div><div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div></div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer"><div class="admin-profile"><div class="avatar">RK</div><div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div></div></div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="settings-search" placeholder="Search settings..." autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+    </div>
+  </div>
+  <div class="content">
+
+    <div class="grid g-2">
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title"><i class="fa-solid fa-gear"></i> Platform Session Settings</div>
+          <div class="card-sub">Control platform-wide session behavior</div>
+          <div class="divider"></div>
+          <div class="form-group">
+            <label class="form-label">Max Sessions Per User Per Day</label>
+            <input class="form-input" id="session-limit" type="number">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Max Session Duration (minutes)</label>
+            <input class="form-input" id="session-duration" type="number">
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+              Emergency Sessions Enabled
+              <div class="toggle" id="emergency-toggle"></div>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+              New User Registrations
+              <div class="toggle" id="registrations-toggle"></div>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>🔧 Maintenance Mode <span style="font-size:11px;color:var(--red);">(disables platform)</span></span>
+              <div class="toggle" id="maintenance-toggle"></div>
+            </label>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="savePlatformSettings()">Save Platform Settings</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🎓 Counselor Onboarding</div>
+          <div class="card-sub">Approval workflow settings</div>
+          <div class="divider"></div>
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+              Auto-Approve Verified Counselors
+              <div class="toggle" id="auto-approve-toggle"></div>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+              Require Document Verification
+              <div class="toggle" id="doc-verify-toggle"></div>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Probation Period (days)</label>
+            <input class="form-input" id="probation-days" type="number">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Minimum Experience Required (years)</label>
+            <input class="form-input" id="min-experience" type="number">
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="saveOnboardingSettings()">Save Onboarding Config</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title"><i class="fa-solid fa-bell"></i> Notification Toggles</div>
+          <div class="card-sub">Control what alerts admins receive</div>
+          <div class="divider"></div>
+          <div id="notification-settings"></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:12px;" onclick="saveNotifications()">Save Notification Preferences</button>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title"><i class="fa-solid fa-percent"></i> Discount Policy Rules</div>
+          <div class="card-sub">Student discount enforcement settings</div>
+          <div class="divider"></div>
+          <div class="form-group">
+            <label class="form-label">Global Student Discount (%)</label>
+            <div style="display:flex;align-items:center;gap:8px;"><input class="form-input" id="global-discount" type="number"><span>%</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Max Discount Allowed (%)</label>
+            <div style="display:flex;align-items:center;gap:8px;"><input class="form-input" id="max-discount" type="number"><span>%</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+              Require Verification for Discount
+              <div class="toggle" id="discount-verify-toggle"></div>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+              BPL / Scholarship Free Sessions
+              <div class="toggle" id="bpl-free-toggle"></div>
+            </label>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="saveDiscountPolicy()">Save Discount Rules</button>
+        </div>
+
+        <div class="card" style="background:var(--red-pale);border-color:var(--red);">
+          <div class="card-title" style="color:var(--red);"><i class="fa-solid fa-exclamation-triangle"></i> Danger Zone</div>
+          <div class="card-sub">Irreversible actions — proceed with caution</div>
+          <div class="divider"></div>
+          <button class="btn btn-danger" style="width:100%;justify-content:center;margin-bottom:8px;" onclick="resetDatabase()"><i class="fa-solid fa-trash-can"></i> Reset Mock Database</button>
+          <button class="btn btn-danger" style="width:100%;justify-content:center;" onclick="clearAllData()"><i class="fa-solid fa-broom"></i> Clear All Session Data</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+renderSidebar('settings');
+renderTopbar('Admin Settings');
+
+const notifLabels = {
+  crisisAlerts: { label: '<i class="fa-solid fa-exclamation-triangle"></i> Crisis Alerts', desc: 'Immediate notification for high-risk users' },
+  newCounselorApproval: { label: '<i class="fa-solid fa-user-check"></i> Counselor Approval Requests', desc: 'When new counselors apply' },
+  flaggedContent: { label: '<i class="fa-solid fa-flag"></i> Flagged Content', desc: 'When AI flags harmful posts' },
+  weeklyReports: { label: '<i class="fa-solid fa-chart-line"></i> Weekly Reports', desc: 'Automated Monday morning digest' },
+  systemAlerts: { label: '<i class="fa-solid fa-gear"></i> System Alerts', desc: 'Server and performance issues' },
+};
+
+function loadSettings() {
+  const s = SakhaDB.get('settings');
+
+  // Platform
+  document.getElementById('session-limit').value = s.platform.sessionLimitPerDay;
+  document.getElementById('session-duration').value = s.platform.maxSessionDuration;
+  if (s.platform.emergencySessionsEnabled) document.getElementById('emergency-toggle').classList.add('on');
+  if (s.platform.newRegistrationsEnabled) document.getElementById('registrations-toggle').classList.add('on');
+  if (s.platform.maintenanceMode) document.getElementById('maintenance-toggle').classList.add('on');
+
+  // Onboarding
+  if (s.onboarding.autoApproveVerifiedCounselors) document.getElementById('auto-approve-toggle').classList.add('on');
+  if (s.onboarding.requireDocumentVerification) document.getElementById('doc-verify-toggle').classList.add('on');
+  document.getElementById('probation-days').value = s.onboarding.probationPeriodDays;
+  document.getElementById('min-experience').value = s.onboarding.minimumExperienceYears;
+
+  // Notifications
+  document.getElementById('notification-settings').innerHTML = Object.entries(s.notifications).map(([key, val]) => {
+    const info = notifLabels[key] || { label: key, desc: '' };
+    return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div>
+        <div style="font-size:13px;font-weight:600;">${info.label}</div>
+        <div style="font-size:11.5px;color:var(--text-muted);">${info.desc}</div>
+      </div>
+      <div class="toggle ${val ? 'on' : ''}" data-notif="${key}"></div>
+    </div>`;
+  }).join('');
+
+  // Discount
+  document.getElementById('global-discount').value = s.discountPolicy.globalStudentDiscount;
+  document.getElementById('max-discount').value = s.discountPolicy.maxDiscountAllowed;
+  if (s.discountPolicy.discountVerificationRequired) document.getElementById('discount-verify-toggle').classList.add('on');
+  if (s.discountPolicy.bplScholarshipEnabled) document.getElementById('bpl-free-toggle').classList.add('on');
+}
+
+function savePlatformSettings() {
+  const s = SakhaDB.get('settings');
+  s.platform.sessionLimitPerDay = parseInt(document.getElementById('session-limit').value);
+  s.platform.maxSessionDuration = parseInt(document.getElementById('session-duration').value);
+  s.platform.emergencySessionsEnabled = document.getElementById('emergency-toggle').classList.contains('on');
+  s.platform.newRegistrationsEnabled = document.getElementById('registrations-toggle').classList.contains('on');
+  s.platform.maintenanceMode = document.getElementById('maintenance-toggle').classList.contains('on');
+  SakhaDB.set('settings', s);
+  Toast.success('Platform settings saved!');
+}
+
+function saveOnboardingSettings() {
+  const s = SakhaDB.get('settings');
+  s.onboarding.autoApproveVerifiedCounselors = document.getElementById('auto-approve-toggle').classList.contains('on');
+  s.onboarding.requireDocumentVerification = document.getElementById('doc-verify-toggle').classList.contains('on');
+  s.onboarding.probationPeriodDays = parseInt(document.getElementById('probation-days').value);
+  s.onboarding.minimumExperienceYears = parseInt(document.getElementById('min-experience').value);
+  SakhaDB.set('settings', s);
+  Toast.success('Onboarding configuration saved!');
+}
+
+function saveNotifications() {
+  const s = SakhaDB.get('settings');
+  document.querySelectorAll('[data-notif]').forEach(toggle => {
+    s.notifications[toggle.dataset.notif] = toggle.classList.contains('on');
+  });
+  SakhaDB.set('settings', s);
+  Toast.success('Notification preferences saved!');
+}
+
+function saveDiscountPolicy() {
+  const s = SakhaDB.get('settings');
+  s.discountPolicy.globalStudentDiscount = parseInt(document.getElementById('global-discount').value);
+  s.discountPolicy.maxDiscountAllowed = parseInt(document.getElementById('max-discount').value);
+  s.discountPolicy.discountVerificationRequired = document.getElementById('discount-verify-toggle').classList.contains('on');
+  s.discountPolicy.bplScholarshipEnabled = document.getElementById('bpl-free-toggle').classList.contains('on');
+  SakhaDB.set('settings', s);
+  Toast.success('Discount policy saved!');
+}
+
+function resetDatabase() {
+  Modal.show('🗄️ Reset Database', 'This will reset all data to defaults. Are you sure?', `
+    <div style="background:var(--red-pale);border-radius:8px;padding:12px;font-size:13px;color:var(--red);">
+      ⚠️ This action will erase all customizations, added counselors, sessions, and feedback. This cannot be undone.
+    </div>
+  `, [{ label: 'Yes, Reset Everything', cls: 'btn-danger', action: 'SakhaDB.reset(); Toast.success("Database reset to defaults!"); Modal.close();' }]);
+}
+
+function clearAllData() {
+  Toast.warning('Session cache cleared successfully!');
+}
+
+loadSettings();
+
+// ─── SEARCH: Settings – highlight matching rows/labels ───
+document.getElementById('settings-search').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  if (!q) {
+    document.querySelectorAll('.card').forEach(c => c.style.display = '');
+    return;
+  }
+  document.querySelectorAll('.card').forEach(card => {
+    card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+
+</script>
+</body>
+</html>

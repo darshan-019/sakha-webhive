@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sakha – Sign In / Sign Up</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --orange:       #FF6B35;
+      --orange-dark:  #E55A2B;
+      --orange-glow:  rgba(255,107,53,.22);
+      --dark:         #2D3142;
+      --dark-mid:     #3A3F57;
+      --beige:        #FFE8D6;
+      --beige-2:      #F4D6C8;
+      --bg:           #FFF8F3;
+      --white:        #FFFFFF;
+      --muted:        #6B7280;
+      --border:       rgba(45,49,66,.10);
+      --success:      #10B981;
+      --error:        #EF4444;
+      --admin:        #6C47FF;
+      --admin-glow:   rgba(108,71,255,.20);
+      --counsellor:   #0EA5E9;
+      --counsellor-glow: rgba(14,165,233,.20);
+      --shadow-sm:    0 2px 8px  rgba(45,49,66,.08);
+      --shadow-md:    0 8px 30px rgba(45,49,66,.12);
+      --shadow-lg:    0 20px 60px rgba(45,49,66,.16);
+      --shadow-orange: 0 8px 24px rgba(255,107,53,.30);
+      --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-full: 9999px;
+      --t: .28s cubic-bezier(.4,0,.2,1);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--dark); min-height:100vh; overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+    a { text-decoration:none; color:inherit; }
+    button { font-family:inherit; cursor:pointer; border:none; }
+    input, select, textarea { font-family:inherit; }
+
+    .bg-canvas { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+    .blob { position:absolute; border-radius:50%; filter:blur(80px); opacity:.35; animation:drift 14s ease-in-out infinite alternate; }
+    .blob-1 { width:520px; height:520px; background:var(--beige); top:-120px; left:-100px; animation-delay:0s; }
+    .blob-2 { width:380px; height:380px; background:var(--orange-glow); bottom:-80px; right:-60px; animation-delay:-5s; }
+    .blob-3 { width:260px; height:260px; background:var(--beige-2); top:40%; left:55%; animation-delay:-9s; }
+    @keyframes drift { from{transform:translate(0,0) scale(1);} to{transform:translate(30px,20px) scale(1.06);} }
+
+    .topbar { position:fixed; top:0; left:0; right:0; z-index:100; height:64px; background:rgba(255,248,243,.88); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 clamp(20px,5vw,48px); }
+    .topbar-logo { display:flex; align-items:center; gap:8px; }
+    .logo-circle { font-size:22px; color:var(--orange); }
+    .logo-text { font-family:'Space Mono',monospace; font-size:18px; font-weight:700; letter-spacing:.04em; color:var(--dark); }
+    .topbar-back { margin-left:auto; font-size:14px; color:var(--muted); display:flex; align-items:center; gap:6px; transition:color var(--t); }
+    .topbar-back:hover { color:var(--orange); }
+    .topbar-back svg { transition:transform var(--t); }
+    .topbar-back:hover svg { transform:translateX(-3px); }
+
+    .page { min-height:100vh; padding-top:64px; display:flex; align-items:center; justify-content:center; position:relative; z-index:1; padding-bottom:40px; }
+
+    .auth-card { width:100%; max-width:480px; margin:32px clamp(16px,4vw,0px); background:var(--white); border-radius:var(--r-lg); box-shadow:var(--shadow-lg); overflow:hidden; animation:cardIn .5s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes cardIn { from{opacity:0;transform:translateY(28px) scale(.97);} to{opacity:1;transform:translateY(0) scale(1);} }
+
+    .role-tabs { display:flex; background:var(--bg); border-bottom:1px solid var(--border); }
+    .role-tab { flex:1; padding:14px 8px; font-size:13px; font-weight:600; text-align:center; cursor:pointer; border:none; background:transparent; color:var(--muted); transition:color var(--t),background var(--t); display:flex; flex-direction:column; align-items:center; gap:4px; border-bottom:2px solid transparent; margin-bottom:-1px; }
+    .role-tab .tab-icon { font-size:20px; }
+    .role-tab.active { color:var(--orange); border-bottom-color:var(--orange); background:var(--white); }
+    .role-tab.active.admin-tab { color:var(--admin); border-bottom-color:var(--admin); }
+    .role-tab.active.counsellor-tab { color:var(--counsellor); border-bottom-color:var(--counsellor); }
+
+    .card-body { padding:32px 36px 36px; }
+    @media(max-width:480px) { .card-body { padding:24px 20px 28px; } }
+
+    .mode-toggle { display:flex; gap:4px; background:var(--bg); border-radius:var(--r-sm); padding:4px; margin-bottom:28px; }
+    .mode-btn { flex:1; padding:9px; font-size:14px; font-weight:600; border-radius:8px; background:transparent; color:var(--muted); transition:all var(--t); }
+    .mode-btn.active { background:var(--white); color:var(--dark); box-shadow:var(--shadow-sm); }
+
+    .auth-heading { margin-bottom:6px; }
+    .auth-heading h2 { font-size:22px; font-weight:700; color:var(--dark); }
+    .auth-heading p { font-size:14px; color:var(--muted); margin-top:4px; line-height:1.5; }
+
+    .anon-badge { display:inline-flex; align-items:center; gap:6px; background:var(--beige); color:var(--orange-dark); padding:6px 12px; border-radius:var(--r-full); font-size:12px; font-weight:600; margin-bottom:20px; }
+    .anon-dot { width:6px; height:6px; border-radius:50%; background:var(--orange); animation:blink 1.4s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .form-group { margin-bottom:18px; }
+    .form-label { display:block; font-size:13px; font-weight:600; color:var(--dark); margin-bottom:7px; }
+    .form-label span { color:var(--muted); font-weight:400; }
+
+    .input-wrap { position:relative; }
+    .input-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; display:flex; }
+
+    .form-input { width:100%; padding:12px 14px 12px 42px; border:1.5px solid var(--border); border-radius:var(--r-sm); font-size:14px; color:var(--dark); background:var(--white); outline:none; transition:border-color var(--t),box-shadow var(--t); }
+    .form-input::placeholder { color:var(--muted); }
+    .form-input:focus { border-color:var(--orange); box-shadow:0 0 0 3px var(--orange-glow); }
+    .form-input.admin-input:focus { border-color:var(--admin); box-shadow:0 0 0 3px var(--admin-glow); }
+    .form-input.counsellor-input:focus { border-color:var(--counsellor); box-shadow:0 0 0 3px var(--counsellor-glow); }
+
+    .eye-btn { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--muted); cursor:pointer; display:flex; padding:4px; border-radius:4px; transition:color var(--t); }
+    .eye-btn:hover { color:var(--dark); }
+
+    .form-select { width:100%; padding:12px 14px 12px 42px; border:1.5px solid var(--border); border-radius:var(--r-sm); font-size:14px; color:var(--dark); background:var(--white); outline:none; appearance:none; cursor:pointer; transition:border-color var(--t),box-shadow var(--t); }
+    .form-select:focus { border-color:var(--counsellor); box-shadow:0 0 0 3px var(--counsellor-glow); }
+
+    .form-textarea { width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:var(--r-sm); font-size:14px; color:var(--dark); background:var(--white); outline:none; resize:vertical; min-height:80px; transition:border-color var(--t),box-shadow var(--t); font-family:inherit; }
+    .form-textarea::placeholder { color:var(--muted); }
+    .form-textarea:focus { border-color:var(--counsellor); box-shadow:0 0 0 3px var(--counsellor-glow); }
+
+    .check-row { display:flex; align-items:flex-start; gap:10px; margin-bottom:20px; }
+    .check-input { width:16px; height:16px; margin-top:2px; accent-color:var(--orange); cursor:pointer; flex-shrink:0; }
+    .check-label { font-size:13px; color:var(--muted); line-height:1.5; }
+    .check-label a { color:var(--orange); font-weight:600; }
+
+    .btn-submit { width:100%; padding:14px; border-radius:var(--r-sm); font-size:15px; font-weight:700; color:var(--white); background:linear-gradient(135deg,var(--orange),var(--orange-dark)); box-shadow:var(--shadow-orange); transition:transform var(--t),box-shadow var(--t),opacity var(--t); position:relative; overflow:hidden; }
+    .btn-submit::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,.15),transparent); opacity:0; transition:opacity var(--t); }
+    .btn-submit:hover { transform:translateY(-2px); box-shadow:0 12px 32px var(--orange-glow); }
+    .btn-submit:hover::after { opacity:1; }
+    .btn-submit:active { transform:translateY(0); }
+    .btn-submit.admin-btn { background:linear-gradient(135deg,var(--admin),#4C2EC7); box-shadow:0 8px 24px var(--admin-glow); }
+    .btn-submit.admin-btn:hover { box-shadow:0 12px 32px var(--admin-glow); }
+    .btn-submit.counsellor-btn { background:linear-gradient(135deg,var(--counsellor),#0284C7); box-shadow:0 8px 24px var(--counsellor-glow); }
+    .btn-submit.counsellor-btn:hover { box-shadow:0 12px 32px var(--counsellor-glow); }
+
+    .btn-back { padding:14px; border-radius:var(--r-sm); font-size:18px; font-weight:700; color:var(--dark); background:var(--bg); box-shadow:var(--shadow-sm); border:1.5px solid var(--border); transition:all var(--t); flex-shrink:0; width:52px; }
+    .btn-back:hover { background:var(--beige); }
+
+    .alt-action { text-align:center; font-size:13px; color:var(--muted); margin-top:18px; }
+    .alt-action a { color:var(--orange); font-weight:600; cursor:pointer; }
+    .alt-action a:hover { text-decoration:underline; }
+
+    .admin-notice { display:flex; align-items:flex-start; gap:10px; background:rgba(108,71,255,.07); border:1px solid rgba(108,71,255,.18); border-radius:var(--r-sm); padding:12px 14px; margin-bottom:20px; }
+    .admin-notice-icon { font-size:18px; flex-shrink:0; }
+    .admin-notice p { font-size:13px; color:var(--dark-mid); line-height:1.5; }
+    .admin-notice strong { color:var(--admin); }
+
+    .auth-section { display:none; }
+    .auth-section.visible { display:block; }
+
+    .panel { display:none; }
+    .panel.active { display:block; animation:fadeIn .3s ease both; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+    .step-dots { display:flex; gap:6px; margin-bottom:20px; }
+    .step-dot { width:8px; height:8px; border-radius:50%; background:var(--border); transition:all .3s; }
+    .step-dot.done { background:var(--counsellor); opacity:.5; }
+    .step-dot.active { background:var(--counsellor); width:24px; border-radius:var(--r-full); }
+
+    .section-label { font-size:11px; font-weight:700; color:var(--counsellor); letter-spacing:.1em; text-transform:uppercase; margin-bottom:16px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+
+    .chip-group { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+    .chip-label { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--dark); cursor:pointer; background:var(--bg); border:1.5px solid var(--border); border-radius:var(--r-full); padding:5px 12px; transition:all var(--t); user-select:none; }
+    .chip-label input { display:none; }
+    .chip-label:has(input:checked) { background:rgba(14,165,233,.12); border-color:var(--counsellor); color:var(--counsellor); font-weight:600; }
+
+    .cert-row { display:flex; gap:8px; align-items:center; }
+    .cert-row .form-input { padding-left:14px; }
+    .cert-add-btn { background:var(--counsellor); color:#fff; border:none; border-radius:8px; padding:10px 14px; font-size:18px; cursor:pointer; flex-shrink:0; line-height:1; transition:background var(--t); }
+    .cert-add-btn:hover { background:#0284C7; }
+    .cert-del-btn { background:#FEE2E2; color:#EF4444; border:none; border-radius:8px; padding:10px 14px; font-size:18px; cursor:pointer; flex-shrink:0; line-height:1; transition:background var(--t); }
+    .cert-del-btn:hover { background:#FECACA; }
+
+    #toast { position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--dark); color:var(--white); padding:12px 22px; border-radius:var(--r-full); font-size:14px; font-weight:500; box-shadow:var(--shadow-md); z-index:9999; transition:transform .4s cubic-bezier(.22,1,.36,1); white-space:nowrap; pointer-events:none; }
+    #toast.show { transform:translateX(-50%) translateY(0); }
+    #toast.success { background:var(--success); }
+    #toast.error { background:var(--error); }
+
+    .strength-bar { height:3px; border-radius:var(--r-full); background:var(--border); margin-top:6px; overflow:hidden; }
+    .strength-fill { height:100%; border-radius:var(--r-full); width:0%; transition:width .4s,background .4s; }
+    .strength-label { font-size:11px; color:var(--muted); margin-top:4px; }
+
+    @media(max-width:480px) { .role-tab{font-size:11px;} .role-tab .tab-icon{font-size:17px;} .auth-card{border-radius:var(--r-md);} }
+  </style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-logo">
+    <span class="logo-circle">◉</span>
+    <span class="logo-text">SAKHA</span>
+  </div>
+  <a href="index.html" class="topbar-back">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back to Home
+  </a>
+</header>
+
+<main class="page">
+  <div class="auth-card">
+
+    <!-- Role Tabs -->
+    <div class="role-tabs" role="tablist">
+      <button class="role-tab active" id="tab-user" onclick="switchRole('user')"><span class="tab-icon">🙂</span>User</button>
+      <button class="role-tab counsellor-tab" id="tab-counsellor" onclick="switchRole('counsellor')"><span class="tab-icon">🧑‍⚕️</span>Counsellor</button>
+      <button class="role-tab admin-tab" id="tab-admin" onclick="switchRole('admin')"><span class="tab-icon">🛡️</span>Admin</button>
+    </div>
+
+    <div class="card-body">
+
+      <!-- ══════════════ USER PANEL ══════════════ -->
+      <div class="panel active" id="panel-user">
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="user-login-btn" onclick="switchMode('user','login')">Sign In</button>
+          <button class="mode-btn" id="user-signup-btn" onclick="switchMode('user','signup')">Sign Up</button>
+        </div>
+
+        <!-- USER LOGIN -->
+        <div class="auth-section visible" id="user-login">
+          <div class="anon-badge"><span class="anon-dot"></span>100% Anonymous</div>
+          <div class="auth-heading"><h2>Welcome back 👋</h2><p>Sign in with your Sakha ID — no email needed.</p></div>
+          <div style="margin-top:22px;">
+            <div class="form-group">
+              <label class="form-label">Sakha ID</label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+                <input class="form-input" type="text" id="u-login-id" placeholder="e.g. sakha_stardust42" autocomplete="username"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span>
+                <input class="form-input" type="password" id="u-login-pw" placeholder="Your password"/>
+                <button class="eye-btn" onclick="togglePw('u-login-pw',this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+            </div>
+            <button class="btn-submit" onclick="handleLogin('user')">Sign In to Sakha</button>
+            <div class="alt-action">Forgot your ID? <a onclick="switchMode('user','signup')">Create a new one</a></div>
+          </div>
+        </div>
+
+        <!-- USER SIGNUP -->
+        <div class="auth-section" id="user-signup">
+          <div class="anon-badge"><span class="anon-dot"></span>No email · No phone · Anonymous</div>
+          <div class="auth-heading"><h2>Create your safe space ✨</h2><p>Choose an anonymous ID. We never ask for personal info.</p></div>
+          <div style="margin-top:22px;">
+            <div class="form-group">
+              <label class="form-label">Choose a Sakha ID <span>(anonymous username)</span></label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+                <input class="form-input" type="text" id="u-signup-id" placeholder="e.g. calm_ocean_22" autocomplete="off" oninput="checkIdAvailability(this)"/>
+              </div>
+              <div id="id-status" style="font-size:12px;margin-top:4px;"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span>
+                <input class="form-input" type="password" id="u-signup-pw" placeholder="Create a strong password" oninput="checkStrength(this.value)"/>
+                <button class="eye-btn" onclick="togglePw('u-signup-pw',this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+              <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+              <div class="strength-label" id="strength-label"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm Password</label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span>
+                <input class="form-input" type="password" id="u-signup-pw2" placeholder="Repeat password"/>
+                <button class="eye-btn" onclick="togglePw('u-signup-pw2',this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Age Range <span>(optional)</span></label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+                <select class="form-select" id="u-age">
+                  <option value="">Prefer not to say</option>
+                  <option>13–15</option><option>16–18</option><option>19–21</option><option>22–25</option><option>25+</option>
+                </select>
+              </div>
+            </div>
+            <div class="check-row">
+              <input class="check-input" type="checkbox" id="u-terms"/>
+              <label class="check-label" for="u-terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I understand my identity stays fully anonymous.</label>
+            </div>
+            <button class="btn-submit" onclick="handleSignup('user')">Create Anonymous Account</button>
+            <div class="alt-action">Already have an account? <a onclick="switchMode('user','login')">Sign In</a></div>
+          </div>
+        </div>
+      </div><!-- /panel-user -->
+
+
+      <!-- ══════════════ COUNSELLOR PANEL ══════════════ -->
+      <div class="panel" id="panel-counsellor">
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="counsellor-login-btn" onclick="switchMode('counsellor','login')">Sign In</button>
+          <button class="mode-btn" id="counsellor-signup-btn" onclick="switchMode('counsellor','signup')">Apply / Register</button>
+        </div>
+
+        <!-- COUNSELLOR LOGIN -->
+        <div class="auth-section visible" id="counsellor-login">
+          <div class="auth-heading"><h2>Counsellor Portal 🧑‍⚕️</h2><p>Sign in to manage your sessions and clients.</p></div>
+          <div style="margin-top:22px;">
+            <div class="form-group">
+              <label class="form-label">Registered Email</label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8l10 7 10-7"/></svg></span>
+                <input class="form-input counsellor-input" type="email" id="c-login-email" placeholder="you@example.com"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span>
+                <input class="form-input counsellor-input" type="password" id="c-login-pw" placeholder="Your password"/>
+                <button class="eye-btn" onclick="togglePw('c-login-pw',this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+            </div>
+            <button class="btn-submit counsellor-btn" onclick="handleLogin('counsellor')">Sign In to Portal</button>
+            <div class="alt-action">Not registered yet? <a onclick="switchMode('counsellor','signup')">Apply here</a></div>
+          </div>
+        </div>
+
+        <!-- COUNSELLOR SIGNUP — 4 Steps -->
+        <div class="auth-section" id="counsellor-signup">
+          <div class="auth-heading">
+            <h2>Join as a Counsellor 💙</h2>
+            <p>Complete your profile. Our team will verify within 48 hours.</p>
+          </div>
+          <div class="step-dots" style="margin-top:16px;">
+            <div class="step-dot active" id="c-dot-1"></div>
+            <div class="step-dot" id="c-dot-2"></div>
+            <div class="step-dot" id="c-dot-3"></div>
+            <div class="step-dot" id="c-dot-4"></div>
+          </div>
+
+          <!-- STEP 1: Personal Information -->
+          <div id="c-step-1">
+            <div class="section-label">Personal Information</div>
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+                <input class="form-input counsellor-input" type="text" id="c-name" placeholder="Dr. / Your Full Name"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Professional Email</label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8l10 7 10-7"/></svg></span>
+                <input class="form-input counsellor-input" type="email" id="c-email" placeholder="professional@hospital.com"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.86 19.86 0 01-8.63-3.07A19.5 19.5 0 013.1 5.18 2 2 0 015.09 3h3a2 2 0 012 1.72c.13 1 .37 1.97.72 2.9a2 2 0 01-.45 2.11L9.09 11a16 16 0 006.91 6.91l1.27-1.27a2 2 0 012.11-.45c.93.35 1.9.59 2.9.72A2 2 0 0122 16.92z"/></svg></span>
+                <input class="form-input counsellor-input" type="tel" id="c-phone" placeholder="+91 98765 43210"/>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Gender</label>
+                <div class="input-wrap">
+                  <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+                  <select class="form-select" id="c-gender">
+                    <option value="">Not specified</option>
+                    <option>Male</option><option>Female</option><option>Non-binary</option><option>Prefer not to say</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Experience (yrs)</label>
+                <div class="input-wrap">
+                  <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg></span>
+                  <input class="form-input counsellor-input" type="number" id="c-experience" min="0" max="50" placeholder="0"/>
+                </div>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:18px;">
+              <label class="form-label">Languages Spoken</label>
+              <div class="chip-group">
+                <label class="chip-label"><input type="checkbox" name="c-lang" value="English"/>English</label>
+                <label class="chip-label"><input type="checkbox" name="c-lang" value="Hindi"/>Hindi</label>
+                <label class="chip-label"><input type="checkbox" name="c-lang" value="Tamil"/>Tamil</label>
+                <label class="chip-label"><input type="checkbox" name="c-lang" value="Bengali"/>Bengali</label>
+                <label class="chip-label"><input type="checkbox" name="c-lang" value="Marathi"/>Marathi</label>
+                <label class="chip-label"><input type="checkbox" name="c-lang" value="Telugu"/>Telugu</label>
+                <label class="chip-label"><input type="checkbox" name="c-lang" value="Kannada"/>Kannada</label>
+                <label class="chip-label"><input type="checkbox" name="c-lang" value="Gujarati"/>Gujarati</label>
+                <label class="chip-label"><input type="checkbox" name="c-lang" value="Other"/>Other</label>
+              </div>
+            </div>
+            <button class="btn-submit counsellor-btn" style="margin-top:8px;" onclick="cNext(1)">Continue →</button>
+          </div><!-- /step-1 -->
+
+          <!-- STEP 2: Professional Details -->
+          <div id="c-step-2" style="display:none;">
+            <div class="section-label">Professional Details</div>
+            <div class="form-group">
+              <label class="form-label">Specialisation</label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg></span>
+                <select class="form-select" id="c-spec">
+                  <option value="">Select specialisation</option>
+                  <option>General</option>
+                  <option>Clinical Psychology</option>
+                  <option>Counselling Psychology</option>
+                  <option>Psychiatry</option>
+                  <option>Child &amp; Adolescent Therapy</option>
+                  <option>Cognitive Behavioural Therapy</option>
+                  <option>Trauma &amp; PTSD</option>
+                  <option>Relationship Counselling</option>
+                  <option>Career Counselling</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Professional Bio</label>
+              <textarea class="form-textarea" id="c-bio" placeholder="Briefly describe your approach, background, and what clients can expect from your sessions…"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Certifications &amp; Credentials</label>
+              <div id="c-certs-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;">
+                <div class="cert-row">
+                  <input class="form-input counsellor-input" type="text" placeholder="e.g. RCI Licensed Psychologist"/>
+                  <button class="cert-add-btn" onclick="addCertRow()">+</button>
+                </div>
+              </div>
+              <p style="font-size:11px;color:var(--muted);">Click + to add more certifications</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label">RCI / Licence Number</label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6"/></svg></span>
+                <input class="form-input counsellor-input" type="text" id="c-licence" placeholder="e.g. RCI/A/12345"/>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:8px;">
+              <button class="btn-back" onclick="cPrev(2)">←</button>
+              <button class="btn-submit counsellor-btn" onclick="cNext(2)">Continue →</button>
+            </div>
+          </div><!-- /step-2 -->
+
+          <!-- STEP 3: Pricing & Availability -->
+          <div id="c-step-3" style="display:none;">
+            <div class="section-label">Pricing &amp; Availability</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Hourly Rate (₹)</label>
+                <div class="input-wrap">
+                  <span class="input-icon" style="font-size:14px;font-weight:700;left:12px;">₹</span>
+                  <input class="form-input counsellor-input" type="number" id="c-rate" min="0" placeholder="800"/>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Session Duration</label>
+                <div class="input-wrap">
+                  <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+                  <select class="form-select" id="c-duration">
+                    <option value="30">30 min</option>
+                    <option value="45">45 min</option>
+                    <option value="60" selected>60 min</option>
+                    <option value="90">90 min</option>
+                    <option value="120">120 min</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:18px;">
+              <label class="form-label">Student Discount</label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
+                <select class="form-select" id="c-discount">
+                  <option value="">None</option>
+                  <option value="10">10% off</option>
+                  <option value="15">15% off</option>
+                  <option value="20">20% off</option>
+                  <option value="25">25% off</option>
+                  <option value="30">30% off</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Availability — Days</label>
+              <div class="chip-group">
+                <label class="chip-label"><input type="checkbox" name="c-day" value="Mon"/>Mon</label>
+                <label class="chip-label"><input type="checkbox" name="c-day" value="Tue"/>Tue</label>
+                <label class="chip-label"><input type="checkbox" name="c-day" value="Wed"/>Wed</label>
+                <label class="chip-label"><input type="checkbox" name="c-day" value="Thu"/>Thu</label>
+                <label class="chip-label"><input type="checkbox" name="c-day" value="Fri"/>Fri</label>
+                <label class="chip-label"><input type="checkbox" name="c-day" value="Sat"/>Sat</label>
+                <label class="chip-label"><input type="checkbox" name="c-day" value="Sun"/>Sun</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Availability — Hours</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px;">
+                <div>
+                  <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:5px;">From</label>
+                  <input class="form-input counsellor-input" type="time" id="c-avail-from" value="09:00" style="padding-left:14px;"/>
+                </div>
+                <div>
+                  <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:5px;">To</label>
+                  <input class="form-input counsellor-input" type="time" id="c-avail-to" value="18:00" style="padding-left:14px;"/>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:8px;">
+              <button class="btn-back" onclick="cPrev(3)">←</button>
+              <button class="btn-submit counsellor-btn" onclick="cNext(3)">Continue →</button>
+            </div>
+          </div><!-- /step-3 -->
+
+          <!-- STEP 4: Account Setup -->
+          <div id="c-step-4" style="display:none;">
+            <div class="section-label">Account Setup</div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span>
+                <input class="form-input counsellor-input" type="password" id="c-pw" placeholder="Create a strong password" oninput="checkStrengthC(this.value)"/>
+                <button class="eye-btn" onclick="togglePw('c-pw',this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+              <div class="strength-bar"><div class="strength-fill" id="c-strength-fill"></div></div>
+              <div class="strength-label" id="c-strength-label"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm Password</label>
+              <div class="input-wrap">
+                <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span>
+                <input class="form-input counsellor-input" type="password" id="c-pw2" placeholder="Repeat password"/>
+                <button class="eye-btn" onclick="togglePw('c-pw2',this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+            </div>
+            <div class="check-row">
+              <input class="check-input" type="checkbox" id="c-terms" style="accent-color:var(--counsellor);"/>
+              <label class="check-label" for="c-terms">I confirm my credentials are valid and agree to Sakha's <a href="#">Code of Ethics</a> and <a href="#">Terms of Service</a>.</label>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button class="btn-back" onclick="cPrev(4)">←</button>
+              <button class="btn-submit counsellor-btn" onclick="handleSignup('counsellor')">Submit Application 💙</button>
+            </div>
+            <div class="alt-action">Already registered? <a onclick="switchMode('counsellor','login')">Sign In</a></div>
+          </div><!-- /step-4 -->
+
+        </div><!-- /counsellor-signup -->
+      </div><!-- /panel-counsellor -->
+
+
+      <!-- ══════════════ ADMIN PANEL ══════════════ -->
+      <div class="panel" id="panel-admin">
+        <div class="admin-notice">
+          <span class="admin-notice-icon">🔒</span>
+          <p><strong>Admin access is restricted.</strong> Unauthorised access attempts are logged.</p>
+        </div>
+        <div class="auth-heading"><h2>Admin Login 🛡️</h2><p>Enter your administrator credentials to access the dashboard.</p></div>
+        <div style="margin-top:22px;">
+          <div class="form-group">
+            <label class="form-label">Admin Email</label>
+            <div class="input-wrap">
+              <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8l10 7 10-7"/></svg></span>
+              <input class="form-input admin-input" type="email" id="a-email" placeholder="admin@sakha.health" autocomplete="username"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Admin Password</label>
+            <div class="input-wrap">
+              <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span>
+              <input class="form-input admin-input" type="password" id="a-pw" placeholder="••••••••••••" autocomplete="current-password"/>
+              <button class="eye-btn" onclick="togglePw('a-pw',this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+          <button class="btn-submit admin-btn" onclick="handleLogin('admin')">Access Admin Dashboard</button>
+          <div class="alt-action" style="margin-top:14px;">Locked out? Contact <a href="mailto:admin@sakha.health">admin@sakha.health</a></div>
+        </div>
+      </div><!-- /panel-admin -->
+
+    </div><!-- /card-body -->
+  </div><!-- /auth-card -->
+</main>
+
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+  /* ── Redirect helper ── */
+  function goToUserDashboard() {
+    window.location.href = '../user/index.html';
+  }
+
+  /* ── State ── */
+  let currentRole = 'user';
+
+  /* ── Role switching ── */
+  function switchRole(role) {
+    currentRole = role;
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + role).classList.add('active');
+    document.getElementById('tab-' + role).classList.add('active');
+  }
+
+  /* ── Mode switching (login / signup) ── */
+  function switchMode(role, mode) {
+    const loginSec  = document.getElementById(role + '-login');
+    const signupSec = document.getElementById(role + '-signup');
+    const loginBtn  = document.getElementById(role + '-login-btn');
+    const signupBtn = document.getElementById(role + '-signup-btn');
+    if (!loginSec) return;
+    if (mode === 'login') {
+      loginSec.classList.add('visible');   signupSec?.classList.remove('visible');
+      loginBtn.classList.add('active');    signupBtn?.classList.remove('active');
+    } else {
+      signupSec?.classList.add('visible'); loginSec.classList.remove('visible');
+      signupBtn?.classList.add('active');  loginBtn.classList.remove('active');
+    }
+  }
+
+  /* ── Toggle password visibility ── */
+  function togglePw(id, btn) {
+    const inp  = document.getElementById(id);
+    const show = inp.type === 'password';
+    inp.type   = show ? 'text' : 'password';
+    btn.innerHTML = show
+      ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20C5 20 1 12 1 12a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+      : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  }
+
+  /* ── Shared strength helper ── */
+  function _applyStrength(pw, fillId, labelId) {
+    const fill  = document.getElementById(fillId);
+    const label = document.getElementById(labelId);
+    if (!fill || !label) return;
+    let score = 0;
+    if (pw.length >= 8) score++;
+    if (/[A-Z]/.test(pw)) score++;
+    if (/[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    const levels = [
+      {w:'0%',  bg:'transparent',txt:''},
+      {w:'25%', bg:'#EF4444',    txt:'Weak'},
+      {w:'50%', bg:'#F97316',    txt:'Fair'},
+      {w:'75%', bg:'#EAB308',    txt:'Good'},
+      {w:'100%',bg:'#10B981',    txt:'Strong 💪'},
+    ];
+    const lv          = levels[score] || levels[0];
+    fill.style.width  = lv.w;
+    fill.style.background = lv.bg;
+    label.textContent = lv.txt;
+    label.style.color = lv.bg;
+  }
+
+  function checkStrength(pw)  { _applyStrength(pw, 'strength-fill',   'strength-label'); }
+  function checkStrengthC(pw) { _applyStrength(pw, 'c-strength-fill', 'c-strength-label'); }
+
+  /* ── ID availability check ── */
+  let idTimer;
+  function checkIdAvailability(inp) {
+    const el  = document.getElementById('id-status');
+    clearTimeout(idTimer);
+    const val = inp.value.trim();
+    if (!val) { el.textContent = ''; return; }
+    el.style.color   = '#6B7280';
+    el.textContent   = 'Checking…';
+    idTimer = setTimeout(() => {
+      const taken = ['sakha_admin','test_user','user123'];
+      if (taken.includes(val.toLowerCase())) {
+        el.style.color = '#EF4444'; el.textContent = '✗ This ID is taken';
+      } else if (val.length < 4) {
+        el.style.color = '#EF4444'; el.textContent = '✗ Must be at least 4 characters';
+      } else {
+        el.style.color = '#10B981'; el.textContent = '✓ Available!';
+      }
+    }, 600);
+  }
+
+  /* ── Toast ── */
+  function showToast(msg, type = 'info') {
+    const t    = document.getElementById('toast');
+    t.textContent = msg;
+    t.className   = 'show ' + type;
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.className = ''; }, 3200);
+  }
+
+  /* ── Validation helpers ── */
+  function req(id) {
+    const el = document.getElementById(id);
+    if (!el) return false;
+    const ok = el.value.trim() !== '';
+    el.style.borderColor = ok ? '' : '#EF4444';
+    if (!ok) el.focus();
+    return ok;
+  }
+
+  /* ══ Counsellor multi-step navigation ══ */
+  function cUpdateDots(step) {
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById('c-dot-' + i);
+      if (!dot) continue;
+      dot.className = 'step-dot' + (i < step ? ' done' : i === step ? ' active' : '');
+    }
+  }
+
+  function cNext(current) {
+    if (current === 1) {
+      if (!req('c-name'))  { showToast('Please enter your full name', 'error'); return; }
+      if (!req('c-email')) { showToast('Please enter your professional email', 'error'); return; }
+    }
+    if (current >= 4) return;
+    document.getElementById('c-step-' + current).style.display = 'none';
+    document.getElementById('c-step-' + (current + 1)).style.display = 'block';
+    cUpdateDots(current + 1);
+  }
+
+  function cPrev(current) {
+    if (current <= 1) return;
+    document.getElementById('c-step-' + current).style.display = 'none';
+    document.getElementById('c-step-' + (current - 1)).style.display = 'block';
+    cUpdateDots(current - 1);
+  }
+
+  /* ── Add / remove certification rows ── */
+  function addCertRow() {
+    const list = document.getElementById('c-certs-list');
+    const row  = document.createElement('div');
+    row.className = 'cert-row';
+    row.innerHTML = `<input class="form-input counsellor-input" type="text" placeholder="e.g. CBT Practitioner (Beck Institute)"/>
+      <button class="cert-del-btn" onclick="this.parentElement.remove()">×</button>`;
+    list.appendChild(row);
+  }
+
+  /* ══ Login handlers ══ */
+  async function handleLogin(role) {
+    if (role === 'user') {
+      if (!req('u-login-id') || !req('u-login-pw')) { showToast('Please fill all fields', 'error'); return; }
+      try {
+        const res  = await fetch(SAKHA_CONFIG.apiBase + '/auth/login', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ role:'user', username: document.getElementById('u-login-id').value.trim(), password: document.getElementById('u-login-pw').value })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        localStorage.setItem(SAKHA_CONFIG.storage.userSession, JSON.stringify({token:data.token, user:data.user}));
+        showToast('Welcome back to Sakha! 🌸', 'success');
+        setTimeout(goToUserDashboard, 600);
+      } catch (e) { showToast(e.message, 'error'); }
+
+    } else if (role === 'counsellor') {
+      if (!req('c-login-email') || !req('c-login-pw')) { showToast('Please fill all fields', 'error'); return; }
+      try {
+        const res  = await fetch(SAKHA_CONFIG.apiBase + '/auth/login', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ role:'counsellor', email: document.getElementById('c-login-email').value.trim(), password: document.getElementById('c-login-pw').value })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        localStorage.setItem(SAKHA_CONFIG.storage.userSession, JSON.stringify({token:data.token, user:data.user}));
+        showToast('Welcome back, Counsellor! 💙', 'success');
+        setTimeout(()=>{ window.location.href = '../counselor/counselor-dashboard.html'; }, 600);
+      } catch (e) { showToast(e.message, 'error'); }
+
+    } else if (role === 'admin') {
+      const email = document.getElementById('a-email').value.trim();
+      const pw    = document.getElementById('a-pw').value;
+      if (!email || !pw) { showToast('Please enter admin credentials', 'error'); return; }
+      try {
+        const res  = await fetch(SAKHA_CONFIG.apiBase + '/auth/login', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ role:'admin', email, password:pw })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        localStorage.setItem(SAKHA_CONFIG.storage.userSession, JSON.stringify({token:data.token, user:data.user}));
+        showToast('Admin access granted 🛡️', 'success');
+        const params = new URLSearchParams(location.search);
+        const ret = params.get('return');
+        setTimeout(()=>{ window.location.href = ret || '../admin/index.html'; }, 400);
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+  }
+
+  /* ══ Signup handlers ══ */
+  async function handleSignup(role) {
+    if (role === 'user') {
+      const id  = document.getElementById('u-signup-id').value.trim();
+      const pw  = document.getElementById('u-signup-pw').value;
+      const pw2 = document.getElementById('u-signup-pw2').value;
+      const ok  = document.getElementById('u-terms').checked;
+      if (!id)           { showToast('Please choose a Sakha ID', 'error'); return; }
+      if (pw.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
+      if (pw !== pw2)    { showToast('Passwords do not match', 'error'); return; }
+      if (!ok)           { showToast('Please accept the terms', 'error'); return; }
+      try {
+        const res  = await fetch(SAKHA_CONFIG.apiBase + '/auth/register', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ role:'user', username:id, password:pw, ageRange: document.getElementById('u-age').value || undefined })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Signup failed');
+        localStorage.setItem(SAKHA_CONFIG.storage.userSession, JSON.stringify({token:data.token, user:data.user}));
+        showToast('Account created! Welcome to Sakha 🌸', 'success');
+        setTimeout(goToUserDashboard, 900);
+      } catch (e) { showToast(e.message, 'error'); }
+
+    } else if (role === 'counsellor') {
+      const pw  = document.getElementById('c-pw').value;
+      const pw2 = document.getElementById('c-pw2').value;
+      const ok  = document.getElementById('c-terms').checked;
+
+      if (!req('c-name') || !req('c-email')) { showToast('Please fill all required fields', 'error'); return; }
+      if (pw.length < 6)  { showToast('Password must be at least 6 characters', 'error'); return; }
+      if (pw !== pw2)     { showToast('Passwords do not match', 'error'); return; }
+      if (!ok)            { showToast('Please confirm your credentials', 'error'); return; }
+
+      // Collect dynamic certifications
+      const certInputs = document.querySelectorAll('#c-certs-list input[type="text"]');
+      const certs      = Array.from(certInputs).map(i => i.value.trim()).filter(Boolean);
+
+      // Collect checked languages
+      const languages  = Array.from(document.querySelectorAll('input[name="c-lang"]:checked')).map(i => i.value);
+
+      // Collect availability days
+      const availDays  = Array.from(document.querySelectorAll('input[name="c-day"]:checked')).map(i => i.value);
+
+      try {
+        const res  = await fetch(SAKHA_CONFIG.apiBase + '/auth/register', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({
+            role:             'counsellor',
+            name:             document.getElementById('c-name').value.trim(),
+            email:            document.getElementById('c-email').value.trim(),
+            phone:            document.getElementById('c-phone').value.trim()    || undefined,
+            gender:           document.getElementById('c-gender').value           || undefined,
+            experience:       document.getElementById('c-experience').value       || undefined,
+            languages:        languages.length ? languages : undefined,
+            specialisation:   document.getElementById('c-spec').value             || undefined,
+            bio:              document.getElementById('c-bio').value.trim()       || undefined,
+            certifications:   certs.length ? certs : undefined,
+            licenceNumber:    document.getElementById('c-licence').value.trim()  || undefined,
+            hourlyRate:       document.getElementById('c-rate').value             || undefined,
+            sessionDuration:  document.getElementById('c-duration').value         || undefined,
+            studentDiscount:  document.getElementById('c-discount').value         || undefined,
+            availabilityDays: availDays.length ? availDays : undefined,
+            availabilityFrom: document.getElementById('c-avail-from').value      || undefined,
+            availabilityTo:   document.getElementById('c-avail-to').value        || undefined,
+            password:         pw
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Registration failed');
+        localStorage.setItem(SAKHA_CONFIG.storage.userSession, JSON.stringify({token:data.token, user:data.user}));
+        showToast("Application submitted! We'll verify within 48 hrs 💙", 'success');
+        try {
+          const counselorsKey = 'sakha_counselors';
+          const arr = JSON.parse(localStorage.getItem(counselorsKey) || '[]');
+          const n   = document.getElementById('c-name').value.trim();
+          const init= n.split(' ').slice(0,2).map(s=>s[0]?.toUpperCase()||'').join('');
+          const spec= document.getElementById('c-spec').value || 'General Counseling';
+          const exp = document.getElementById('c-experience').value || '';
+          const rate= parseInt(document.getElementById('c-rate').value || '0', 10) || 0;
+          const disc= parseInt(document.getElementById('c-discount').value || '0', 10) || 0;
+          const newItem = {
+            id: 'c_' + Date.now(),
+            initials: init || 'CN',
+            name: n,
+            specialization: spec,
+            experience: exp,
+            rate: rate,
+            rating: null,
+            status: 'pending',
+            available: false,
+            studentDiscount: disc,
+            color: 'amber',
+            sessions: 0,
+            completionRate: 0,
+            email: document.getElementById('c-email').value.trim(),
+            backendId: data?.user?.id || null
+          };
+          arr.unshift(newItem);
+          localStorage.setItem(counselorsKey, JSON.stringify(arr));
+        } catch (_) {}
+        setTimeout(() => {
+          window.open('../counselor/signup-submitted.html', '_blank');
+          switchMode('counsellor', 'login');
+        }, 800);
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+  }
+
+  /* ── Enter key support ── */
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const activeMode = document.querySelector('#panel-' + currentRole + ' .mode-btn.active');
+    const isLogin    = activeMode?.textContent?.toLowerCase().includes('sign in');
+    if (isLogin) handleLogin(currentRole);
+  });
+  // Initialize desired role from query (?role=admin|counsellor|user)
+  (function() {
+    try {
+      const p = new URLSearchParams(location.search);
+      const r = p.get('role');
+      if (r && ['admin','counsellor','user'].includes(r)) {
+        switchRole(r);
+        switchMode(r, 'login');
+      }
+    } catch {}
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+/* ================================
+   ENHANCED PROFESSIONAL ICON SYSTEM
+   ================================ */
+
+/* Font Awesome Icon Styling */
+.fa-solid,
+.fa-regular {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Professional Icon Container Styling */
+.hi-icon i,
+.chat-header i,
+.privacy-icon i,
+.problem-icon i {
+    transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+/* Highlight Item Icon Animations */
+.hi-item:hover .hi-icon i {
+    transform: scale(1.15) rotate(8deg);
+}
+
+/* Chat Header Icon Animations */
+.chat-header:hover i {
+    animation: icon-bounce 0.6s ease-in-out;
+}
+
+/* Icon Animation Keyframes */
+@keyframes icon-wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+    75% { transform: rotate(-1deg); }
+}
+
+@keyframes icon-bounce {
+    0%, 100% { transform: translateY(0); }
+    25% { transform: translateY(-4px); }
+    50% { transform: translateY(0); }
+    75% { transform: translateY(-2px); }
+}
+
+@keyframes icon-glow {
+    0%, 100% { filter: drop-shadow(0 0 0px rgba(255, 107, 53, 0.3)); }
+    50% { filter: drop-shadow(0 0 8px rgba(255, 107, 53, 0.6)); }
+}
+
+/* Footer Logo Styling */
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 18px;
+    color: white;
+    transition: all 0.3s;
+}
+
+.footer-logo .logo-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.8) 0%, rgba(255, 107, 53, 0.6) 100%);
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    box-shadow: 0 3px 8px rgba(255, 107, 53, 0.2);
+}
+
+.footer-logo:hover {
+    transform: translateY(-2px);
+}
+
+.footer-logo:hover .logo-circle {
+    background: linear-gradient(135deg, var(--primary-orange) 0%, #E55A2B 100%);
+    box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+}
+
+/* Privacy Grid Icons */
+.privacy-grid .privacy-item {
+    position: relative;
+    overflow: hidden;
+}
+
+.privacy-grid .privacy-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 0 0, rgba(16, 185, 129, 0.1) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.privacy-grid .privacy-item:hover::before {
+    opacity: 1;
+}
+
+/* Privacy Icon Color Override - Professional Green */
+.privacy-icon {
+    color: #10B981 !important;
+}
+
+.privacy-icon i {
+    color: #10B981 !important;
+}
+
+.privacy-grid .privacy-item .privacy-icon {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.04) 100%);
+    border-color: rgba(16, 185, 129, 0.15);
+}
+
+.privacy-grid .privacy-item:hover .privacy-icon {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.08) 100%);
+    border-color: rgba(16, 185, 129, 0.25);
+    color: #10B981;
+}
+
+/* Assessment Card Icons */
+.assess-icon {
+    font-size: 28px !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.assess-card:hover .assess-icon {
+    transform: scale(1.2) rotate(-5deg);
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+}
+
+/* Gamification Badge Icons */
+.level-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.3s;
+    position: relative;
+}
+
+.level-badge::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.3) 0%, transparent 100%);
+    border-radius: 50px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.gami-card:hover .level-badge {
+    transform: translateY(-4px) scale(1.05);
+}
+
+.gami-card:hover .level-badge::before {
+    opacity: 1;
+}
+
+/* Badge Showcase Stars */
+.badge-showcase {
+    transition: all 0.3s;
+}
+
+.badge-showcase span {
+    transition: all 0.3s;
+    display: inline-block;
+}
+
+.gami-card:hover .badge-showcase span {
+    animation: star-twinkle 0.6s ease-in-out;
+}
+
+@keyframes star-twinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.3) rotate(15deg); }
+}
+
+/* Icon Accessibility & Focus States */
+button:focus .icon,
+a:focus .icon {
+    outline: 2px solid var(--primary-orange);
+    outline-offset: 4px;
+    border-radius: 8px;
+}
+
+@keyframes icon-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+/* SVG Icon Color Inheritance */
+svg {
+    color: inherit;
+}
+
+svg [class*="fill"] {
+    transition: fill 0.3s ease;
+}
+
+svg [class*="stroke"] {
+    transition: stroke 0.3s ease;
+}
+
+/* Responsive Icon Sizing */
+@media (max-width: 768px) {
+    .hi-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+    
+.problem-card:hover {
+        transform: translateY(-8px);
+    }
+    
+    .gami-card:hover .level-badge {
+        transform: translateY(-2px) scale(1.02);
+    }
+    
+    .badge-showcase span {
+        font-size: 28px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hi-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+    }
+    
+    .assess-icon {
+        font-size: 24px !important;
+    }
+    
+    .problem-icon {
+        width: 56px;
+        height: 56px;
+    }
+}
+
+/* Dark Mode Support (if needed) */
+@media (prefers-color-scheme: dark) {
+    .logo-circle {
+        box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+    }
+    
+    .feature-icon {
+        background: linear-gradient(135deg, rgba(255, 107, 53, 0.15) 0%, rgba(255, 107, 53, 0.08) 100%);
+    }
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: more) {
+    .privacy-icon,
+    .hi-icon {
+        border: 2px solid var(--primary-orange);
+        background: white;
+    }
+    
+    .hi-icon i {
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+    }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+    .logo-circle,
+    .privacy-icon,
+    .hi-icon,
+    .assess-card,
+    .gami-card,
+    svg,
+    .fa-solid,
+    .fa-regular {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}

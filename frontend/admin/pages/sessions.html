@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sessions — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">🧡</div><div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div></div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer"><div class="admin-profile"><div class="avatar">RK</div><div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div></div></div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="session-search" placeholder="Search sessions..." autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="grid g-4" id="session-stats"></div>
+    <div class="spacer"></div>
+    <div class="card">
+      <div class="section-header">
+        <div class="card-title"><i class="fa-solid fa-calendar"></i> All Sessions</div>
+        <div style="display:flex;gap:8px;">
+          <select class="form-input" style="width:160px;padding:7px 12px;" id="status-filter">
+            <option value="">All Status</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="in-progress">In Progress</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-container"><table class="data-table">
+        <thead><tr><th>Session ID</th><th>User</th><th>Counselor</th><th>Type</th><th>Date & Time</th><th>Duration</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="sessions-table"></tbody>
+      </table></div>
+      <div class="pagination">
+        <span class="pagination-info" id="pagination-info"></span>
+        <div class="pagination-btns">
+          <button class="btn btn-ghost btn-sm" onclick="changePage(-1)">← Prev</button>
+          <button class="btn btn-primary btn-sm" onclick="changePage(1)">Next →</button>
+        </div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="grid g-2">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-chart-line"></i> Session Completion Rate</div>
+        <div class="card-sub">Monthly trends</div>
+        <div class="chart-wrap" style="height:200px;"><canvas id="completionChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-pie-chart"></i> Session Type Distribution</div>
+        <div class="card-sub">Breakdown by category</div>
+        <div class="chart-wrap" style="height:200px;"><canvas id="typeChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+renderSidebar('sessions');
+renderTopbar('Session Management');
+
+const statusColors = { confirmed: 'blue', 'in-progress': 'amber', completed: 'green', cancelled: 'red' };
+const statusLabels = { confirmed: 'Confirmed', 'in-progress': 'In Progress', completed: 'Completed', cancelled: 'Cancelled' };
+let page = 0;
+const perPage = 6;
+let filtered = [];
+
+function renderStats() {
+  const sessions = SakhaDB.get('sessions');
+  const completed = sessions.filter(s => s.status === 'completed').length;
+  const pending = sessions.filter(s => s.status === 'confirmed').length;
+  const emergency = sessions.filter(s => s.emergency).length;
+  const revenue = sessions.filter(s => s.status === 'completed').reduce((a, s) => a + s.amount, 0);
+  document.getElementById('session-stats').innerHTML = `
+    <div class="stat-card coral"><div class="stat-icon coral"><i class="fa-solid fa-calendar"></i></div><div class="stat-value">${sessions.length + 481}</div><div class="stat-label">Total Sessions</div><div class="stat-change up">▲ 5.6% this week</div></div>
+    <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-check-circle"></i></div><div class="stat-value">${completed + 312}</div><div class="stat-label">Completed</div><div class="stat-change up">93% rate</div></div>
+    <div class="stat-card amber"><div class="stat-icon amber"><i class="fa-solid fa-clock"></i></div><div class="stat-value">${pending}</div><div class="stat-label">Upcoming</div></div>
+    <div class="stat-card red"><div class="stat-icon red"><i class="fa-solid fa-exclamation-triangle"></i></div><div class="stat-value">${emergency}</div><div class="stat-label">Emergency Sessions</div></div>
+  `;
+}
+
+function renderTable() {
+  const sessions = SakhaDB.get('sessions');
+  const statusVal = document.getElementById('status-filter').value;
+  filtered = sessions.filter(s => !statusVal || s.status === statusVal);
+  const start = page * perPage;
+  const slice = filtered.slice(start, start + perPage);
+
+  document.getElementById('sessions-table').innerHTML = slice.map(s => {
+    const emergencyTag = s.emergency ? '<span class="badge red" style="margin-left:4px;"><i class="fa-solid fa-exclamation-triangle"></i> Emergency</span>' : '';
+    const actions = s.status === 'confirmed'
+      ? `<div style="display:flex;gap:4px;"><button class="btn btn-sm btn-danger" onclick="cancelSession('${s.id}')">Cancel</button><button class="btn btn-sm btn-ghost" onclick="rescheduleSession('${s.id}')">Reschedule</button></div>`
+      : s.status === 'in-progress'
+      ? `<button class="btn btn-sm btn-success" onclick="completeSession('${s.id}')">Mark Complete</button>`
+      : `<button class="btn btn-sm btn-ghost" onclick="viewSession('${s.id}')">View</button>`;
+
+    return `<tr>
+      <td><strong style="font-family:'Sora',sans-serif;">${s.id}</strong>${emergencyTag}</td>
+      <td>${s.userId}</td>
+      <td>${s.counselorName}</td>
+      <td><span style="font-size:12px;color:var(--text-muted);">${s.type}</span></td>
+      <td>${s.date}<br><span style="font-size:11px;color:var(--text-muted);">${s.time}</span></td>
+      <td>${s.duration} min</td>
+      <td>${s.amount > 0 ? '₹' + s.amount.toLocaleString() : '<span class="badge green">Free</span>'}</td>
+      <td><span class="badge ${statusColors[s.status]}">${statusLabels[s.status]}</span></td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('pagination-info').textContent = `Showing ${start+1}–${Math.min(start+perPage, filtered.length)} of ${filtered.length} sessions`;
+}
+
+function changePage(dir) { page += dir; if (page < 0) page = 0; renderTable(); }
+
+function cancelSession(id) {
+  SakhaDB.update('sessions', id, { status: 'cancelled' });
+  renderStats(); renderTable();
+  Toast.warning('Session cancelled.');
+}
+
+function completeSession(id) {
+  SakhaDB.update('sessions', id, { status: 'completed' });
+  renderStats(); renderTable();
+  Toast.success('Session marked as completed!');
+}
+
+function rescheduleSession(id) {
+  Modal.show('<i class="fa-solid fa-calendar"></i> Reschedule Session', `Reschedule session ${id}`, `
+    <div class="form-group"><label class="form-label">New Date</label><input class="form-input" type="date" id="new-date"></div>
+    <div class="form-group"><label class="form-label">New Time</label><input class="form-input" type="time" id="new-time"></div>
+  `, [{ label: 'Reschedule', cls: 'btn-primary', action: `Toast.success('Session rescheduled!'); Modal.close(); renderTable();` }]);
+}
+
+function viewSession(id) {
+  const s = SakhaDB.get('sessions').find(x => x.id === id);
+  Modal.show(`<i class="fa-solid fa-eye"></i> Session Details: ${id}`, `${s.type} · ${s.date}`, `
+    <div class="grid g-2" style="gap:12px;margin-bottom:12px;">
+      <div style="background:var(--cream);padding:12px;border-radius:10px;"><div style="font-size:11px;color:var(--text-muted);font-weight:700;">USER</div><div style="font-size:16px;font-weight:700;">${s.userId}</div></div>
+      <div style="background:var(--cream);padding:12px;border-radius:10px;"><div style="font-size:11px;color:var(--text-muted);font-weight:700;">COUNSELOR</div><div style="font-size:14px;font-weight:700;">${s.counselorName}</div></div>
+    </div>
+    <div><strong>Duration:</strong> ${s.duration} minutes</div><br>
+    <div><strong>Amount:</strong> ${s.amount > 0 ? '₹' + s.amount : 'Free (Emergency)'}</div><br>
+    <div><strong>Status:</strong> ${statusLabels[s.status]}</div>
+  `);
+}
+
+function showBookSessionModal() {
+  const counselors = SakhaDB.get('counselors').filter(c => c.status === 'verified');
+  Modal.show('<i class="fa-solid fa-calendar-plus"></i> Book New Session', 'Manually assign a counseling session', `
+    <div class="form-group"><label class="form-label">User ID</label><input class="form-input" id="bs-user" placeholder="anon_XXXX"></div>
+    <div class="form-group"><label class="form-label">Counselor</label>
+      <select class="form-input" id="bs-counselor">
+        ${counselors.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Session Type</label>
+      <select class="form-input" id="bs-type">
+        <option>Student Counseling</option>
+        <option>Professional Counseling</option>
+        <option>Emergency Session</option>
+        <option>Group Therapy</option>
+      </select>
+    </div>
+    <div class="grid g-2" style="gap:12px;">
+      <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" id="bs-date"></div>
+      <div class="form-group"><label class="form-label">Time</label><input class="form-input" type="time" id="bs-time"></div>
+    </div>
+  `, [{ label: 'Book Session', cls: 'btn-primary', action: 'bookSession(); Modal.close();' }]);
+}
+
+function bookSession() {
+  const counselors = SakhaDB.get('counselors');
+  const cId = document.getElementById('bs-counselor').value;
+  const c = counselors.find(x => x.id === cId);
+  const type = document.getElementById('bs-type').value;
+  const userId = document.getElementById('bs-user').value || 'anon_' + Math.floor(Math.random()*9000+1000);
+  const pricing = SakhaDB.get('pricing');
+  let amount = c ? c.rate : 800;
+  if (type === 'Emergency Session') amount = 0;
+  if (type === 'Student Counseling' && c) amount = Math.round(c.rate * (1 - pricing.studentRate / 100));
+  const id = 'S-' + (2848 + SakhaDB.get('sessions').length);
+  SakhaDB.add('sessions', {
+    id, userId, counselorId: cId, counselorName: c ? c.name : 'Unknown',
+    type, date: document.getElementById('bs-date').value || 'Feb 22, 2026',
+    time: document.getElementById('bs-time').value || '10:00 AM',
+    duration: 60, status: 'confirmed', amount, emergency: type.includes('Emergency')
+  });
+  renderStats(); renderTable();
+  Toast.success(`Session ${id} booked successfully!`);
+}
+
+document.getElementById('status-filter').addEventListener('change', () => { page = 0; renderTable(); });
+
+renderStats();
+renderTable();
+
+const reports = SakhaDB.get('reports');
+new Chart(document.getElementById('completionChart').getContext('2d'), {
+  type: 'line',
+  data: { labels: reports.monthly.labels, datasets: [{ data: reports.monthly.completionRate, borderColor: '#2DBF8A', backgroundColor: 'rgba(45,191,138,0.1)', borderWidth: 2.5, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#2DBF8A', fill: true }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { min: 70, max: 100, grid: { color: '#F0EBE4' }, ticks: { callback: v => v + '%' } } } }
+});
+
+new Chart(document.getElementById('typeChart').getContext('2d'), {
+  type: 'doughnut',
+  data: { labels: ['Student', 'Professional', 'Emergency', 'Group'], datasets: [{ data: [48, 31, 12, 9], backgroundColor: ['#4A7CF6', '#E8603A', '#E84040', '#2DBF8A'], borderWidth: 0 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'right', labels: { font: { size: 11 }, padding: 10 } } } }
+});
+
+// ─── SEARCH: Session filter (works alongside status filter) ───
+let sessionSearchQuery = '';
+document.getElementById('session-search').addEventListener('input', function() {
+  sessionSearchQuery = this.value.toLowerCase();
+  page = 0;
+  renderTable();
+});
+
+// Patch renderTable to respect search
+const _origRenderTable = renderTable;
+renderTable = function() {
+  const sessions = SakhaDB.get('sessions');
+  const statusVal = document.getElementById('status-filter').value;
+  filtered = sessions.filter(s => {
+    const matchStatus = !statusVal || s.status === statusVal;
+    const matchSearch = !sessionSearchQuery ||
+      (s.id && s.id.toLowerCase().includes(sessionSearchQuery)) ||
+      (s.userId && s.userId.toLowerCase().includes(sessionSearchQuery)) ||
+      (s.counselor && s.counselor.toLowerCase().includes(sessionSearchQuery)) ||
+      (s.type && s.type.toLowerCase().includes(sessionSearchQuery));
+    return matchStatus && matchSearch;
+  });
+  const start = page * perPage;
+  const slice = filtered.slice(start, start + perPage);
+  const tbody = document.getElementById('sessions-table');
+  if (!slice.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">No sessions match your search</td></tr>';
+    document.getElementById('pagination-info').textContent = '0 results';
+    document.getElementById('prev-btn').disabled = true;
+    document.getElementById('next-btn').disabled = true;
+    return;
+  }
+  const statusColor = { completed:'green', confirmed:'blue', cancelled:'red', 'no-show':'amber' };
+  tbody.innerHTML = slice.map(s => `
+    <tr>
+      <td><strong>${s.id}</strong></td>
+      <td>${s.userId}</td>
+      <td>${s.counselor}</td>
+      <td>${s.type}</td>
+      <td>${s.date} ${s.time}</td>
+      <td>${s.duration} min</td>
+      <td><span class="badge ${statusColor[s.status]||'gray'}">${s.status}</span></td>
+      <td>
+        <div style="display:flex;gap:5px;">
+          <button class="btn btn-ghost btn-sm" onclick="viewSession('${s.id}')">View</button>
+          ${s.status==='confirmed'?`<button class="btn btn-danger btn-sm" onclick="cancelSession('${s.id}')">Cancel</button>`:''}
+        </div>
+      </td>
+    </tr>`).join('');
+  document.getElementById('pagination-info').textContent = `Showing ${start+1}–${Math.min(start+perPage, filtered.length)} of ${filtered.length}`;
+  document.getElementById('prev-btn').disabled = page === 0;
+  document.getElementById('next-btn').disabled = start + perPage >= filtered.length;
+};
+
+</script>
+</body>
+</html>

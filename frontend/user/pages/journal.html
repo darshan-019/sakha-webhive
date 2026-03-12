@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Journal — Sakha</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* Journal-specific styles adapted to desktop design system */
+.mood-selector-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+.mood-chip {
+  display:flex; align-items:center; gap:6px; padding:8px 14px;
+  border-radius:20px; border:1.5px solid var(--border); background:white;
+  cursor:pointer; font-size:12px; font-weight:600; color:var(--text-secondary);
+  transition:all 0.15s;
+}
+.mood-chip:hover { border-color:var(--coral); color:var(--coral); }
+.mood-chip.active { background:var(--coral); border-color:var(--coral); color:white; }
+.mood-chip i { font-size:16px; }
+
+.journal-textarea {
+  width:100%; min-height:120px; padding:14px; border-radius:12px;
+  border:1.5px solid var(--border); font-family:inherit; font-size:14px;
+  line-height:1.65; resize:vertical; color:var(--text-primary);
+  background:var(--cream); transition:border-color 0.15s;
+}
+.journal-textarea:focus { outline:none; border-color:var(--coral); background:white; }
+
+.entry-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; margin-top:14px; }
+.entry-item {
+  background:white; border-radius:14px; padding:16px;
+  border:1.5px solid var(--border); transition:all 0.15s;
+}
+.entry-item:hover { box-shadow:var(--shadow-md); border-color:var(--coral-pale); }
+.entry-meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.entry-mood-tag {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700;
+  text-transform:capitalize;
+}
+.entry-date { font-size:11px; color:var(--text-muted); }
+.entry-body { font-size:13px; color:var(--text-secondary); line-height:1.6; }
+.entry-footer { display:flex; gap:12px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
+.entry-action { font-size:11.5px; color:var(--text-muted); cursor:pointer; display:flex; align-items:center; gap:4px; }
+.entry-action:hover { color:var(--coral); }
+.entry-action.liked { color:var(--coral); }
+
+.filter-rail { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+.filter-btn {
+  padding:6px 14px; border-radius:20px; border:1.5px solid var(--border);
+  background:white; font-size:12px; font-weight:600; cursor:pointer;
+  color:var(--text-secondary); transition:all 0.15s;
+}
+.filter-btn.active, .filter-btn:hover { background:var(--coral); border-color:var(--coral); color:white; }
+
+.quest-banner {
+  background:linear-gradient(135deg,#1A1F36,#2D3452);
+  border-radius:14px; padding:18px 20px; display:flex;
+  justify-content:space-between; align-items:center; color:white;
+  margin-top:16px;
+}
+.quest-info h5 { font-family:'Sora',sans-serif; font-size:15px; font-weight:700; margin:0 0 4px; }
+.quest-info p { font-size:12px; color:rgba(255,255,255,0.6); margin:0; }
+.quest-pills { display:flex; gap:8px; margin-top:8px; }
+.quest-pill {
+  padding:4px 10px; border-radius:10px; font-size:11px; font-weight:600;
+  background:rgba(255,255,255,0.1); color:rgba(255,255,255,0.7);
+}
+
+/* ─── MODE TOGGLE ─── */
+.mode-toggle {
+  display: inline-flex; background: var(--cream); border-radius: 12px;
+  padding: 4px; gap: 4px; border: 1.5px solid var(--border);
+}
+.mode-toggle-btn {
+  padding: 8px 16px; border-radius: 9px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s; border: none; background: transparent;
+  color: var(--text-secondary); display: flex; align-items: center; gap: 6px;
+}
+.mode-toggle-btn.active {
+  background: white; color: var(--coral); box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+.mode-toggle-btn i { font-size: 14px; }
+
+/* ─── VOICE JOURNAL STYLES ─── */
+.vj-card-body {
+  padding: 22px 20px;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 18px;
+}
+
+/* Waveform */
+.vj-waveform {
+  width: 100%; height: 68px; border-radius: 12px;
+  background: var(--cream); overflow: hidden;
+  border: 1.5px solid var(--border);
+}
+#vjCanvas { width: 100%; height: 100%; display: block; }
+
+/* Timer */
+.vj-timer {
+  font-family: 'Sora', sans-serif;
+  font-size: 3rem; font-weight: 300;
+  color: var(--navy); letter-spacing: 0.03em;
+  line-height: 1; transition: color 0.3s;
+}
+.vj-timer.rec { color: var(--coral); }
+
+/* Record ring */
+.vj-record-ring { position: relative; width: 100px; height: 100px; }
+.vj-record-ring svg.vj-ring-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  transform: rotate(-90deg);
+}
+.vj-ring-track { fill: none; stroke: var(--cream-3); stroke-width: 3; }
+.vj-ring-fill {
+  fill: none; stroke: var(--coral); stroke-width: 3;
+  stroke-dasharray: 0 1000; transition: stroke-dasharray 0.3s linear;
+  stroke-linecap: round;
+}
+.vj-record-btn {
+  position: absolute; inset: 10px;
+  border-radius: 50%; border: 2.5px solid var(--navy);
+  background: white; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color 0.25s, background 0.25s, transform 0.15s;
+}
+.vj-record-btn:hover { border-color: var(--coral); transform: scale(1.06); }
+.vj-record-btn.rec {
+  border-color: var(--coral); background: var(--coral);
+  animation: vjPulse 1.5s ease-in-out infinite;
+}
+.vj-record-dot {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--navy); transition: all 0.25s;
+}
+.vj-record-btn.rec .vj-record-dot {
+  border-radius: 5px; width: 19px; height: 19px; background: white;
+}
+@keyframes vjPulse {
+  0%   { box-shadow: 0 0 0 0   rgba(232,96,58,0.5); }
+  65%  { box-shadow: 0 0 0 20px rgba(232,96,58,0); }
+  100% { box-shadow: 0 0 0 0   rgba(232,96,58,0); }
+}
+.vj-record-caption {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+
+/* Controls */
+.vj-ctrl-row { display: flex; gap: 8px; }
+
+/* Playback bar */
+.vj-playback {
+  display: none; width: 100%; flex-direction: column; gap: 9px;
+  padding: 13px 15px; background: var(--cream);
+  border-radius: 12px; border: 1.5px solid var(--border);
+}
+.vj-playback.on { display: flex; }
+.vj-pb-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+.vj-pb-row { display: flex; align-items: center; gap: 10px; }
+.vj-pb-play {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid var(--navy); background: white;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all 0.15s;
+}
+.vj-pb-play:hover { background: var(--navy); }
+.vj-pb-play:hover svg { fill: white; }
+.vj-pb-play svg { fill: var(--navy); width: 13px; height: 13px; transition: fill 0.15s; }
+.vj-pb-track {
+  flex: 1; height: 4px; background: var(--cream-3);
+  border-radius: 3px; cursor: pointer;
+}
+.vj-pb-fill { height: 100%; background: var(--coral); border-radius: 3px; width: 0%; transition: width 0.1s linear; pointer-events: none; }
+.vj-pb-time { font-size: 11px; font-weight: 600; color: var(--text-muted); min-width: 76px; text-align: right; }
+
+/* Note */
+.vj-note-section { width: 100%; display: flex; flex-direction: column; gap: 7px; }
+.vj-note-label { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-secondary); }
+.vj-note-label small { font-weight: 400; text-transform: none; letter-spacing: 0; opacity: 0.5; font-size: 11px; }
+.vj-note-input {
+  width: 100%; min-height: 72px; padding: 11px 14px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-xs);
+  background: var(--cream); font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px; color: var(--text-primary); resize: vertical;
+  line-height: 1.65; transition: border-color 0.15s;
+}
+.vj-note-input:focus { outline: none; border-color: var(--coral); background: white; box-shadow: 0 0 0 3px rgba(232,96,58,0.08); }
+.vj-note-input::placeholder { color: var(--text-muted); }
+
+/* Voice entry display */
+.entry-voice-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+  background: #e8f4ff; color: #1976d2;
+}
+
+.entry-audio-player {
+  margin-top: 10px; padding: 10px; background: var(--cream);
+  border-radius: 8px; border: 1.5px solid var(--border);
+}
+.audio-controls { display: flex; align-items: center; gap: 10px; }
+.audio-play-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid var(--navy); background: white;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all 0.15s;
+}
+.audio-play-btn:hover { background: var(--navy); }
+.audio-play-btn:hover svg { fill: white; }
+.audio-play-btn svg { fill: var(--navy); width: 11px; height: 11px; transition: fill 0.15s; }
+.audio-track {
+  flex: 1; height: 3px; background: var(--cream-3);
+  border-radius: 3px; cursor: pointer; position: relative;
+}
+.audio-fill { 
+  height: 100%; background: var(--coral); border-radius: 3px; 
+  width: 0%; transition: width 0.1s linear; pointer-events: none; 
+}
+.audio-time { font-size: 10px; font-weight: 600; color: var(--text-muted); min-width: 60px; }
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🧡</div>
+    <div>
+      <div class="brand-text">Sakha</div>
+      <div class="brand-sub">Your Wellness Space</div>
+    </div>
+  </div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer">
+    <div class="user-profile">
+      <div class="user-avatar">A<div class="online-dot"></div></div>
+      <div class="user-info">
+        <div class="user-name">Arjun Sharma</div>
+        <div class="user-streak">🔥 14-day streak</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-greeting" id="topbar-greeting"></div>
+    <div class="topbar-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" placeholder="Search your entries..." id="search-input" oninput="filterEntries()">
+    </div>
+    <div class="mood-pill" onclick="document.getElementById('entry-text')?.focus() || document.getElementById('vjRecordBtn')?.click()">
+      <i class="fa-solid fa-pen"></i> New Entry
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Header Stats -->
+    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div>
+        <div class="card-title" style="font-size:20px;"><i class="fa-solid fa-book" style="color:var(--coral)"></i> My Journal</div>
+        <div class="card-sub" id="current-date"></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div class="mode-toggle">
+          <button class="mode-toggle-btn active" id="text-mode-btn" onclick="switchMode('text')">
+            <i class="fa-solid fa-pen"></i> Text
+          </button>
+          <button class="mode-toggle-btn" id="voice-mode-btn" onclick="switchMode('voice')">
+            <i class="fa-solid fa-microphone"></i> Voice
+          </button>
+        </div>
+        <div class="badge coral" id="entry-count-badge" style="padding:8px 14px;font-size:12px;">0 Entries</div>
+        <div class="badge amber" id="streak-badge" style="padding:8px 14px;font-size:12px;">🔥 0 Day Streak</div>
+      </div>
+    </div>
+
+    <!-- Text Entry Card -->
+    <div class="card" id="text-entry-card" style="margin-bottom:20px;">
+      <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-pen-nib" style="color:var(--coral)"></i> Today's Entry</div>
+
+      <!-- Mood Selector -->
+      <div style="margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">How are you feeling?</div>
+        <div class="mood-selector-row" id="mood-selector-icons"></div>
+      </div>
+
+      <textarea class="journal-textarea" id="entry-text" placeholder="Write your thoughts here... what's on your mind today?"></textarea>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px;">
+        <button class="btn btn-primary" id="save-entry-btn"><i class="fa-solid fa-save"></i> Save Entry</button>
+      </div>
+    </div>
+
+    <!-- Voice Entry Card -->
+    <div class="card" id="voice-entry-card" style="margin-bottom:20px;display:none;">
+      <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-microphone" style="color:var(--coral)"></i> Voice Entry</div>
+
+      <div class="vj-card-body">
+        <!-- Waveform -->
+        <div class="vj-waveform">
+          <canvas id="vjCanvas"></canvas>
+        </div>
+
+        <!-- Timer -->
+        <div class="vj-timer" id="vjTimer">00:00</div>
+
+        <!-- Record Ring -->
+        <div class="vj-record-ring">
+          <svg class="vj-ring-svg" viewBox="0 0 100 100">
+            <circle class="vj-ring-track" cx="50" cy="50" r="45"/>
+            <circle class="vj-ring-fill" id="vjRingFill" cx="50" cy="50" r="45"/>
+          </svg>
+          <div class="vj-record-btn" id="vjRecordBtn">
+            <div class="vj-record-dot"></div>
+          </div>
+        </div>
+        <div class="vj-record-caption" id="vjCaption">tap to record</div>
+
+        <!-- Playback -->
+        <div class="vj-playback" id="vjPlaybackBar">
+          <div class="vj-pb-label">Preview Recording</div>
+          <div class="vj-pb-row">
+            <div class="vj-pb-play" id="vjPlayBtn"></div>
+            <div class="vj-pb-track" id="vjPbTrack">
+              <div class="vj-pb-fill" id="vjPbFill"></div>
+            </div>
+            <div class="vj-pb-time" id="vjPbTime">0:00 / 0:00</div>
+          </div>
+        </div>
+
+        <!-- Note -->
+        <div class="vj-note-section">
+          <div class="vj-note-label">Add a Note <small>(optional)</small></div>
+          <textarea class="vj-note-input" id="vjNoteInput" placeholder="What were you thinking about?"></textarea>
+        </div>
+
+        <!-- Controls -->
+        <div class="vj-ctrl-row">
+          <button class="btn btn-ghost" id="vjDiscardBtn" disabled>
+            <i class="fa-solid fa-trash"></i> Discard
+          </button>
+          <button class="btn btn-primary" id="vjSaveBtn" disabled>
+            <i class="fa-solid fa-circle-check"></i> Save Entry
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Rail -->
+    <div class="section-header">
+      <div>
+        <div class="card-title"><i class="fa-solid fa-clock-rotate-left" style="color:var(--navy)"></i> Recent Entries</div>
+      </div>
+      <span class="card-sub" id="entries-count-display">0 entries</span>
+    </div>
+    <div class="filter-rail" id="mood-filter-rail"></div>
+
+    <!-- Entries Grid -->
+    <div class="entry-grid" id="entries-grid-container"></div>
+
+    <!-- Weekly Quest Banner -->
+    <div class="quest-banner">
+      <div class="quest-info">
+        <h5>🏆 Weekly Journal Quest</h5>
+        <p>Write for 6 days in a row · unlock a reflective summary</p>
+        <div class="quest-pills">
+          <span class="quest-pill" id="progress-days"><i class="fa-solid fa-chart-pie"></i> 0/6 days</span>
+          <span class="quest-pill" id="days-left"><i class="fa-solid fa-calendar-check"></i> 6 days left</span>
+        </div>
+      </div>
+      <button class="btn btn-ghost-white" id="quest-action-btn">
+        <i class="fa-solid fa-chart-bar"></i> View Progress
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script src="../../home/config.js"></script>
+<script src="../js/components.js"></script>
+<script>
+renderSidebar('journal');
+renderTopbar();
+document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+(function () {
+  console.log("SAKHA_CONFIG at runtime:", typeof SAKHA_CONFIG !== 'undefined' ? SAKHA_CONFIG : "undefined");
+  const apiBase = (typeof SAKHA_CONFIG !== 'undefined' && SAKHA_CONFIG.apiBase) ? SAKHA_CONFIG.apiBase : 'http://localhost:5000/api';
+  console.log("Using apiBase:", apiBase);
+  const session = checkAuth() || JSON.parse(localStorage.getItem('sakha_user_session') || '{}');
+  console.log("Session token exists:", !!session.token);
+
+    const MOODS = [
+        { name: 'memory',   label: 'Memory',   icon: 'fa-solid fa-brain',          color: '#E8603A', bg: '#ffe8e0' },
+        { name: 'focus',    label: 'Focus',    icon: 'fa-solid fa-bullseye',       color: '#4A7CF6', bg: '#e8f4ff' },
+        { name: 'anxious',  label: 'Anxious',  icon: 'fa-solid fa-cloud-bolt',     color: '#FF6B6B', bg: '#ffe5e5' },
+        { name: 'creative', label: 'Creative', icon: 'fa-solid fa-palette',        color: '#9B59B6', bg: '#f3e5ff' },
+        { name: 'energetic',label: 'Energetic',icon: 'fa-solid fa-bolt',           color: '#F39C12', bg: '#fff3e0' },
+        { name: 'tired',    label: 'Tired',    icon: 'fa-solid fa-bed',            color: '#95A5A6', bg: '#f0f0f0' },
+        { name: 'grateful', label: 'Grateful', icon: 'fa-solid fa-heart',          color: '#E91E63', bg: '#ffe5f0' },
+        { name: 'calm',     label: 'Calm',     icon: 'fa-solid fa-spa',            color: '#00BCD4', bg: '#e0f7fa' }
+    ];
+
+    let entries = [];
+    let selectedMood = 'memory';
+    let activeFilter = 'all';
+    let currentMode = 'text';
+    const likedEntries = new Set();
+
+    // Voice recording state
+    let isRecording = false;
+    let mediaRecorder = null;
+    let audioCtx = null;
+    let analyser = null;
+    let dataArray = null;
+    let audioChunks = [];
+    let recordingBlob = null;
+    let recordingUrl = null;
+    let previewAudio = null;
+    let timerInterval = null;
+    let seconds = 0;
+    let animId = null;
+    let entryAudioMap = new Map();
+
+    // DOM refs
+    const entryTextarea = document.getElementById('entry-text');
+    const saveBtn = document.getElementById('save-entry-btn');
+    const entriesGrid = document.getElementById('entries-grid-container');
+    const moodSelectorIcons = document.getElementById('mood-selector-icons');
+    const moodFilterRail = document.getElementById('mood-filter-rail');
+    const entryCountBadge = document.getElementById('entry-count-badge');
+    const streakBadge = document.getElementById('streak-badge');
+    const entriesCountDisplay = document.getElementById('entries-count-display');
+    const progressDays = document.getElementById('progress-days');
+    const daysLeft = document.getElementById('days-left');
+    const questBtn = document.getElementById('quest-action-btn');
+    
+    // Mode toggle
+    const textModeBtn = document.getElementById('text-mode-btn');
+    const voiceModeBtn = document.getElementById('voice-mode-btn');
+    const textEntryCard = document.getElementById('text-entry-card');
+    const voiceEntryCard = document.getElementById('voice-entry-card');
+
+    // Voice DOM refs
+    const vjCanvas = document.getElementById('vjCanvas');
+    const vjTimer = document.getElementById('vjTimer');
+    const vjRecordBtn = document.getElementById('vjRecordBtn');
+    const vjCaption = document.getElementById('vjCaption');
+    const vjRingFill = document.getElementById('vjRingFill');
+    const vjPlaybackBar = document.getElementById('vjPlaybackBar');
+    const vjPlayBtn = document.getElementById('vjPlayBtn');
+    const vjPbTrack = document.getElementById('vjPbTrack');
+    const vjPbFill = document.getElementById('vjPbFill');
+    const vjPbTime = document.getElementById('vjPbTime');
+    const vjNoteInput = document.getElementById('vjNoteInput');
+    const vjDiscardBtn = document.getElementById('vjDiscardBtn');
+    const vjSaveBtn = document.getElementById('vjSaveBtn');
+
+    // Initialize canvas
+    const ctx2d = vjCanvas.getContext('2d');
+    
+    function resizeCanvas() {
+        vjCanvas.width = vjCanvas.offsetWidth;
+        vjCanvas.height = vjCanvas.offsetHeight;
+        drawIdle();
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function drawIdle() {
+      const w = vjCanvas.width, h = vjCanvas.height;
+      ctx2d.clearRect(0, 0, w, h);
+      ctx2d.strokeStyle = 'rgba(200,200,200,0.4)';
+      ctx2d.lineWidth = 1.5;
+      ctx2d.beginPath();
+      ctx2d.moveTo(0, h/2);
+      ctx2d.lineTo(w, h/2);
+      ctx2d.stroke();
+    }
+
+    function drawLive() {
+      if (!analyser) return;
+      analyser.getByteTimeDomainData(dataArray);
+      const w = vjCanvas.width, h = vjCanvas.height;
+      ctx2d.clearRect(0, 0, w, h);
+      ctx2d.strokeStyle = 'rgba(232,96,58,0.85)';
+      ctx2d.lineWidth = 2;
+      ctx2d.beginPath();
+      const sw = w / dataArray.length;
+      let x = 0;
+      for (let i = 0; i < dataArray.length; i++) {
+        const y = (dataArray[i] / 128) * (h / 2);
+        i === 0 ? ctx2d.moveTo(x, y) : ctx2d.lineTo(x, y);
+        x += sw;
+      }
+      ctx2d.lineTo(w, h/2);
+      ctx2d.stroke();
+      animId = requestAnimationFrame(drawLive);
+    }
+
+    // Ring
+    const CIRC = 2 * Math.PI * 45;
+    vjRingFill.style.strokeDasharray = `0 ${CIRC}`;
+    function updateRing(s) {
+      vjRingFill.style.strokeDasharray = `${Math.min(s/300,1)*CIRC} ${CIRC}`;
+    }
+
+    // Timer
+    function pad(n) { return String(n).padStart(2,'0'); }
+    function tick() { vjTimer.textContent = `${pad(Math.floor(seconds/60))}:${pad(seconds%60)}`; }
+    function startTimer() { seconds=0; tick(); timerInterval=setInterval(()=>{seconds++;tick();updateRing(seconds);},1000); }
+    function stopTimer() { clearInterval(timerInterval); }
+
+    // Fetch entries from database
+    async function fetchEntries() {
+        if (!session.token) return;
+        try {
+            const res = await fetch(`${apiBase}/journal`, {
+                headers: { 'Authorization': `Bearer ${session.token}` }
+            });
+            if (res.ok) {
+                entries = await res.json();
+                renderAll();
+            }
+        } catch (error) {
+            console.error("Fetch journal error:", error);
+        }
+    }
+
+    // Record
+    vjRecordBtn.addEventListener('click', () => isRecording ? stopRecording() : startRecording());
+
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+        audioCtx.createMediaStreamSource(stream).connect(analyser);
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = onRecordStop;
+        mediaRecorder.start();
+        isRecording = true;
+        vjRecordBtn.classList.add('rec');
+        vjTimer.classList.add('rec');
+        vjCaption.textContent = 'recording…';
+        vjDiscardBtn.disabled = false;
+        vjSaveBtn.disabled = true;
+        vjPlaybackBar.classList.remove('on');
+        cancelAnimationFrame(animId);
+        drawLive();
+        startTimer();
+      } catch (e) {
+        console.error(e);
+        if (typeof Toast !== 'undefined') Toast.error('Microphone access denied');
+        else alert('Microphone access denied');
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      if (mediaRecorder && mediaRecorder.stream) {
+          mediaRecorder.stream.getTracks().forEach(t => t.stop());
+      }
+      isRecording = false;
+      vjRecordBtn.classList.remove('rec');
+      vjTimer.classList.remove('rec');
+      vjCaption.textContent = 'tap to record';
+      stopTimer();
+      cancelAnimationFrame(animId);
+      drawIdle();
+    }
+
+    function onRecordStop() {
+      recordingBlob = new Blob(audioChunks, { type: 'audio/webm' });
+      recordingUrl = URL.createObjectURL(recordingBlob);
+      setupPreview(recordingUrl);
+      vjSaveBtn.disabled = false;
+    }
+
+    // Preview
+    function setupPreview(url) {
+      if (previewAudio) { previewAudio.pause(); previewAudio = null; }
+      previewAudio = new Audio(url);
+      vjPlaybackBar.classList.add('on');
+      previewAudio.ontimeupdate = () => {
+        const p = (previewAudio.currentTime / previewAudio.duration) * 100 || 0;
+        vjPbFill.style.width = p + '%';
+        vjPbTime.textContent = `${fmt(previewAudio.currentTime)} / ${fmt(previewAudio.duration)}`;
+      };
+      previewAudio.onended = () => { vjPlayBtn.innerHTML = playIcon(); vjPbFill.style.width = '0%'; };
+      vjPlayBtn.onclick = () => togglePlayAudio(previewAudio, vjPlayBtn);
+      vjPbTrack.onclick = e => seek(e, previewAudio, vjPbTrack);
+    }
+
+    // Discard
+    vjDiscardBtn.addEventListener('click', () => { if (isRecording) stopRecording(); resetRecorder(); });
+    function resetRecorder() {
+      recordingBlob = null;
+      if (recordingUrl) { URL.revokeObjectURL(recordingUrl); recordingUrl = null; }
+      if (previewAudio) { previewAudio.pause(); previewAudio = null; }
+      vjTimer.textContent = '00:00';
+      vjTimer.classList.remove('rec');
+      vjDiscardBtn.disabled = true;
+      vjSaveBtn.disabled = true;
+      vjNoteInput.value = '';
+      vjPlaybackBar.classList.remove('on');
+      vjPbFill.style.width = '0%';
+      seconds = 0;
+      vjRingFill.style.strokeDasharray = `0 ${CIRC}`;
+    }
+
+    // Save voice entry
+    vjSaveBtn.addEventListener('click', async () => {
+      if (!recordingBlob) return;
+      vjSaveBtn.disabled = true;
+      vjSaveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving…';
+      
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const entryData = {
+          type: 'voice',
+          mood: selectedMood,
+          text: vjNoteInput.value.trim() || 'Voice note',
+          duration: seconds,
+          audio: reader.result
+        };
+
+        try {
+            const res = await fetch(`${apiBase}/journal`, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session.token}`
+                },
+                body: JSON.stringify(entryData)
+            });
+
+            if (res.ok) {
+                const newEntry = await res.json();
+                entries.unshift(newEntry);
+                resetRecorder();
+                renderAll();
+                if (typeof Toast !== 'undefined') Toast.success('Voice entry saved! 🎙️');
+            } else {
+                const errorData = await res.json();
+                console.error("Save voice failed response:", errorData);
+                throw new Error(errorData.error || 'Failed to save');
+            }
+        } catch (error) {
+            console.error("Save voice error:", error);
+            if (typeof Toast !== 'undefined') Toast.error('Failed to save voice entry: ' + error.message);
+        } finally {
+            vjSaveBtn.disabled = false;
+            vjSaveBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Save Entry';
+        }
+      };
+      reader.readAsDataURL(recordingBlob);
+    });
+
+    // Mode switching
+    window.switchMode = function(mode) {
+      currentMode = mode;
+      if (mode === 'text') {
+        textModeBtn.classList.add('active');
+        voiceModeBtn.classList.remove('active');
+        textEntryCard.style.display = 'block';
+        voiceEntryCard.style.display = 'none';
+      } else {
+        textModeBtn.classList.remove('active');
+        voiceModeBtn.classList.add('active');
+        textEntryCard.style.display = 'none';
+        voiceEntryCard.style.display = 'block';
+        resizeCanvas();
+      }
+    };
+
+    function getMoodMeta(name) { return MOODS.find(m => m.name === name) || MOODS[0]; }
+
+    function renderMoodSelector() {
+        moodSelectorIcons.innerHTML = MOODS.map(m => `
+            <div class="mood-chip ${m.name === selectedMood ? 'active' : ''}" onclick="selectMood('${m.name}')">
+                <i class="${m.icon}" style="color:${m.name===selectedMood?'white':m.color}"></i>
+                ${m.label}
+            </div>`).join('');
+    }
+
+    window.selectMood = function(name) {
+        selectedMood = name;
+        renderMoodSelector();
+    };
+
+    function renderFilterRail() {
+        const allCount = entries.length;
+        let html = `<button class="filter-btn ${activeFilter==='all'?'active':''}" onclick="setFilter('all')">All (${allCount})</button>`;
+        
+        // Add type filters
+        const textCount = entries.filter(e => e.type === 'text').length;
+        const voiceCount = entries.filter(e => e.type === 'voice').length;
+        if (textCount > 0) html += `<button class="filter-btn ${activeFilter==='text'?'active':''}" onclick="setFilter('text')">
+            <i class="fa-solid fa-pen"></i> Text (${textCount})
+        </button>`;
+        if (voiceCount > 0) html += `<button class="filter-btn ${activeFilter==='voice'?'active':''}" onclick="setFilter('voice')">
+            <i class="fa-solid fa-microphone"></i> Voice (${voiceCount})
+        </button>`;
+        
+        MOODS.forEach(m => {
+            const count = entries.filter(e => e.mood === m.name).length;
+            if (count > 0) html += `<button class="filter-btn ${activeFilter===m.name?'active':''}" onclick="setFilter('${m.name}')">
+                <i class="${m.icon}"></i> ${m.label} (${count})
+            </button>`;
+        });
+        moodFilterRail.innerHTML = html;
+    }
+
+    window.setFilter = function(filter) {
+        activeFilter = filter;
+        renderAll();
+    };
+
+    window.filterEntries = function() {
+        renderAll();
+    };
+
+    function renderEntries() {
+        const search = (document.getElementById('search-input')?.value || '').toLowerCase();
+        let filtered = entries;
+        
+        // Apply type filter
+        if (activeFilter === 'text') filtered = filtered.filter(e => e.type === 'text');
+        else if (activeFilter === 'voice') filtered = filtered.filter(e => e.type === 'voice');
+        else if (activeFilter !== 'all') filtered = filtered.filter(e => e.mood === activeFilter);
+        
+        if (search) filtered = filtered.filter(e => (e.text || '').toLowerCase().includes(search));
+
+        if (filtered.length === 0) {
+            entriesGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);">
+                <i class="fa-solid fa-book-open" style="font-size:36px;margin-bottom:12px;display:block;"></i>
+                No entries found. Start writing today!
+            </div>`;
+            return;
+        }
+
+        entryAudioMap.forEach(audio => {
+          audio.pause();
+          audio.currentTime = 0;
+        });
+        entryAudioMap = new Map();
+
+        entriesGrid.innerHTML = filtered.map(e => {
+            const mood = getMoodMeta(e.mood);
+            const isVoice = e.type === 'voice';
+            const displayDate = new Date(e.date || e.createdAt).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'});
+            
+            let entryContent = `<div class="entry-item">
+                <div class="entry-meta">
+                    <div style="display:flex;gap:6px;">
+                        <span class="entry-mood-tag" style="background:${mood.bg};color:${mood.color};">
+                            <i class="${mood.icon}"></i> ${mood.label}
+                        </span>
+                        ${isVoice ? '<span class="entry-voice-badge"><i class="fa-solid fa-microphone"></i> Voice</span>' : ''}
+                    </div>
+                    <span class="entry-date">${displayDate}</span>
+                </div>
+                <div class="entry-body">"${e.text || ''}"</div>`;
+            
+            if (isVoice && e.audio) {
+                entryContent += `
+                <div class="entry-audio-player" id="audio-player-${e._id}">
+                    <div class="audio-controls">
+                        <div class="audio-play-btn" onclick="playEntryAudio('${e._id}')">
+                            ${playIcon()}
+                        </div>
+                        <div class="audio-track" onclick="seekEntryAudio(event, '${e._id}')">
+                            <div class="audio-fill" id="audio-fill-${e._id}"></div>
+                        </div>
+                        <div class="audio-time" id="audio-time-${e._id}">${fmt(e.duration)}</div>
+                    </div>
+                </div>`;
+            }
+            
+            entryContent += `
+              <div class="entry-footer">
+                <span class="entry-action" onclick="deleteEntry('${e._id}')">
+                  <i class="fa-solid fa-trash"></i> Delete
+                </span>
+              </div>
+            </div>`;
+            
+            return entryContent;
+        }).join('');
+        
+        // Setup audio players
+        filtered.filter(e => e.type === 'voice' && e.audio).forEach(e => {
+            const audio = new Audio(e.audio);
+          entryAudioMap.set(e._id, audio);
+          audio.onloadedmetadata = () => {
+            const time = document.getElementById(`audio-time-${e._id}`);
+            if (time) time.textContent = `0:00 / ${fmt(audio.duration)}`;
+          };
+            audio.ontimeupdate = () => {
+                const fill = document.getElementById(`audio-fill-${e._id}`);
+                const time = document.getElementById(`audio-time-${e._id}`);
+                if (fill && time) {
+                    const p = (audio.currentTime / audio.duration) * 100 || 0;
+                    fill.style.width = p + '%';
+                    time.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
+                }
+            };
+            audio.onended = () => {
+                const btn = document.querySelector(`#audio-player-${e._id} .audio-play-btn`);
+                if (btn) btn.innerHTML = playIcon();
+            };
+        });
+    }
+
+    window.playEntryAudio = function(id) {
+      const audio = entryAudioMap.get(id);
+        const btn = document.querySelector(`#audio-player-${id} .audio-play-btn`);
+        if (!audio || !btn) return;
+        
+        // Pause other playing audios
+      entryAudioMap.forEach((a, audioId) => {
+        if (audioId !== id && !a.paused) {
+                a.pause();
+          const otherBtn = document.querySelector(`#audio-player-${audioId} .audio-play-btn`);
+                if (otherBtn) otherBtn.innerHTML = playIcon();
+            }
+        });
+
+        if (audio.paused) {
+            audio.play();
+            btn.innerHTML = pauseIcon();
+        } else {
+            audio.pause();
+            btn.innerHTML = playIcon();
+        }
+    };
+
+    window.seekEntryAudio = function(e, id) {
+      const audio = entryAudioMap.get(id);
+        const track = e.currentTarget;
+        if (!audio || !track) return;
+        const r = track.getBoundingClientRect();
+        audio.currentTime = (e.clientX - r.left) / r.width * audio.duration;
+    };
+
+    window.toggleLike = function(id, el) {
+        const entry = entries.find(e => e._id === id);
+        if (!entry) return;
+        if (likedEntries.has(id)) {
+            likedEntries.delete(id);
+            entry.likes = (entry.likes || 1) - 1;
+            el.classList.remove('liked');
+            el.querySelector('i').className = 'fa-regular fa-heart';
+        } else {
+            likedEntries.add(id);
+            entry.likes = (entry.likes || 0) + 1;
+            el.classList.add('liked');
+            el.querySelector('i').className = 'fa-solid fa-heart';
+        }
+        el.querySelector('.like-count').textContent = entry.likes;
+    };
+
+    window.deleteEntry = async function(id) {
+        if (!confirm('Are you sure you want to delete this entry?')) return;
+        try {
+            const res = await fetch(`${apiBase}/journal/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${session.token}` }
+            });
+            if (res.ok) {
+                entries = entries.filter(e => e._id !== id);
+                renderAll();
+                if (typeof Toast !== 'undefined') Toast.warning('Entry deleted');
+            }
+        } catch (error) {
+            console.error("Delete journal error:", error);
+        }
+    };
+
+    function updateStats() {
+        entryCountBadge.textContent = `📖 ${entries.length} Entries`;
+        
+        // Streak calculation from database dates
+        const dayMs = 86400000;
+        const entryDates = entries.map(e => {
+            const d = new Date(e.date || e.createdAt);
+            d.setHours(0,0,0,0);
+            return d.getTime();
+        });
+        const uniqueDates = [...new Set(entryDates)].sort((a,b) => b - a);
+        
+        let streak = 0;
+        if (uniqueDates.length > 0) {
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const yesterday = today.getTime() - dayMs;
+            
+            if (uniqueDates[0] === today.getTime() || uniqueDates[0] === yesterday) {
+                streak = 1;
+                for (let i = 0; i < uniqueDates.length - 1; i++) {
+                    if (uniqueDates[i] - uniqueDates[i+1] === dayMs) {
+                        streak++;
+                    } else {
+                        break;
+                    }
+                }
+            }
+        }
+
+        streakBadge.textContent = `🔥 ${streak} Day Streak`;
+        entriesCountDisplay.textContent = `${entries.length} entries`;
+
+        const questProgress = Math.min(streak, 6);
+        progressDays.innerHTML = `<i class="fa-solid fa-chart-pie"></i> ${questProgress}/6 days`;
+        daysLeft.innerHTML = `<i class="fa-solid fa-calendar-check"></i> ${6 - questProgress} days left`;
+    }
+
+    function renderAll() {
+        renderMoodSelector();
+        renderFilterRail();
+        renderEntries();
+        updateStats();
+    }
+
+    // Save text entry
+    saveBtn.addEventListener('click', async () => {
+        const text = entryTextarea.value.trim();
+        if (!text) {
+            if (typeof Toast !== 'undefined') Toast.warning('Please write something before saving!');
+            else alert('Please write something before saving!');
+            return;
+        }
+
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving…';
+
+        try {
+            console.log("Saving journal entry to:", `${apiBase}/journal`);
+            const res = await fetch(`${apiBase}/journal`, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session.token}`
+                },
+                body: JSON.stringify({
+                    type: 'text',
+                    mood: selectedMood,
+                    text: text
+                })
+            });
+
+            if (res.ok) {
+                const newEntry = await res.json();
+                entries.unshift(newEntry);
+                entryTextarea.value = '';
+                renderAll();
+                if (typeof Toast !== 'undefined') Toast.success('Journal entry saved! 📖');
+            } else {
+                const errorData = await res.json();
+                console.error("Save failed response:", errorData);
+                throw new Error(errorData.error || 'Failed to save');
+            }
+        } catch (error) {
+            console.error("Save text error:", error);
+            if (typeof Toast !== 'undefined') Toast.error('Failed to save journal entry: ' + error.message);
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = '<i class="fa-solid fa-save"></i> Save Entry';
+        }
+    });
+
+    questBtn.addEventListener('click', () => window.location.href = 'progress.html');
+
+    // Helper functions
+    function togglePlayAudio(audio, btn) {
+      if (audio.paused) { audio.play(); btn.innerHTML = pauseIcon(); }
+      else { audio.pause(); btn.innerHTML = playIcon(); }
+    }
+    function seek(e, audio, wrap) {
+      const r = wrap.getBoundingClientRect();
+      audio.currentTime = (e.clientX - r.left) / r.width * audio.duration;
+    }
+    function playIcon() { return '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'; }
+    function pauseIcon() { return '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>'; }
+    function fmt(s) { if (!s||isNaN(s)) return '0:00'; return `${Math.floor(s/60)}:${pad(Math.floor(s%60))}`; }
+
+    fetchEntries();
+})();
+</script>
+</body>
+</html>

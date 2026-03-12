@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports & Analytics — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">🧡</div><div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div></div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer"><div class="admin-profile"><div class="avatar">RK</div><div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div></div></div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="reports-search" placeholder="Search reports..." autocomplete="off"></div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary btn-sm" onclick="exportAllReports()"><i class="fa-solid fa-download"></i> Export All</button>
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+    </div>
+  </div>
+  <div class="content">
+
+    <div class="grid g-4">
+      <div class="stat-card coral"><div class="stat-icon coral"><i class="fa-solid fa-users"></i></div><div class="stat-value">12,847</div><div class="stat-label">Total Users</div><div class="stat-change up">▲ 12.4% this month</div></div>
+      <div class="stat-card blue"><div class="stat-icon blue"><i class="fa-solid fa-calendar-days"></i></div><div class="stat-value">487</div><div class="stat-label">Active Sessions</div><div class="stat-change up">▲ 5.6% this week</div></div>
+      <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-check-circle"></i></div><div class="stat-value">93%</div><div class="stat-label">Completion Rate</div><div class="stat-change up">▲ 2% vs last month</div></div>
+      <div class="stat-card purple"><div class="stat-icon purple"><i class="fa-solid fa-user-md"></i></div><div class="stat-value">34</div><div class="stat-label">Counselor Engagement</div><div class="stat-change up">28 active today</div></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="grid g-2">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="card-title"><i class="fa-solid fa-chart-line"></i> User Growth Trend</div>
+            <div class="card-sub">Monthly new user registrations</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="exportChart('growthChart')"><i class="fa-solid fa-download"></i> Export</button>
+        </div>
+        <div class="chart-wrap" style="height:220px;"><canvas id="growthChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="card-title"><i class="fa-solid fa-chart-bar"></i> Session Completion Rate</div>
+            <div class="card-sub">Monthly completion percentages</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="exportChart('completionChart')"><i class="fa-solid fa-download"></i> Export</button>
+        </div>
+        <div class="chart-wrap" style="height:220px;"><canvas id="completionChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="grid g-2">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="card-title"><i class="fa-solid fa-user-md"></i> Counselor Engagement</div>
+            <div class="card-sub">Active counselors per month</div>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:200px;"><canvas id="counselorEngagementChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="card-title"><i class="fa-solid fa-graduation-cap"></i> Discount Usage Analytics</div>
+            <div class="card-sub">How discounts are being used</div>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:200px;"><canvas id="discountChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="card">
+      <div class="section-header">
+        <div>
+          <div class="card-title"><i class="fa-solid fa-brain"></i> Monthly Mental Health Assessment Trends</div>
+          <div class="card-sub">Mood distribution trends across the platform</div>
+        </div>
+        <div class="tabs" style="margin-bottom:0;">
+          <div class="tab active" onclick="switchMoodView('week')">Weekly</div>
+          <div class="tab" onclick="switchMoodView('month')">Monthly</div>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:240px;"><canvas id="moodTrendChart"></canvas></div>
+      <div class="chart-legend" style="margin-top:12px;">
+        <div class="legend-item"><div class="legend-dot" style="background:#2DBF8A"></div>Happy</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#F5A623"></div>Anxious</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4A7CF6"></div>Sad</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#E8603A"></div>Stressed</div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="card">
+      <div class="section-header">
+        <div class="card-title"><i class="fa-solid fa-clipboard-list"></i> Export Reports</div>
+        <span class="section-action">Schedule Weekly Report</span>
+      </div>
+      <div class="grid g-3" style="gap:12px;">
+        <div style="background:var(--cream);border-radius:10px;padding:16px;cursor:pointer;" onclick="exportReport('users')" class="resource-card" style="cursor:pointer;">
+          <div class="resource-icon" style="background:var(--coral-pale);"><i class="fa-solid fa-user-group"></i></div>
+          <div class="resource-info">
+            <div class="resource-title">User Analytics Report</div>
+            <div class="resource-meta">Demographics, growth, retention · CSV/PDF</div>
+          </div>
+        </div>
+        <div class="resource-card" style="cursor:pointer;" onclick="exportReport('sessions')">
+          <div class="resource-icon" style="background:var(--blue-pale);"><i class="fa-solid fa-calendar-days"></i></div>
+          <div class="resource-info">
+            <div class="resource-title">Sessions Report</div>
+            <div class="resource-meta">Bookings, completions, revenue · CSV/PDF</div>
+          </div>
+        </div>
+        <div class="resource-card" style="cursor:pointer;" onclick="exportReport('counselors')">
+          <div class="resource-icon" style="background:var(--green-pale);"><i class="fa-solid fa-user-md"></i></div>
+          <div class="resource-info">
+            <div class="resource-title">Counselor Performance</div>
+            <div class="resource-meta">Ratings, sessions, engagement · CSV/PDF</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+renderSidebar('reports');
+renderTopbar('Reports & Analytics');
+
+const reports = SakhaDB.get('reports');
+const days30 = ChartUtils.days(30);
+
+new Chart(document.getElementById('growthChart').getContext('2d'), {
+  type: 'bar',
+  data: { labels: reports.monthly.labels, datasets: [{ data: reports.monthly.users, backgroundColor: '#E8603A', borderRadius: 6, hoverBackgroundColor: '#C44A28' }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#F0EBE4' } } } }
+});
+
+new Chart(document.getElementById('completionChart').getContext('2d'), {
+  type: 'line',
+  data: { labels: reports.monthly.labels, datasets: [{ data: reports.monthly.completionRate, borderColor: '#2DBF8A', backgroundColor: 'rgba(45,191,138,0.1)', borderWidth: 2.5, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#2DBF8A', fill: true }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { min: 70, max: 100, grid: { color: '#F0EBE4' }, ticks: { callback: v => v + '%' } } } }
+});
+
+new Chart(document.getElementById('counselorEngagementChart').getContext('2d'), {
+  type: 'bar',
+  data: { labels: reports.monthly.labels, datasets: [{ data: reports.monthly.counselorEngagement, backgroundColor: '#9B6FF5', borderRadius: 6 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#F0EBE4' } } } }
+});
+
+new Chart(document.getElementById('discountChart').getContext('2d'), {
+  type: 'doughnut',
+  data: { labels: reports.discountUsage.labels, datasets: [{ data: reports.discountUsage.data, backgroundColor: ['#4A7CF6', '#2DBF8A', '#E84040', '#9CA3AF'], borderWidth: 0 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'right', labels: { font: { size: 11 }, padding: 8 } } } }
+});
+
+let moodChart = null;
+const moodWeekData = {
+  labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  happy: [820,740,810,790,1020,1100,980],
+  anxious: [540,620,580,690,720,510,490],
+  sad: [320,390,410,380,290,210,240],
+  stressed: [280,310,340,300,250,180,200],
+};
+const moodMonthData = {
+  labels: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'],
+  happy: [2100,2400,2700,3100,3500,3800,4103],
+  anxious: [3200,3600,4000,4200,4500,4700,4821],
+  sad: [1800,2100,2400,2800,3000,3100,3240],
+  stressed: [1500,1700,2000,2300,2500,2700,2890],
+};
+
+function renderMoodChart(data) {
+  if (moodChart) moodChart.destroy();
+  moodChart = new Chart(document.getElementById('moodTrendChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: data.labels,
+      datasets: [
+        { label: 'Happy', data: data.happy, backgroundColor: '#2DBF8A', borderRadius: 4 },
+        { label: 'Anxious', data: data.anxious, backgroundColor: '#F5A623', borderRadius: 4 },
+        { label: 'Sad', data: data.sad, backgroundColor: '#4A7CF6', borderRadius: 4 },
+        { label: 'Stressed', data: data.stressed, backgroundColor: '#E8603A', borderRadius: 4 },
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#F0EBE4' } } } }
+  });
+}
+
+function switchMoodView(view) {
+  renderMoodChart(view === 'week' ? moodWeekData : moodMonthData);
+}
+
+renderMoodChart(moodWeekData);
+
+function exportChart(id) {
+  Toast.success(`Chart exported as PNG!`);
+}
+
+function exportReport(type) {
+  Toast.success(`${type.charAt(0).toUpperCase() + type.slice(1)} report is being prepared for download...`);
+}
+
+function exportAllReports() {
+  Toast.success('All reports exported successfully!');
+}
+
+// ─── SEARCH: Reports – filter visible data rows ───
+document.getElementById('reports-search').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('.data-table tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+
+</script>
+</body>
+</html>

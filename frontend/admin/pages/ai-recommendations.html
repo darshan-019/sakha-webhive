@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Recommendations — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ─── AI RECOMMENDATIONS STYLES ─── */
+.ai-banner { background:linear-gradient(135deg, var(--navy) 0%, #3D3078 100%); border-radius:var(--radius); padding:24px; color:white; margin-bottom:20px; }
+.match-score { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Sora',sans-serif; font-weight:800; font-size:13px; border:3px solid; }
+.rec-card { background:white; border-radius:var(--radius-sm); padding:16px; border:1px solid var(--border); }
+.rec-tag { display:inline-block; background:var(--purple-pale); color:var(--purple); font-size:11px; padding:2px 8px; border-radius:6px; font-weight:600; margin:2px; }
+.freq-card { background:var(--cream); border-radius:var(--radius-sm); padding:16px; text-align:center; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🧡</div>
+    <div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div>
+  </div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer">
+    <div class="admin-profile">
+      <div class="avatar">RK</div>
+      <div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search users or counselors..." id="page-search-input" autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="calendar-btn" onclick="toggleCalendarPanel()"><i class="fa-solid fa-calendar-days"></i></div>
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- AI Banner -->
+    <div class="ai-banner">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+        <span style="font-size:32px;"><i class="fa-solid fa-robot"></i></span>
+        <div>
+          <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:18px;">AI Recommendation Engine</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,0.7);">Rule-based matching system for personalized counselor & session recommendations</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <div><div style="font-family:'Sora',sans-serif;font-weight:800;font-size:22px;" id="banner-matches">0</div><div style="font-size:11px;color:rgba(255,255,255,0.6);">Matches Generated</div></div>
+        <div><div style="font-family:'Sora',sans-serif;font-weight:800;font-size:22px;" id="banner-followups">0</div><div style="font-size:11px;color:rgba(255,255,255,0.6);">Follow-up Reminders</div></div>
+        <div><div style="font-family:'Sora',sans-serif;font-weight:800;font-size:22px;" id="banner-accuracy">94%</div><div style="font-size:11px;color:rgba(255,255,255,0.6);">Match Acceptance</div></div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- User Selector -->
+    <div class="card">
+      <div class="card-header"><div class="card-title"><i class="fa-solid fa-user"></i> Generate Recommendation for User</div></div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <select id="user-select" style="flex:1;min-width:200px;padding:10px;border-radius:8px;border:1px solid var(--border);font-family:inherit;font-size:13px;" onchange="generateRecs()"></select>
+        <button class="btn btn-primary" onclick="generateRecs()"><i class="fa-solid fa-robot"></i> Generate Recommendations</button>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Counselor Recommendations -->
+    <div class="card" id="counselor-rec-card" style="display:none;">
+      <div class="card-header"><div class="card-title"><i class="fa-solid fa-user-doctor"></i> Best Counselor Matches</div></div>
+      <div class="grid g-3" id="counselor-rec-grid" style="gap:12px;"></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Session Frequency -->
+    <div class="card" id="frequency-card" style="display:none;">
+      <div class="card-header"><div class="card-title"><i class="fa-solid fa-calendar-day"></i> Suggested Session Frequency</div></div>
+      <div id="frequency-rec"></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Follow-up Reminders -->
+    <div class="card" id="followup-card" style="display:none;">
+      <div class="card-header"><div class="card-title"><i class="fa-solid fa-bell"></i> Follow-up Reminder Schedule</div></div>
+      <div id="followup-rec"></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- All Users Overview -->
+    <div class="card">
+      <div class="card-header"><div class="card-title"><i class="fa-solid fa-clipboard-list"></i> Platform-wide Recommendation Summary</div></div>
+      <div id="all-recs"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+let recCount = 0;
+let followupCount = 0;
+
+// ─── PAGE INIT ───
+
+renderSidebar('ai-recommendations');
+renderTopbar('<i class="fa-solid fa-robot"></i> AI Recommendation Panel');
+
+document.addEventListener('DOMContentLoaded', () => {
+  populateUserSelect();
+  buildAllRecsOverview();
+});
+
+
+// ─── POPULATE USER SELECT ───
+function populateUserSelect() {
+  const users = SakhaDB.get('users');
+  const sel = document.getElementById('user-select');
+  sel.innerHTML = '<option value="">— Select a user —</option>' +
+    users.map(u => `<option value="${u.id}">${u.id} (${u.moodPattern}, Risk: ${u.riskScore})</option>`).join('');
+}
+
+// ─── GENERATE RECOMMENDATIONS ───
+function generateRecs() {
+  const userId = document.getElementById('user-select').value;
+  if (!userId) { Toast.warning('Please select a user'); return; }
+  const users = SakhaDB.get('users');
+  const user = users.find(u => u.id === userId);
+  if (!user) return;
+
+  const counselors = SakhaDB.get('counselors');
+  const ranked = recommendCounselor(user, counselors);
+  const level = user.riskScore >= 70 ? 'critical' : user.riskScore >= 45 ? 'high' : user.riskScore >= 20 ? 'moderate' : 'low';
+  const freq = suggestFrequency(level);
+
+  recCount++;
+  followupCount += 2;
+  document.getElementById('banner-matches').textContent = recCount;
+  document.getElementById('banner-followups').textContent = followupCount;
+
+  // Counselor recommendations
+  document.getElementById('counselor-rec-card').style.display = 'block';
+  const colors = { coral:'#E8603A', blue:'#4A7CF6', amber:'#F5A623', purple:'#9B6FF5', green:'#2DBF8A' };
+  document.getElementById('counselor-rec-grid').innerHTML = ranked.slice(0, 3).map((c, i) => {
+    const scoreColor = i===0 ? '#2DBF8A' : i===1 ? '#4A7CF6' : '#9B6FF5';
+    return `
+    <div class="rec-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <div style="width:44px;height:44px;border-radius:50%;background:${colors[c.color]||'#E8603A'};display:flex;align-items:center;justify-content:center;font-family:'Sora';font-weight:800;font-size:15px;color:white;">${c.initials}</div>
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:13px;">${c.name}</div>
+          <div style="font-size:11px;color:var(--text-muted);">${c.experience} · ${c.rating||'N/A'}★</div>
+        </div>
+        <div class="match-score" style="color:${scoreColor};border-color:${scoreColor};">${c.matchScore}</div>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:8px;">${c.specialization}</div>
+      <div>
+        ${i===0?'<span class="rec-tag"><i class="fa-solid fa-crown"></i> Best Match</span>':''}
+        ${c.studentDiscount&&user.studentVerified?'<span class="rec-tag"><i class="fa-solid fa-graduation-cap"></i> Student Discount</span>':''}
+        ${c.rating>=4.7?'<span class="rec-tag"><i class="fa-solid fa-star"></i> Top Rated</span>':''}
+        ${c.available?'<span class="rec-tag" style="background:var(--green-pale);color:var(--green);"><i class="fa-solid fa-check"></i> Available Now</span>':''}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Frequency
+  document.getElementById('frequency-card').style.display = 'block';
+  document.getElementById('frequency-rec').innerHTML = `
+  <div style="display:flex;gap:16px;flex-wrap:wrap;">
+    <div class="freq-card" style="flex:1;min-width:160px;">
+      <div style="font-size:28px;margin-bottom:6px;"><i class="fa-solid fa-calendar-day"></i></div>
+      <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:18px;color:var(--navy);">${freq.frequency}</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Recommended</div>
+    </div>
+    <div style="flex:3;min-width:200px;padding:16px;background:var(--blue-pale);border-radius:var(--radius-sm);">
+      <div style="font-weight:700;margin-bottom:6px;">Why this frequency?</div>
+      <div style="font-size:13px;color:var(--text-secondary);">${freq.reason}</div>
+      <div style="margin-top:10px;font-size:12.5px;">
+        <strong>User Profile:</strong> ${user.moodPattern} pattern · Risk score ${user.riskScore}/100 · ${user.ageGroup}
+      </div>
+    </div>
+  </div>`;
+
+  // Follow-up
+  document.getElementById('followup-card').style.display = 'block';
+  const reminders = generateFollowUpReminders(user, freq);
+  document.getElementById('followup-rec').innerHTML = reminders.map(r => `
+  <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+    <div style="font-size:20px;">${r.icon}</div>
+    <div style="flex:1;">
+      <div style="font-weight:600;font-size:13px;">${r.title}</div>
+      <div style="font-size:11.5px;color:var(--text-secondary);">${r.desc}</div>
+    </div>
+    <div style="font-size:11.5px;font-weight:700;color:var(--navy);">${r.timing}</div>
+  </div>`).join('');
+}
+
+// ─── GENERATE FOLLOW-UP REMINDERS ───
+function generateFollowUpReminders(user, freq) {
+  return [
+    { icon:'<i class="fa-solid fa-calendar-check"></i>', title:'Session Booking Reminder', desc:`Remind ${user.id} to book their next session`, timing: freq.frequency === 'Daily' ? 'Tomorrow' : 'In 3 days' },
+    { icon:'<i class="fa-solid fa-moon"></i>', title:'Mood Check-In Prompt', desc:'Send mood tracking reminder in app', timing:'Every morning' },
+    { icon:'<i class="fa-solid fa-chart-line"></i>', title:'Progress Review', desc:'Weekly summary of mood trend and session outcomes', timing:'Every Sunday' },
+    { icon:'<i class="fa-solid fa-exclamation-triangle"></i>', title:'Risk Re-Assessment', desc:'Re-evaluate risk score based on latest activity', timing: user.riskScore > 45 ? 'Every 48 hrs' : 'Weekly' },
+  ];
+}
+
+// ─── PLATFORM OVERVIEW TABLE ───
+function buildAllRecsOverview() {
+  const users = SakhaDB.get('users');
+  const counselors = SakhaDB.get('counselors');
+
+  document.getElementById('all-recs').innerHTML = `
+  <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+    <thead><tr style="border-bottom:2px solid var(--border);">
+      <th style="text-align:left;padding:8px;font-size:11px;color:var(--text-muted);">User</th>
+      <th style="text-align:left;padding:8px;font-size:11px;color:var(--text-muted);">Risk</th>
+      <th style="text-align:left;padding:8px;font-size:11px;color:var(--text-muted);">Suggested Counselor</th>
+      <th style="text-align:left;padding:8px;font-size:11px;color:var(--text-muted);">Frequency</th>
+      <th style="text-align:left;padding:8px;font-size:11px;color:var(--text-muted);">Action</th>
+    </tr></thead>
+    <tbody>
+    ${users.map(u => {
+      const level = u.riskScore>=70?'critical':u.riskScore>=45?'high':u.riskScore>=20?'moderate':'low';
+      const ranked = recommendCounselor(u, counselors);
+      const top = ranked && ranked[0];
+      const freq = suggestFrequency(level);
+      return `<tr style="border-bottom:1px solid var(--border);">
+        <td style="padding:10px 8px;font-weight:700;">${u.id}</td>
+        <td style="padding:10px 8px;">${riskBadge(level)}</td>
+        <td style="padding:10px 8px;">${top ? top.name : '—'}</td>
+        <td style="padding:10px 8px;color:var(--text-secondary);">${freq.frequency}</td>
+        <td style="padding:10px 8px;"><button class="btn btn-ghost" style="font-size:11px;padding:4px 10px;" onclick="document.getElementById('user-select').value='${u.id}';generateRecs();">View Full Rec</button></td>
+      </tr>`;
+    }).join('')}
+    </tbody>
+  </table>`;
+}
+
+// ─── SEARCH: AI Recommendations – filter counselor matches by typing user ───
+document.addEventListener('DOMContentLoaded', function() {
+  const inp = document.getElementById('page-search-input');
+  if (!inp) return;
+  inp.addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    // Mirror into the user dropdown if it exists
+    const sel = document.getElementById('rec-user');
+    if (sel && q) {
+      Array.from(sel.options).forEach(opt => {
+        opt.style.display = opt.text.toLowerCase().includes(q) ? '' : 'none';
+      });
+      // Select first visible option
+      const visible = Array.from(sel.options).find(o => o.style.display !== 'none');
+      if (visible) { sel.value = visible.value; generateRecommendation && generateRecommendation(); }
+    }
+    // Also filter summary cards
+    document.querySelectorAll('.card').forEach(card => {
+      if (!q) { card.style.display = ''; return; }
+      card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+});
+
+</script>
+</body>
+</html>

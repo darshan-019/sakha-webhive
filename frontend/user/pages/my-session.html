@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Session - Sakha</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.session-grid { display:grid; grid-template-columns: 1fr; gap:16px; }
+.session-status {
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--cream); border:1px solid var(--border);
+  border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700; color:var(--navy);
+}
+.session-status .dot { width:8px; height:8px; border-radius:50%; background:var(--green); }
+.action-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+.note-item {
+  border:1px solid var(--border); border-radius:12px; padding:12px;
+  background:white; font-size:13px; color:var(--text-secondary);
+}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">S</div>
+    <div><div class="brand-text">Sakha</div><div class="brand-sub">Your Wellness Space</div></div>
+  </div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer">
+    <div class="user-profile">
+      <div class="user-avatar">A<div class="online-dot"></div></div>
+      <div class="user-info">
+        <div class="user-name">Arjun Sharma</div>
+        <div class="user-streak">14-day streak</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-greeting" id="topbar-greeting"></div>
+    <div class="topbar-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search sessions..."></div>
+    <div class="icon-btn"><i class="fa-solid fa-bell"></i></div>
+  </div>
+
+  <div class="content">
+    <div class="welcome-banner" style="margin-bottom:20px;">
+      <div style="position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.45);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Session Center</div>
+          <div style="font-family:'Sora',sans-serif;font-size:24px;font-weight:800;">My Session</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.55);margin-top:4px;">Track your next counseling session and preparation notes.</div>
+        </div>
+        <span class="session-status"><span class="dot"></span> Session confirmed</span>
+      </div>
+    </div>
+
+    <div class="session-grid">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="card-title"><i class="fa-solid fa-calendar-days" style="color:var(--coral)"></i> Upcoming Session</div>
+            <div class="card-sub">Your next appointment details</div>
+          </div>
+          <span class="badge green">In 2 days</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
+          <div class="note-item"><strong>Date:</strong> Friday, March 13, 2026</div>
+          <div class="note-item"><strong>Time:</strong> 6:30 PM</div>
+          <div class="note-item"><strong>Counselor:</strong> Dr. Neha Verma</div>
+          <div class="note-item"><strong>Mode:</strong> In-app session</div>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-ghost" onclick="addReminderFromData('2026-03-13', '6:30 PM', 'Session with Dr. Neha Verma')"><i class="fa-solid fa-calendar-plus"></i> Add Reminder</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../../home/config.js"></script>
+<script src="../js/components.js"></script>
+<script>
+renderSidebar('my-session');
+renderTopbar('<span>My <span style="color:var(--coral)">Session</span></span>');
+
+async function fetchMySessions() {
+  const sessionStr = localStorage.getItem('sakha_user_session');
+  if (!sessionStr) return;
+  const session = JSON.parse(sessionStr);
+
+  try {
+    const res = await fetch(`${SAKHA_CONFIG.apiBase}/bookings/user`, {
+      headers: { 'Authorization': `Bearer ${session.token}` }
+    });
+    const bookings = await res.json();
+    if (res.ok) {
+      renderSessions(bookings);
+    }
+  } catch (e) {
+    console.error('Error fetching sessions:', e);
+  }
+}
+
+function renderSessions(bookings) {
+  window.mySessionBookings = bookings;
+  const grid = document.querySelector('.session-grid');
+  if (!grid) return;
+
+  if (bookings.length === 0) {
+    grid.innerHTML = `
+      <div class="card" style="text-align:center; padding:40px;">
+        <i class="fa-solid fa-calendar-xmark" style="font-size:40px; color:var(--text-muted); margin-bottom:16px;"></i>
+        <div class="card-title">No sessions booked yet</div>
+        <p class="card-sub">Go to the Counseling tab to book your first session.</p>
+        <a href="counseling.html" class="btn btn-primary" style="display:inline-flex; margin-top:16px;">Book Now</a>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = bookings.map(b => {
+    const isUpcoming = b.status === 'upcoming';
+    return `
+      <div class="card" style="margin-bottom:16px;">
+        <div class="section-header">
+          <div>
+            <div class="card-title"><i class="fa-solid fa-calendar-days" style="color:var(--coral)"></i> ${isUpcoming ? 'Upcoming' : 'Past'} Session</div>
+            <div class="card-sub">Appointment details</div>
+          </div>
+          <span class="badge ${isUpcoming ? 'green' : 'blue'}">${b.status.toUpperCase()}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+          <div class="note-item"><strong>Date:</strong> ${new Date(b.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</div>
+          <div class="note-item"><strong>Time:</strong> ${b.time}</div>
+          <div class="note-item"><strong>Counselor:</strong> ${b.counselorId.name}</div>
+          <div class="note-item"><strong>Mode:</strong> <span style="color:var(--coral); font-weight:800;">${b.type === 'video' ? 'Video Call' : 'Chat Session'}</span></div>
+        </div>
+        <div class="action-row">
+          ${isUpcoming ? `<button class="btn btn-primary" onclick="startSession('${b._id}', '${b.type}')"><i class="fa-solid fa-${b.type === 'video' ? 'video' : 'comments'}"></i> Start Session</button>` : ''}
+          ${isUpcoming ? `<button class="btn btn-ghost" onclick="addReminderFromBooking('${b._id}')"><i class="fa-solid fa-calendar-plus"></i> Add Reminder</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+const REMINDER_STORAGE_KEY = 'sakha_session_reminders';
+
+function parseDateTime(dateStr, timeStr) {
+  const dt = new Date(dateStr);
+  if (Number.isNaN(dt.getTime())) return null;
+
+  const m = String(timeStr || '').trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!m) return dt;
+
+  let hour = parseInt(m[1], 10);
+  const minute = parseInt(m[2], 10);
+  const ap = m[3].toUpperCase();
+  if (ap === 'PM' && hour < 12) hour += 12;
+  if (ap === 'AM' && hour === 12) hour = 0;
+  dt.setHours(hour, minute, 0, 0);
+  return dt;
+}
+
+function showReminderToast(msg) {
+  if (typeof Toast !== 'undefined') {
+    Toast.show(msg, 'success');
+  } else {
+    alert(msg);
+  }
+}
+
+async function sendBrowserNotification(title, body) {
+  if (!('Notification' in window)) return false;
+
+  if (Notification.permission === 'default') {
+    try {
+      await Notification.requestPermission();
+    } catch (_) {}
+  }
+
+  if (Notification.permission !== 'granted') return false;
+  new Notification(title, { body, icon: '/favicon.ico' });
+  return true;
+}
+
+function loadSavedReminders() {
+  try {
+    return JSON.parse(localStorage.getItem(REMINDER_STORAGE_KEY) || '[]');
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveReminder(reminder) {
+  const all = loadSavedReminders();
+  if (all.some(r => r.id === reminder.id)) return;
+  all.push(reminder);
+  localStorage.setItem(REMINDER_STORAGE_KEY, JSON.stringify(all));
+}
+
+function scheduleReminderTimer(reminder) {
+  const delay = new Date(reminder.remindAt).getTime() - Date.now();
+  if (delay <= 0) return;
+
+  setTimeout(async function() {
+    const text = `${reminder.title} starts at ${reminder.time}.`;
+    const sent = await sendBrowserNotification('Sakha Session Reminder', text);
+    if (!sent) showReminderToast(`Reminder: ${text}`);
+  }, delay);
+}
+
+function addReminderFromData(dateStr, timeStr, title) {
+  const sessionAt = parseDateTime(dateStr, timeStr);
+  if (!sessionAt) {
+    showReminderToast('Could not set reminder for this session.');
+    return;
+  }
+
+  const remindAt = new Date(sessionAt.getTime() - 30 * 60 * 1000);
+  const id = `${title}-${dateStr}-${timeStr}`;
+  const reminder = {
+    id,
+    title,
+    date: dateStr,
+    time: timeStr,
+    remindAt: remindAt.toISOString()
+  };
+
+  saveReminder(reminder);
+
+  if (remindAt.getTime() <= Date.now()) {
+    sendBrowserNotification('Sakha Session Reminder', `${title} starts at ${timeStr}.`)
+      .then(function(sent) {
+        if (!sent) showReminderToast(`Reminder saved. ${title} is starting soon.`);
+      });
+  } else {
+    scheduleReminderTimer(reminder);
+    showReminderToast('Reminder set for 30 minutes before session.');
+  }
+}
+
+function addReminderFromBooking(bookingId) {
+  const list = window.mySessionBookings || [];
+  const b = list.find(function(item) { return item._id === bookingId; });
+  if (!b) {
+    showReminderToast('Booking not found for reminder.');
+    return;
+  }
+
+  const counselorName = b.counselorId && b.counselorId.name ? b.counselorId.name : 'your counselor';
+  addReminderFromData(b.date, b.time, `Session with ${counselorName}`);
+}
+
+function hydrateReminderTimers() {
+  const reminders = loadSavedReminders();
+  reminders.forEach(function(r) {
+    const remindTs = new Date(r.remindAt).getTime();
+    if (remindTs > Date.now()) scheduleReminderTimer(r);
+  });
+}
+
+function startSession(id, type) {
+  if (type === 'video') {
+    window.location.href = `../../video-call.html?id=${id}&role=user`;
+  } else {
+    alert('Opening chat session...');
+  }
+}
+
+hydrateReminderTimers();
+fetchMySessions();
+</script>
+</body>
+</html>

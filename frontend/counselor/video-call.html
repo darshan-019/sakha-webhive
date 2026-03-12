@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sakha — Video Call</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/styles.css"/>
+  <style>
+    :root{--brand-orange:#FF6B35;--brand-orange-soft:#FFE8D6;--deep:#1A1A2E;--surface:#F8F4F0;--card:#FFFFFF;--text-primary:#1A1A2E;--text-secondary:#6B6B7B;--text-muted:#A0A0B0;--green:#2ECC71;--green-soft:#E8F8EF;--red:#E74C3C;--red-soft:#FDEDEC;--yellow:#F5C518;--yellow-soft:#FEF9E7;--blue:#3498DB;--blue-soft:#EBF5FB;--border:#EDE9E4;--shadow-sm:0 2px 8px rgba(26,26,46,0.06);--shadow-md:0 8px 24px rgba(26,26,46,0.10);--radius:16px;--radius-sm:10px;--sidebar-w:260px;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-primary);height:100vh;display:flex;overflow:hidden;}
+    .sidebar{width:var(--sidebar-w);height:100vh;background:var(--deep);display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:100;padding:0 0 24px;}
+    .sidebar-logo{display:flex;align-items:center;gap:10px;padding:28px 24px 24px;border-bottom:1px solid rgba(255,255,255,0.07);}
+    .logo-orb{width:36px;height:36px;background:var(--brand-orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:white;flex-shrink:0;}
+    .logo-wordmark{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:white;letter-spacing:2px;}
+    .logo-sub{font-size:10px;color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase;margin-top:1px;}
+    .sidebar-section-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.25);padding:20px 24px 8px;}
+    .sidebar-nav{flex:1;overflow-y:auto;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;font-size:14px;font-weight:500;color:rgba(255,255,255,0.55);cursor:pointer;transition:all 0.2s;text-decoration:none;position:relative;}
+    .nav-item:hover{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.05);}
+    .nav-item.active{color:white;background:rgba(255,107,53,0.18);}
+    .nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand-orange);border-radius:0 2px 2px 0;}
+    .nav-icon{width:18px;height:18px;opacity:0.7;flex-shrink:0;}
+    .nav-item.active .nav-icon{opacity:1;}
+    .nav-badge{margin-left:auto;background:var(--brand-orange);color:white;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+    .sidebar-footer{padding:16px 24px 0;border-top:1px solid rgba(255,255,255,0.07);}
+    .counselor-card{display:flex;align-items:center;gap:12px;}
+    .counselor-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--brand-orange),#E8461E);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:white;flex-shrink:0;}
+    .counselor-info{flex:1;min-width:0;}
+    .counselor-name{font-size:13px;font-weight:600;color:white;}
+    .counselor-status{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,0.4);margin-top:1px;}
+    .status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+    .logout-btn{margin-top:12px;width:100%;display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.45);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .18s;}
+    .logout-btn:hover{background:rgba(239,68,68,0.15);color:#FCA5A5;border-color:rgba(239,68,68,0.3);}
+
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+
+    /* EMERGENCY BANNER */
+    @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.5;}}
+    .emergency-banner{background:linear-gradient(90deg,#C0392B,#E74C3C);display:flex;align-items:center;gap:14px;padding:10px 20px;flex-shrink:0;}
+    .emergency-banner.hidden{display:none;}
+    .emergency-pulse{width:10px;height:10px;border-radius:50%;background:white;animation:blink 1.2s infinite;flex-shrink:0;}
+    .emergency-text{flex:1;font-size:13px;font-weight:600;color:white;}
+    .emergency-text strong{font-weight:800;}
+    .emergency-btn{padding:5px 14px;border-radius:8px;font-size:11px;font-weight:700;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+    .emergency-btn-white{background:white;color:var(--red);}
+    .emergency-btn-outline{background:rgba(255,255,255,0.15);color:white;margin-left:6px;}
+
+    /* VIDEO LAYOUT */
+    .video-layout{flex:1;display:grid;grid-template-columns:1fr 320px;overflow:hidden;}
+
+    /* CALL STAGE */
+    .call-stage{display:flex;flex-direction:column;background:#0D0D1A;position:relative;overflow:hidden;}
+    
+    /* MAIN VIDEO */
+    .main-video{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+    .main-video-bg{position:absolute;inset:0;background:linear-gradient(135deg,#1A1A2E,#0D0D1A);}
+    .main-video-person{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+    .waiting-avatar{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#FF6B35,#C84B1A);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:32px;color:white;border:4px solid rgba(255,255,255,0.15);}
+    .waiting-avatar.live{animation:ring 2s infinite;}
+    @keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(255,107,53,0);}50%{box-shadow:0 0 0 16px rgba(255,107,53,0.1);}}
+    .waiting-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:white;}
+    .waiting-status{font-size:14px;color:rgba(255,255,255,0.6);}
+    .emergency-call-badge{background:var(--red);color:white;font-size:12px;font-weight:800;padding:6px 14px;border-radius:20px;animation:blink 1.5s infinite;letter-spacing:0.5px;}
+
+    /* SELF VIEW */
+    .self-view{position:absolute;bottom:80px;right:16px;width:160px;height:110px;border-radius:12px;background:linear-gradient(135deg,#2A2A3E,#1A1A2E);border:2px solid rgba(255,255,255,0.15);overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,0.4);cursor:move;}
+    .self-view-label{font-size:11px;color:rgba(255,255,255,0.5);text-align:center;}
+    .self-view-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--brand-orange),#E8461E);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:white;margin:0 auto 6px;}
+
+    /* TIMER */
+    .call-timer{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.5);color:white;font-size:13px;font-weight:600;padding:6px 16px;border-radius:20px;display:flex;align-items:center;gap:8px;}
+    .rec-dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1s infinite;}
+    .call-timer.hidden{display:none;}
+
+    /* CALL CONTROLS */
+    .call-controls{position:absolute;bottom:0;left:0;right:0;padding:16px 20px;background:linear-gradient(to top,rgba(0,0,0,0.7),transparent);display:flex;align-items:center;justify-content:center;gap:12px;}
+    .ctrl-btn{width:48px;height:48px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:16px;}
+    .ctrl-btn-dark{background:rgba(255,255,255,0.15);color:white;}
+    .ctrl-btn-dark:hover{background:rgba(255,255,255,0.25);}
+    .ctrl-btn-muted{background:rgba(231,76,60,0.3);color:white;}
+    .ctrl-btn-end{background:var(--red);color:white;width:58px;height:58px;font-size:20px;}
+    .ctrl-btn-end:hover{background:#C0392B;transform:scale(1.05);}
+    .ctrl-btn-start{background:var(--green);color:white;width:58px;height:58px;font-size:20px;}
+    .ctrl-btn-start:hover{background:#27AE60;transform:scale(1.05);}
+    .ctrl-label{font-size:9px;color:rgba(255,255,255,0.5);text-align:center;margin-top:4px;}
+    .ctrl-group{display:flex;flex-direction:column;align-items:center;}
+
+    /* EMERGENCY IN-CALL STRIP */
+    .incall-emergency-strip{position:absolute;top:16px;left:16px;background:rgba(231,76,60,0.9);border-radius:10px;padding:8px 14px;display:flex;align-items:center;gap:8px;max-width:320px;}
+    .incall-emergency-strip.hidden{display:none;}
+    .ies-icon{font-size:14px;flex-shrink:0;}
+    .ies-text{font-size:11px;color:white;font-weight:600;}
+    .ies-btn{font-size:10px;font-weight:800;background:white;color:var(--red);border:none;border-radius:5px;padding:3px 8px;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;margin-left:4px;}
+
+    /* SIDEBAR PANEL */
+    .side-panel{background:var(--card);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+    .side-panel-tabs{display:flex;border-bottom:1px solid var(--border);}
+    .side-tab{flex:1;padding:12px;font-size:12px;font-weight:600;color:var(--text-muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;font-family:'DM Sans',sans-serif;}
+    .side-tab.active{color:var(--brand-orange);border-bottom-color:var(--brand-orange);}
+
+    /* CLIENT SELECTOR */
+    .client-select-area{padding:14px 16px;border-bottom:1px solid var(--border);}
+    .client-select-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:8px;}
+    .client-option{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);cursor:pointer;border:1.5px solid var(--border);margin-bottom:6px;transition:all 0.15s;background:var(--surface);}
+    .client-option:hover{border-color:var(--brand-orange);}
+    .client-option.selected{border-color:var(--brand-orange);background:var(--brand-orange-soft);}
+    .client-option.emergency-opt{border-color:var(--red);background:rgba(231,76,60,0.05);}
+    .co-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0;}
+    .co-info{flex:1;}
+    .co-name{font-size:13px;font-weight:600;color:var(--text-primary);}
+    .co-status{font-size:10px;color:var(--text-muted);margin-top:1px;}
+    .co-emergency-tag{font-size:9px;font-weight:800;background:var(--red);color:white;padding:1px 5px;border-radius:4px;margin-left:4px;}
+
+    /* CALL LOG */
+    .call-log{flex:1;overflow-y:auto;padding:12px 14px;}
+    .log-entry{padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:8px;background:var(--surface);}
+    .log-entry.emergency{border-color:rgba(231,76,60,0.3);background:var(--red-soft);}
+    .log-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+    .log-name{font-size:13px;font-weight:600;color:var(--text-primary);}
+    .log-time{font-size:10px;color:var(--text-muted);}
+    .log-meta{font-size:11px;color:var(--text-secondary);}
+    .log-badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:6px;margin-top:4px;display:inline-block;}
+    .log-badge-done{background:var(--green-soft);color:#27AE60;}
+    .log-badge-emergency{background:var(--red-soft);color:var(--red);}
+    .log-badge-free{background:var(--brand-orange-soft);color:var(--brand-orange);}
+
+    /* IN CALL CHAT */
+    .incall-chat{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+    .incall-msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
+    .ic-msg{padding:8px 10px;border-radius:10px;font-size:12px;max-width:85%;}
+    .ic-msg.client{background:var(--surface);border:1px solid var(--border);align-self:flex-start;}
+    .ic-msg.counselor{background:var(--brand-orange);color:white;align-self:flex-end;}
+    .incall-input{border-top:1px solid var(--border);padding:10px 14px;display:flex;gap:8px;}
+    .incall-input input{flex:1;border:1.5px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none;}
+    .incall-input input:focus{border-color:var(--brand-orange);}
+    .incall-send{background:var(--brand-orange);border:none;border-radius:8px;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+    /* PANEL CONTENT */
+    .panel-content{flex:1;overflow-y:auto;}
+    .tab-pane{display:none;}
+    .tab-pane.active{display:flex;flex-direction:column;height:100%;}
+
+    /* UPCOMING */
+    .upcoming-section{padding:12px 14px;}
+    .up-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:8px;}
+    .up-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+    .up-item:last-child{border-bottom:none;}
+    .up-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0;}
+    .up-info{flex:1;}
+    .up-name{font-size:13px;font-weight:600;}
+    .up-time{font-size:11px;color:var(--text-muted);margin-top:1px;}
+    .up-btn{font-size:11px;font-weight:700;color:var(--brand-orange);background:var(--brand-orange-soft);border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+    .up-btn.emergency-up{color:white;background:var(--red);animation:blink 1.5s infinite;}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+    ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="logo-orb">◉</div><div><div class="logo-wordmark">SAKHA</div><div class="logo-sub">Counselor Portal</div></div></div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Main</div>
+    <a href="counselor-dashboard.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+    <a href="clients.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>My Clients<span class="nav-badge">18</span></a>
+    <a href="sessions.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Sessions</a>
+    <a href="chat.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat<span class="nav-badge">3</span></a>
+    <a href="video-call.html" class="nav-item active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Video Call</a>
+    <a href="crisis-alerts.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Crisis Alerts<span class="nav-badge" style="background:var(--red)">2</span></a>
+    <div class="sidebar-section-label">Account</div>
+    <a href="profile.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>My Profile</a>
+    <a href="settings.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M2 12h2M20 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/></svg>Settings</a>
+  </nav>
+  <div class="sidebar-footer"><div class="counselor-card"><div class="counselor-avatar">DR</div><div class="counselor-info"><div class="counselor-name">Dr. Riya Sharma</div><div class="counselor-status"><div class="status-dot"></div>Available</div></div></div><button class="logout-btn" onclick="handleLogout()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log Out</button></div>
+</aside>
+
+<main class="main">
+  <!-- EMERGENCY BANNER -->
+  <div class="emergency-banner" id="emergencyBanner">
+    <div class="emergency-pulse"></div>
+    <div class="emergency-text">🚨 <strong>Emergency Video Call Request:</strong> Rohan Kumar is in crisis and is requesting an immediate FREE emergency video session.</div>
+    <button class="emergency-btn emergency-btn-white" onclick="startEmergencyCall()">Answer Emergency Call</button>
+    <button class="emergency-btn emergency-btn-outline" onclick="document.getElementById('emergencyBanner').classList.add('hidden')">Dismiss</button>
+  </div>
+
+  <div class="video-layout">
+    <!-- CALL STAGE -->
+    <div class="call-stage" id="callStage">
+      <div class="main-video">
+        <div class="main-video-bg"></div>
+
+        <!-- TIMER (shows when in call) -->
+        <div class="call-timer hidden" id="callTimer">
+          <div class="rec-dot"></div>
+          <span id="timerDisplay">00:00</span>
+          <span style="color:rgba(255,255,255,0.5);font-size:11px">· Encrypted</span>
+        </div>
+
+        <!-- EMERGENCY IN-CALL STRIP -->
+        <div class="incall-emergency-strip hidden" id="incallStrip">
+          <span class="ies-icon">🚨</span>
+          <span class="ies-text">Emergency session — FREE · Crisis flagged by Sakha AI</span>
+          <button class="ies-btn" onclick="window.location.href='crisis-alerts.html'">View Alert</button>
+        </div>
+
+        <!-- WAITING / IN-CALL STATE -->
+        <div class="main-video-person" id="waitingState">
+          <div class="waiting-avatar" id="clientAvatar">RK</div>
+          <div class="waiting-name" id="clientNameDisplay">Rohan Kumar</div>
+          <div class="waiting-status" id="callStatus">Waiting to connect… Select a client or answer emergency call</div>
+          <div class="emergency-call-badge" id="emergencyCallBadge">🚨 EMERGENCY — FREE SESSION</div>
+        </div>
+      </div>
+
+      <!-- SELF VIEW -->
+      <div class="self-view">
+        <div>
+          <div class="self-view-avatar">DR</div>
+          <div class="self-view-label">Dr. Riya Sharma<br/><span style="font-size:9px">You</span></div>
+        </div>
+      </div>
+
+      <!-- CONTROLS -->
+      <div class="call-controls">
+        <div class="ctrl-group">
+          <button class="ctrl-btn ctrl-btn-dark" id="micBtn" onclick="toggleMic()" title="Mute">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <div class="ctrl-label">Mute</div>
+        </div>
+        <div class="ctrl-group">
+          <button class="ctrl-btn ctrl-btn-dark" id="camBtn" onclick="toggleCam()" title="Camera">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          </button>
+          <div class="ctrl-label">Camera</div>
+        </div>
+        <div class="ctrl-group">
+          <button class="ctrl-btn ctrl-btn-dark" onclick="alert('Screen sharing started')" title="Share Screen">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </button>
+          <div class="ctrl-label">Share</div>
+        </div>
+        <div class="ctrl-group">
+          <button class="ctrl-btn ctrl-btn-start" id="startBtn" onclick="startCall()" title="Start Call">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          </button>
+          <div class="ctrl-label">Start</div>
+        </div>
+        <div class="ctrl-group">
+          <button class="ctrl-btn ctrl-btn-end" id="endBtn" onclick="endCall()" title="End Call" style="display:none">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.42 19.42 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.88 8.96"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+          </button>
+          <div class="ctrl-label" id="endLabel" style="display:none">End</div>
+        </div>
+        <div class="ctrl-group">
+          <button class="ctrl-btn ctrl-btn-dark" onclick="alert('More options')" title="More">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+          </button>
+          <div class="ctrl-label">More</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDE PANEL -->
+    <div class="side-panel">
+      <div class="side-panel-tabs">
+        <button class="side-tab active" onclick="showTab('clients',this)">Clients</button>
+        <button class="side-tab" onclick="showTab('chat',this)">In-Call Chat</button>
+        <button class="side-tab" onclick="showTab('log',this)">Call Log</button>
+      </div>
+
+      <!-- CLIENTS TAB -->
+      <div class="tab-pane active" id="tab-clients">
+        <div class="client-select-area">
+          <div class="client-select-label">Select Client to Call</div>
+
+          <div class="client-option emergency-opt selected" onclick="selectClient(this,'rk')" data-client="rk">
+            <div class="co-avatar" style="background:linear-gradient(135deg,#FF6B35,#C84B1A)">RK</div>
+            <div class="co-info">
+              <div class="co-name">Rohan Kumar <span class="co-emergency-tag">🚨 EMERGENCY</span></div>
+              <div class="co-status">Depression · Crisis flagged · FREE session</div>
+            </div>
+          </div>
+
+          <div class="client-option" onclick="selectClient(this,'am')" data-client="am">
+            <div class="co-avatar" style="background:linear-gradient(135deg,#3498DB,#1A6DAB)">AM</div>
+            <div class="co-info">
+              <div class="co-name">Ananya Mehta</div>
+              <div class="co-status">Anxiety · Session 7 · Today 3:00 PM</div>
+            </div>
+          </div>
+
+          <div class="client-option" onclick="selectClient(this,'ps')" data-client="ps">
+            <div class="co-avatar" style="background:linear-gradient(135deg,#9B59B6,#6C3483)">PS</div>
+            <div class="co-info">
+              <div class="co-name">Priya Sharma</div>
+              <div class="co-status">Stress · Session 3 · Today 5:30 PM</div>
+            </div>
+          </div>
+
+          <div class="client-option" onclick="selectClient(this,'vt')" data-client="vt">
+            <div class="co-avatar" style="background:linear-gradient(135deg,#2ECC71,#1A8A4A)">VT</div>
+            <div class="co-info">
+              <div class="co-name">Vikram Thakur</div>
+              <div class="co-status">Social Anxiety · Group session</div>
+            </div>
+          </div>
+
+          <div class="client-option" onclick="selectClient(this,'sr')" data-client="sr">
+            <div class="co-avatar" style="background:linear-gradient(135deg,#E74C3C,#922B21)">SR</div>
+            <div class="co-info">
+              <div class="co-name">Sneha Rao</div>
+              <div class="co-status">PTSD · EMDR Session 13</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- UPCOMING -->
+        <div class="upcoming-section">
+          <div class="up-label">Upcoming Today</div>
+          <div class="up-item">
+            <div class="up-av" style="background:linear-gradient(135deg,#FF6B35,#C84B1A)">RK</div>
+            <div class="up-info"><div class="up-name">Rohan Kumar</div><div class="up-time">🚨 EMERGENCY — Now</div></div>
+            <button class="up-btn emergency-up" onclick="startEmergencyCall()">Answer</button>
+          </div>
+          <div class="up-item">
+            <div class="up-av" style="background:linear-gradient(135deg,#9B59B6,#6C3483)">PS</div>
+            <div class="up-info"><div class="up-name">Priya Sharma</div><div class="up-time">3:00 PM · 45 min</div></div>
+            <button class="up-btn" onclick="selectClientAndCall('ps')">Start</button>
+          </div>
+          <div class="up-item">
+            <div class="up-av" style="background:linear-gradient(135deg,#2ECC71,#1A8A4A)">VT</div>
+            <div class="up-info"><div class="up-name">Vikram Thakur</div><div class="up-time">5:30 PM · Group</div></div>
+            <button class="up-btn" onclick="selectClientAndCall('vt')">Start</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- IN-CALL CHAT TAB -->
+      <div class="tab-pane" id="tab-chat" style="display:flex;flex-direction:column;">
+        <div class="incall-msgs" id="incallMsgs">
+          <div class="ic-msg client">Rohan: I'm so scared right now</div>
+          <div class="ic-msg counselor">I'm here with you. Take a slow breath with me.</div>
+        </div>
+        <div class="incall-input">
+          <input id="incallMsgInput" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendIncallMsg()"/>
+          <button class="incall-send" onclick="sendIncallMsg()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- CALL LOG TAB -->
+      <div class="tab-pane" id="tab-log">
+        <div class="call-log">
+          <div class="log-entry emergency">
+            <div class="log-top"><div class="log-name">Rohan Kumar</div><div class="log-time">Today 8:22 AM</div></div>
+            <div class="log-meta">Missed emergency call · Crisis flagged</div>
+            <span class="log-badge log-badge-emergency">🚨 Emergency</span>
+            <span class="log-badge log-badge-free" style="margin-left:4px">🆓 Free Session</span>
+          </div>
+          <div class="log-entry">
+            <div class="log-top"><div class="log-name">Ananya Mehta</div><div class="log-time">Today 9:00 AM</div></div>
+            <div class="log-meta">50 min · CBT Session 6 · Completed</div>
+            <span class="log-badge log-badge-done">✓ Completed</span>
+          </div>
+          <div class="log-entry">
+            <div class="log-top"><div class="log-name">Sneha Rao</div><div class="log-time">Mar 7 · 11:00 AM</div></div>
+            <div class="log-meta">45 min · EMDR Session 12 · Completed</div>
+            <span class="log-badge log-badge-done">✓ Completed</span>
+          </div>
+          <div class="log-entry">
+            <div class="log-top"><div class="log-name">Vikram Thakur</div><div class="log-time">Mar 6 · 5:30 PM</div></div>
+            <div class="log-meta">30 min · Group check-in</div>
+            <span class="log-badge log-badge-done">✓ Completed</span>
+          </div>
+          <div class="log-entry emergency">
+            <div class="log-top"><div class="log-name">Kavya Pillai</div><div class="log-time">Mar 5 · 2:15 PM</div></div>
+            <div class="log-meta">22 min · Emergency crisis call · Free session granted</div>
+            <span class="log-badge log-badge-emergency">🚨 Emergency</span>
+            <span class="log-badge log-badge-free" style="margin-left:4px">🆓 Free</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const clientInfo = {
+  rk:{initials:'RK',grad:'linear-gradient(135deg,#FF6B35,#C84B1A)',name:'Rohan Kumar',emergency:true},
+  am:{initials:'AM',grad:'linear-gradient(135deg,#3498DB,#1A6DAB)',name:'Ananya Mehta',emergency:false},
+  ps:{initials:'PS',grad:'linear-gradient(135deg,#9B59B6,#6C3483)',name:'Priya Sharma',emergency:false},
+  vt:{initials:'VT',grad:'linear-gradient(135deg,#2ECC71,#1A8A4A)',name:'Vikram Thakur',emergency:false},
+  sr:{initials:'SR',grad:'linear-gradient(135deg,#E74C3C,#922B21)',name:'Sneha Rao',emergency:false},
+};
+
+let currentClient = 'rk', inCall = false, timerInterval, seconds = 0;
+let micMuted = false, camOff = false;
+
+function selectClient(el, id) {
+  document.querySelectorAll('.client-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  currentClient = id;
+  const c = clientInfo[id];
+  document.getElementById('clientAvatar').textContent = c.initials;
+  document.getElementById('clientAvatar').style.background = c.grad;
+  document.getElementById('clientNameDisplay').textContent = c.name;
+  document.getElementById('callStatus').textContent = 'Ready to call · Click Start when ready';
+  document.getElementById('emergencyCallBadge').style.display = c.emergency ? '' : 'none';
+}
+
+function selectClientAndCall(id) {
+  selectClient(document.querySelector(`[data-client="${id}"]`), id);
+  startCall();
+}
+
+function startEmergencyCall() {
+  document.getElementById('emergencyBanner').classList.add('hidden');
+  selectClient(document.querySelector('[data-client="rk"]'), 'rk');
+  startCall();
+}
+
+function startCall() {
+  if(inCall) return;
+  inCall = true;
+  const c = clientInfo[currentClient];
+  document.getElementById('callStatus').textContent = `Connected with ${c.name}`;
+  document.getElementById('callTimer').classList.remove('hidden');
+  document.getElementById('startBtn').style.display = 'none';
+  document.getElementById('endBtn').style.display = '';
+  document.getElementById('endLabel').style.display = '';
+  if(c.emergency) document.getElementById('incallStrip').classList.remove('hidden');
+  seconds = 0;
+  timerInterval = setInterval(() => {
+    seconds++;
+    const m = String(Math.floor(seconds/60)).padStart(2,'0');
+    const s = String(seconds%60).padStart(2,'0');
+    document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+  }, 1000);
+  document.getElementById('clientAvatar').classList.add('live');
+}
+
+function endCall() {
+  if(!inCall) return;
+  inCall = false;
+  clearInterval(timerInterval);
+  document.getElementById('callTimer').classList.add('hidden');
+  document.getElementById('incallStrip').classList.add('hidden');
+  document.getElementById('startBtn').style.display = '';
+  document.getElementById('endBtn').style.display = 'none';
+  document.getElementById('endLabel').style.display = 'none';
+  document.getElementById('callStatus').textContent = `Call ended · Duration: ${document.getElementById('timerDisplay').textContent}`;
+  document.getElementById('clientAvatar').classList.remove('live');
+}
+
+function toggleMic() {
+  micMuted = !micMuted;
+  const btn = document.getElementById('micBtn');
+  btn.className = micMuted ? 'ctrl-btn ctrl-btn-muted' : 'ctrl-btn ctrl-btn-dark';
+  btn.title = micMuted ? 'Unmute' : 'Mute';
+}
+
+function toggleCam() {
+  camOff = !camOff;
+  const btn = document.getElementById('camBtn');
+  btn.className = camOff ? 'ctrl-btn ctrl-btn-muted' : 'ctrl-btn ctrl-btn-dark';
+}
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.side-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+function sendIncallMsg() {
+  const input = document.getElementById('incallMsgInput');
+  if(!input.value.trim()) return;
+  const msgs = document.getElementById('incallMsgs');
+  const div = document.createElement('div');
+  div.className = 'ic-msg counselor';
+  div.textContent = input.value;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  input.value = '';
+}
+function handleLogout(){try{localStorage.removeItem('sakha_user_session');}catch{}window.location.href='/frontend/home/index.html';}
+</script>
+</body>
+</html>

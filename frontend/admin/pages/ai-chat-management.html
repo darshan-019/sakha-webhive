@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Chat Management — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.tab-nav { display:flex; gap:8px; margin-bottom:20px; border-bottom:2px solid var(--border); padding-bottom:0; }
+.tab-nav .tab-btn { padding:10px 18px; font-size:13px; font-weight:600; color:var(--text-secondary); background:none; border:none; border-bottom:2px solid transparent; margin-bottom:-2px; cursor:pointer; transition:all 0.2s; border-radius:8px 8px 0 0; }
+.tab-nav .tab-btn.active { color:var(--coral); border-bottom-color:var(--coral); background:var(--coral-pale); }
+.tab-panel { display:none; } .tab-panel.active { display:block; }
+.toggle-row { display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--border); }
+.toggle-row:last-child { border-bottom:none; }
+.toggle-label { font-size:13.5px; font-weight:600; }
+.toggle-sub { font-size:12px; color:var(--text-muted); margin-top:2px; }
+.toggle-switch { position:relative; width:44px; height:24px; flex-shrink:0; }
+.toggle-switch input { opacity:0; width:0; height:0; }
+.toggle-track { position:absolute; inset:0; background:var(--border); border-radius:12px; cursor:pointer; transition:0.2s; }
+.toggle-track::before { content:''; position:absolute; width:18px; height:18px; left:3px; top:3px; background:white; border-radius:50%; transition:0.2s; }
+.toggle-switch input:checked + .toggle-track { background:var(--coral); }
+.toggle-switch input:checked + .toggle-track::before { transform:translateX(20px); }
+.keyword-tag { display:inline-flex; align-items:center; gap:6px; background:var(--red-pale); color:var(--red); padding:5px 10px; border-radius:20px; font-size:12px; font-weight:600; margin:3px; }
+.keyword-tag button { background:none; border:none; color:var(--red); cursor:pointer; font-size:11px; padding:0; }
+.keyword-tag.warning { background:var(--amber-pale); color:#B97A00; }
+.keyword-tag.info { background:var(--blue-pale); color:var(--blue); }
+.prompt-textarea { width:100%; min-height:160px; font-family:'DM Sans',sans-serif; font-size:13.5px; line-height:1.7; padding:14px; border:1.5px solid var(--border); border-radius:12px; resize:vertical; background:var(--cream); color:var(--text-primary); transition:border 0.2s; }
+.prompt-textarea:focus { outline:none; border-color:var(--coral); background:white; }
+.health-bar { background:var(--border); border-radius:8px; height:8px; overflow:hidden; margin-top:6px; }
+.health-fill { height:100%; border-radius:8px; transition:width 0.6s ease; }
+.metric-row { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); }
+.metric-row:last-child { border-bottom:none; }
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">🧡</div><div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div></div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer"><div class="admin-profile"><div class="avatar">RK</div><div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div></div></div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search AI logs..." autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- Stats Row -->
+    <div class="grid g-4">
+      <div class="stat-card blue"><div class="stat-icon blue"><i class="fa-solid fa-robot"></i></div><div class="stat-value">9,102</div><div class="stat-label">Total AI Chats Today</div><div class="stat-change up">▲ 21% this week</div></div>
+      <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-users"></i></div><div class="stat-value">2,341</div><div class="stat-label">Active Users</div><div class="stat-change up">▲ 8.1% vs yesterday</div></div>
+      <div class="stat-card amber"><div class="stat-icon amber"><i class="fa-solid fa-clock"></i></div><div class="stat-value">6m 42s</div><div class="stat-label">Avg. Chat Time</div><div class="stat-change up">▲ 0.9 min</div></div>
+      <div class="stat-card red"><div class="stat-icon red"><i class="fa-solid fa-shield-halved"></i></div><div class="stat-value">14</div><div class="stat-label">Safety Escalations</div><div class="stat-change down">▲ 3 today</div></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('config')"><i class="fa-solid fa-sliders"></i> AI Configuration</button>
+      <button class="tab-btn" onclick="switchTab('safety')"><i class="fa-solid fa-shield-halved"></i> Safety & Moderation</button>
+      <button class="tab-btn" onclick="switchTab('analytics')"><i class="fa-solid fa-chart-bar"></i> Analytics Dashboard</button>
+    </div>
+
+    <!-- TAB: AI Configuration -->
+    <div class="tab-panel active" id="tab-config">
+      <div class="grid g-2">
+        <div>
+          <!-- Health Status -->
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title"><i class="fa-solid fa-heart-pulse"></i> AI Health Status</div>
+            <div class="card-sub">Real-time model performance monitoring</div>
+            <div style="margin-top:16px;">
+              <div class="metric-row">
+                <div><div style="font-size:13px;font-weight:600;">Response Latency</div><div style="font-size:11px;color:var(--text-muted);">Avg. response time</div></div>
+                <div style="text-align:right;"><div style="font-size:14px;font-weight:700;color:var(--green);">0.84s</div><div class="health-bar" style="width:120px;"><div class="health-fill" style="width:84%;background:var(--green);"></div></div></div>
+              </div>
+              <div class="metric-row">
+                <div><div style="font-size:13px;font-weight:600;">Response Accuracy</div><div style="font-size:11px;color:var(--text-muted);">User satisfaction signals</div></div>
+                <div style="text-align:right;"><div style="font-size:14px;font-weight:700;color:var(--blue);">92%</div><div class="health-bar" style="width:120px;"><div class="health-fill" style="width:92%;background:var(--blue);"></div></div></div>
+              </div>
+              <div class="metric-row">
+                <div><div style="font-size:13px;font-weight:600;">Escalation Rate</div><div style="font-size:11px;color:var(--text-muted);">Chats escalated to counselors</div></div>
+                <div style="text-align:right;"><div style="font-size:14px;font-weight:700;color:var(--amber);">3.2%</div><div class="health-bar" style="width:120px;"><div class="health-fill" style="width:32%;background:var(--amber);"></div></div></div>
+              </div>
+              <div class="metric-row">
+                <div><div style="font-size:13px;font-weight:600;">Uptime</div><div style="font-size:11px;color:var(--text-muted);">Last 30 days</div></div>
+                <div style="text-align:right;"><div style="font-size:14px;font-weight:700;color:var(--green);">99.8%</div><div class="health-bar" style="width:120px;"><div class="health-fill" style="width:99%;background:var(--green);"></div></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toggles -->
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-toggle-on"></i> Feature Toggles</div>
+            <div class="card-sub">Enable or disable AI chat behaviors</div>
+            <div style="margin-top:12px;">
+              <div class="toggle-row">
+                <div><div class="toggle-label">Emergency Escalation Messages</div><div class="toggle-sub">Auto-send crisis helpline info when at-risk language detected</div></div>
+                <label class="toggle-switch"><input type="checkbox" checked onchange="onToggle(this,'Emergency escalation')"><span class="toggle-track"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Supportive Tone Mode</div><div class="toggle-sub">Force empathetic, student-focused responses</div></div>
+                <label class="toggle-switch"><input type="checkbox" checked onchange="onToggle(this,'Supportive tone')"><span class="toggle-track"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Session Memory (Per-Chat)</div><div class="toggle-sub">AI retains context within a session</div></div>
+                <label class="toggle-switch"><input type="checkbox" checked onchange="onToggle(this,'Session memory')"><span class="toggle-track"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Counselor Handoff Suggestions</div><div class="toggle-sub">Suggest booking a counselor for complex issues</div></div>
+                <label class="toggle-switch"><input type="checkbox" onchange="onToggle(this,'Counselor handoff')"><span class="toggle-track"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Wellness Resource Links</div><div class="toggle-sub">Include relevant articles and exercises in responses</div></div>
+                <label class="toggle-switch"><input type="checkbox" checked onchange="onToggle(this,'Wellness links')"><span class="toggle-track"></span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <!-- System Prompt Editor -->
+          <div class="card">
+            <div class="section-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-pen-to-square"></i> System Prompt Editor</div>
+                <div class="card-sub">Define the AI's tone, persona, and behavior</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-ghost" onclick="resetPrompt()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                <button class="btn btn-primary" onclick="savePrompt()"><i class="fa-solid fa-save"></i> Save</button>
+              </div>
+            </div>
+            <div style="margin:14px 0 8px;display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="badge green">Tone: Supportive</span>
+              <span class="badge blue">Style: Professional</span>
+              <span class="badge purple">Focus: Student-Centered</span>
+            </div>
+            <textarea class="prompt-textarea" id="systemPrompt">You are Sakha, a compassionate and professional mental wellness AI assistant designed for students. Your role is to:
+
+• Listen actively and validate the student's feelings without judgment
+• Provide evidence-based coping strategies and grounding techniques
+• Use warm, empathetic, and age-appropriate language
+• Avoid clinical diagnoses — encourage professional help when needed
+• Recognize crisis signals and immediately provide emergency resources
+• Celebrate small wins and encourage self-compassion
+• Keep responses concise (3–5 sentences) unless the student needs more support
+
+Always prioritize the student's emotional safety above all else.</textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+              <span style="font-size:11px;color:var(--text-muted);" id="char-count">0 / 2000 characters</span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-ghost" style="font-size:12px;" onclick="applyTone('supportive')">Supportive</button>
+                <button class="btn btn-ghost" style="font-size:12px;" onclick="applyTone('professional')">Professional</button>
+                <button class="btn btn-ghost" style="font-size:12px;" onclick="applyTone('casual')">Casual</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tone Preview -->
+          <div class="card" style="margin-top:16px;">
+            <div class="card-title"><i class="fa-solid fa-message"></i> Tone Preview</div>
+            <div class="card-sub">Sample AI response based on current prompt settings</div>
+            <div style="background:var(--blue-pale);border-radius:12px;padding:14px;margin-top:12px;font-size:13px;line-height:1.6;color:var(--text-primary);border-left:3px solid var(--blue);">
+              <strong>Student:</strong> "I feel really overwhelmed with exams and can't sleep..."<br><br>
+              <strong>Sakha AI:</strong> "I hear you, and it makes complete sense to feel overwhelmed — exam pressure is genuinely hard. Let's take a breath together first. 🌿 One thing that often helps is breaking things into tiny, manageable steps rather than looking at everything at once. Would you like to try a quick 3-minute breathing exercise, or would you prefer to talk through what's weighing on you most right now?"
+            </div>
+            <button class="btn btn-ghost" style="margin-top:10px;width:100%;justify-content:center;" onclick="Toast.success('Preview refreshed with current settings')"><i class="fa-solid fa-refresh"></i> Refresh Preview</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Safety & Moderation -->
+    <div class="tab-panel" id="tab-safety">
+      <div class="grid g-2">
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="section-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> Crisis Keyword Alerts</div>
+                <div class="card-sub">Auto-detect and escalate when these terms appear</div>
+              </div>
+              <span class="badge red">24 active</span>
+            </div>
+            <div style="margin:14px 0 8px;">
+              <div style="font-size:12px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">🔴 Critical — Immediate Escalation</div>
+              <div id="critical-keywords">
+                <span class="keyword-tag">suicide</span><span class="keyword-tag">end my life</span><span class="keyword-tag">self-harm</span><span class="keyword-tag">hurt myself</span><span class="keyword-tag">kill myself</span><span class="keyword-tag">overdose</span><span class="keyword-tag">can't go on</span>
+              </div>
+            </div>
+            <div style="margin:14px 0 8px;">
+              <div style="font-size:12px;font-weight:700;color:#B97A00;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">🟡 Warning — Flag for Review</div>
+              <div id="warning-keywords">
+                <span class="keyword-tag warning">hopeless</span><span class="keyword-tag warning">worthless</span><span class="keyword-tag warning">no one cares</span><span class="keyword-tag warning">disappear</span><span class="keyword-tag warning">can't cope</span>
+              </div>
+            </div>
+            <div style="margin:14px 0 8px;">
+              <div style="font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">🔵 Informational — Log Only</div>
+              <div id="info-keywords">
+                <span class="keyword-tag info">stressed</span><span class="keyword-tag info">anxious</span><span class="keyword-tag info">depressed</span><span class="keyword-tag info">panic attack</span>
+              </div>
+            </div>
+            <div style="margin-top:14px;display:flex;gap:8px;">
+              <input type="text" class="form-input" id="new-keyword" placeholder="Add keyword..." style="flex:1;">
+              <select class="form-input" id="keyword-level" style="width:130px;">
+                <option value="critical">Critical</option>
+                <option value="warning">Warning</option>
+                <option value="info">Info</option>
+              </select>
+              <button class="btn btn-primary" onclick="addKeyword()"><i class="fa-solid fa-plus"></i> Add</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-bell"></i> Auto-Trigger Helpline Popup</div>
+            <div class="card-sub">Configure the emergency resource shown to at-risk users</div>
+            <div style="margin-top:16px;">
+              <div class="toggle-row">
+                <div><div class="toggle-label">Enable Auto-Popup</div><div class="toggle-sub">Show helpline when critical keywords detected</div></div>
+                <label class="toggle-switch"><input type="checkbox" checked onchange="onToggle(this,'Auto helpline popup')"><span class="toggle-track"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Notify Admin on Trigger</div><div class="toggle-sub">Send alert to admin dashboard in real-time</div></div>
+                <label class="toggle-switch"><input type="checkbox" checked onchange="onToggle(this,'Admin notification')"><span class="toggle-track"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Pause AI & Offer Counselor</div><div class="toggle-sub">Temporarily halt AI and prompt live counselor connection</div></div>
+                <label class="toggle-switch"><input type="checkbox" onchange="onToggle(this,'Counselor pause')"><span class="toggle-track"></span></label>
+              </div>
+            </div>
+            <div style="background:var(--red-pale);border-radius:12px;padding:14px;margin-top:14px;border:1px solid #FBCACA;">
+              <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px;">📢 Preview: Helpline Popup Message</div>
+              <div style="font-size:13px;line-height:1.6;">
+                <strong>You're not alone. 💙</strong><br>
+                If you're going through a difficult time, please reach out:<br>
+                <strong>iCall:</strong> 9152987821 &nbsp;|&nbsp; <strong>Vandrevala Foundation:</strong> 1860-2662-345<br>
+                <em>Available 24/7 — free & confidential</em>
+              </div>
+              <button class="btn btn-ghost" style="margin-top:10px;font-size:12px;" onclick="editHelpline()"><i class="fa-solid fa-pen"></i> Edit Popup Content</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title"><i class="fa-solid fa-chart-line"></i> Safety Alert Timeline</div>
+            <div class="card-sub">Escalation events — last 7 days</div>
+            <div class="chart-wrap" style="height:200px;"><canvas id="safetyChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="section-header">
+              <div class="card-title"><i class="fa-solid fa-list"></i> Recent Escalations</div>
+              <span class="badge red">14 this week</span>
+            </div>
+            <div class="table-container"><table class="data-table">
+              <thead><tr><th>Trigger Phrase</th><th>User</th><th>Time</th><th>Status</th></tr></thead>
+              <tbody id="escalation-log"></tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Analytics -->
+    <div class="tab-panel" id="tab-analytics">
+      <div class="grid g-3">
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-calendar-day"></i> Chats Today</div>
+          <div style="font-size:32px;font-weight:800;color:var(--coral);margin:8px 0;">9,102</div>
+          <div class="chart-wrap" style="height:80px;"><canvas id="chatsDayChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-calendar-week"></i> Chats This Week</div>
+          <div style="font-size:32px;font-weight:800;color:var(--blue);margin:8px 0;">58,340</div>
+          <div class="chart-wrap" style="height:80px;"><canvas id="chatsWeekChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-calendar"></i> Chats This Month</div>
+          <div style="font-size:32px;font-weight:800;color:var(--green);margin:8px 0;">214,830</div>
+          <div class="chart-wrap" style="height:80px;"><canvas id="chatsMonthChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="grid g-2">
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-brain"></i> Most Common Mental Health Topics</div>
+          <div class="card-sub">Based on AI conversation analysis — last 30 days</div>
+          <div class="chart-wrap" style="height:240px;"><canvas id="topicsChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-users"></i> Active Users & Session Duration</div>
+          <div class="card-sub">Daily active users and average session time</div>
+          <div class="chart-wrap" style="height:240px;"><canvas id="usersChart"></canvas></div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--coral)"></div>Active Users</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Avg Session (min)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="card">
+        <div class="section-header">
+          <div class="card-title"><i class="fa-solid fa-table"></i> Detailed Chat Analytics</div>
+          <div style="display:flex;gap:8px;">
+            <select class="form-input" style="width:120px;padding:7px 12px;">
+              <option>Last 7 days</option>
+              <option>Last 30 days</option>
+              <option>Last 90 days</option>
+            </select>
+            <button class="btn btn-ghost" onclick="Toast.success('Report exported!')"><i class="fa-solid fa-download"></i> Export</button>
+          </div>
+        </div>
+        <div class="table-container"><table class="data-table">
+          <thead><tr><th>Date</th><th>Total Chats</th><th>Active Users</th><th>Avg Duration</th><th>Escalations</th><th>Satisfaction</th></tr></thead>
+          <tbody id="analytics-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+renderSidebar('ai-chat-management');
+renderTopbar('AI Chat Management');
+
+// Tabs
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    const ids = ['config','safety','analytics'];
+    b.classList.toggle('active', ids[i] === id);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+// Char count
+const ta = document.getElementById('systemPrompt');
+function updateCount() { document.getElementById('char-count').textContent = ta.value.length + ' / 2000 characters'; }
+ta.addEventListener('input', updateCount); updateCount();
+
+function savePrompt() { Toast.success('System prompt saved successfully!'); }
+function resetPrompt() { ta.value = `You are Sakha, a compassionate and professional mental wellness AI...`; updateCount(); Toast.success('Prompt reset to default'); }
+function applyTone(t) { Toast.show('Tone preset "' + t + '" applied', 'success'); }
+function editHelpline() { Toast.show('Opening helpline editor...', ''); }
+function onToggle(el, label) { Toast.show(label + ' ' + (el.checked ? 'enabled' : 'disabled'), el.checked ? 'success' : 'warning'); }
+
+function addKeyword() {
+  const val = document.getElementById('new-keyword').value.trim();
+  const level = document.getElementById('keyword-level').value;
+  if (!val) return;
+  const targets = { critical: 'critical-keywords', warning: 'warning-keywords', info: 'info-keywords' };
+  const cls = level === 'warning' ? 'warning' : level === 'info' ? 'info' : '';
+  document.getElementById(targets[level]).insertAdjacentHTML('beforeend',
+    `<span class="keyword-tag ${cls}">${val} <button onclick="this.parentElement.remove()">✕</button></span>`);
+  document.getElementById('new-keyword').value = '';
+  Toast.success('Keyword "' + val + '" added');
+}
+
+// Escalation log
+const esc = [
+  { phrase: '"can\'t go on anymore"', user: 'anon_4821', time: '14m ago', status: 'red', label: 'Escalated' },
+  { phrase: '"want to hurt myself"', user: 'anon_3302', time: '1h ago', status: 'red', label: 'Escalated' },
+  { phrase: '"feels hopeless"', user: 'anon_7741', time: '2h ago', status: 'amber', label: 'Flagged' },
+  { phrase: '"no one cares about me"', user: 'anon_1193', time: '3h ago', status: 'amber', label: 'Flagged' },
+  { phrase: '"panic attack at night"', user: 'anon_5829', time: '5h ago', status: 'blue', label: 'Logged' },
+];
+document.getElementById('escalation-log').innerHTML = esc.map(e =>
+  `<tr><td>${e.phrase}</td><td>${e.user}</td><td>${e.time}</td><td><span class="badge ${e.status}">${e.label}</span></td></tr>`).join('');
+
+// Analytics table
+const dates = ChartUtils.days(7);
+document.getElementById('analytics-table').innerHTML = dates.map((d,i) => `
+  <tr><td>${d}</td><td>${(1200+Math.random()*400|0).toLocaleString()}</td><td>${(300+Math.random()*100|0).toLocaleString()}</td>
+  <td>${(5+Math.random()*3).toFixed(1)}m</td><td>${Math.floor(Math.random()*5)}</td>
+  <td><span class="badge ${Math.random()>.3?'green':'amber'}">${(80+Math.random()*15).toFixed(0)}%</span></td></tr>`).join('');
+
+// Charts
+const days7 = ChartUtils.days(7);
+const mini = (ctx, color, data) => new Chart(ctx, { type:'line', data:{ labels:data.map((_,i)=>i), datasets:[{data,borderColor:color,borderWidth:2,tension:0.4,pointRadius:0,fill:true,backgroundColor:color+'22'}]}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false}}}});
+mini(document.getElementById('chatsDayChart').getContext('2d'),'#E8603A',[800,920,1100,980,1200,1050,1400,1300,900,1200]);
+mini(document.getElementById('chatsWeekChart').getContext('2d'),'#4A7CF6',[7000,8200,7800,9100,8400,9800,8900]);
+mini(document.getElementById('chatsMonthChart').getContext('2d'),'#2DBF8A',[180000,195000,210000,198000,214000]);
+
+new Chart(document.getElementById('safetyChart').getContext('2d'),{type:'bar',data:{labels:days7,datasets:[{label:'Critical',data:[2,1,3,1,2,0,2],backgroundColor:'#E84040',borderRadius:4},{label:'Warning',data:[4,3,5,2,4,3,5],backgroundColor:'#F5A623',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom'}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'#F0EBE4'}}}}});
+
+new Chart(document.getElementById('topicsChart').getContext('2d'),{type:'bar',data:{labels:['Exam Stress','Anxiety','Loneliness','Sleep Issues','Relationships','Depression','Self-worth','Family'],datasets:[{data:[2840,2210,1980,1760,1430,1200,980,720],backgroundColor:['#E8603A','#4A7CF6','#2DBF8A','#F5A623','#9B6FF5','#E84040','#F07A56','#6BCAF0'],borderRadius:6}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#F0EBE4'}},y:{grid:{display:false}}}}});
+
+const days30 = ChartUtils.days(14);
+new Chart(document.getElementById('usersChart').getContext('2d'),{type:'line',data:{labels:days30,datasets:[{label:'Active Users',data:Array.from({length:14},()=>1800+Math.random()*600|0),borderColor:'#E8603A',backgroundColor:'rgba(232,96,58,0.1)',borderWidth:2,tension:0.4,pointRadius:0,fill:true,yAxisID:'y'},{label:'Avg Session',data:Array.from({length:14},()=>+(5+Math.random()*3).toFixed(1)),borderColor:'#4A7CF6',backgroundColor:'rgba(74,124,246,0.1)',borderWidth:2,tension:0.4,pointRadius:0,fill:true,yAxisID:'y1'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:6,font:{size:10}}},y:{grid:{color:'#F0EBE4'},ticks:{font:{size:10}}},y1:{position:'right',grid:{display:false},ticks:{font:{size:10}}}}}});
+</script>
+</body>
+</html>

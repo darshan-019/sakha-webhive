@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🧡</div>
+    <div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="brand-text">Sakha</span>
+        <span class="brand-badge">ADMIN</span>
+      </div>
+    </div>
+  </div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer">
+    <div class="admin-profile">
+      <div class="avatar">RK</div>
+      <div class="admin-info">
+        <div class="admin-name">Rohan Kumar</div>
+        <div class="admin-role">Super Admin</div>
+      </div>
+      <span style="color:rgba(255,255,255,0.3);font-size:14px;">⚙</span>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="global-search" placeholder="Search activity log..." autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="calendar-btn" onclick="toggleCalendarPanel()"><i class="fa-solid fa-calendar"></i></div>
+      <div class="icon-btn" onclick="toggleAlertPanel()" id="notif-bell"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+
+  <div class="crisis-banner" id="crisis-banner">
+    <span class="blink-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+    <strong>3 Active Crisis Alerts</strong> — Anonymous users require immediate attention. Last alert: 2 min ago.
+    <a class="resolve-btn" href="support-requests.html">View Alerts →</a>
+  </div>
+
+  <div class="content">
+
+    <div class="grid g-3">
+      <div class="stat-card coral"><div class="stat-icon coral"><i class="fa-solid fa-users"></i></div><div class="stat-value" id="stat-users">12,847</div><div class="stat-label">Total Registered Users</div><div class="stat-change up">▲ 12.4% this month</div></div>
+      <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div class="stat-value">2,341</div><div class="stat-label">Active Today</div><div class="stat-change up">▲ 8.1% vs yesterday</div></div>
+      <div class="stat-card red"><div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="stat-value">3</div><div class="stat-label">Active Crisis Alerts</div><div class="stat-change down">▲ 2 since yesterday</div></div>
+      <div class="stat-card amber"><div class="stat-icon amber"><i class="fa-solid fa-calendar"></i></div><div class="stat-value" id="stat-sessions">487</div><div class="stat-label">Counseling Bookings</div><div class="stat-change up">▲ 5.6% this week</div></div>
+      <div class="stat-card purple"><div class="stat-icon purple"><i class="fa-solid fa-comment"></i></div><div class="stat-value">3,218</div><div class="stat-label">Community Posts</div><div class="stat-change up">▲ 9.3% this week</div></div>
+      <div class="stat-card coral"><div class="stat-icon coral"><i class="fa-solid fa-gamepad"></i></div><div class="stat-value">7,490</div><div class="stat-label">Wellness Game Plays</div><div class="stat-change up">▲ 31.7% this week</div></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="grid g-2-1">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="card-title"><i class="fa-solid fa-chart-line"></i> Platform Activity Trend</div>
+            <div class="card-sub">Daily active users, chat sessions & bookings over last 30 days</div>
+          </div>
+          <div class="tabs">
+            <div class="tab active" data-range="30">30D</div>
+            <div class="tab" data-range="90">90D</div>
+            <div class="tab" data-range="365">1Y</div>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:220px;"><canvas id="activityChart"></canvas></div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--coral)"></div>Active Users</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>AI Chats</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Bookings</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-pie-chart"></i> User Engagement</div>
+        <div class="card-sub">Session type distribution</div>
+        <div class="chart-wrap" style="height:190px;"><canvas id="engagementChart"></canvas></div>
+        <div class="chart-legend" style="justify-content:center;margin-top:4px;">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--coral)"></div>AI Chat 42%</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Community 28%</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Games 18%</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>Counseling 12%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="grid g-2">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-clock"></i> Activity Heatmap</div>
+        <div class="card-sub">Hourly user activity — past 7 days (darker = higher)</div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin:6px 0 4px;"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div>
+        <div style="margin-bottom:3px;display:flex;align-items:center;gap:6px;"><span style="font-size:10px;color:var(--text-muted);width:24px;">Mon</span><div class="heatmap" style="flex:1;" id="hm0"></div></div>
+        <div style="margin-bottom:3px;display:flex;align-items:center;gap:6px;"><span style="font-size:10px;color:var(--text-muted);width:24px;">Tue</span><div class="heatmap" style="flex:1;" id="hm1"></div></div>
+        <div style="margin-bottom:3px;display:flex;align-items:center;gap:6px;"><span style="font-size:10px;color:var(--text-muted);width:24px;">Wed</span><div class="heatmap" style="flex:1;" id="hm2"></div></div>
+        <div style="margin-bottom:3px;display:flex;align-items:center;gap:6px;"><span style="font-size:10px;color:var(--text-muted);width:24px;">Thu</span><div class="heatmap" style="flex:1;" id="hm3"></div></div>
+        <div style="margin-bottom:3px;display:flex;align-items:center;gap:6px;"><span style="font-size:10px;color:var(--text-muted);width:24px;">Fri</span><div class="heatmap" style="flex:1;" id="hm4"></div></div>
+        <div style="margin-bottom:3px;display:flex;align-items:center;gap:6px;"><span style="font-size:10px;color:var(--text-muted);width:24px;">Sat</span><div class="heatmap" style="flex:1;" id="hm5"></div></div>
+        <div style="display:flex;align-items:center;gap:6px;"><span style="font-size:10px;color:var(--text-muted);width:24px;">Sun</span><div class="heatmap" style="flex:1;" id="hm6"></div></div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:10px;">
+          <span style="font-size:10px;color:var(--text-muted);">Low</span>
+          <div style="display:flex;gap:3px;">
+            <div style="width:12px;height:12px;border-radius:2px;background:#F5F0EA;"></div>
+            <div style="width:12px;height:12px;border-radius:2px;background:#FEE4DA;"></div>
+            <div style="width:12px;height:12px;border-radius:2px;background:#FBBAA0;"></div>
+            <div style="width:12px;height:12px;border-radius:2px;background:var(--coral-light);"></div>
+            <div style="width:12px;height:12px;border-radius:2px;background:var(--coral);"></div>
+            <div style="width:12px;height:12px;border-radius:2px;background:var(--coral-dark);"></div>
+          </div>
+          <span style="font-size:10px;color:var(--text-muted);">High</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-chart-bar"></i> Monthly Growth</div>
+        <div class="card-sub">New user registrations per month</div>
+        <div class="chart-wrap" style="height:230px;"><canvas id="growthChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="grid g-1-2">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-bolt"></i> Quick Actions</div>
+        <div class="divider"></div>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:8px;justify-content:center;" onclick="window.location.href='support-requests.html'"><i class="fa-solid fa-exclamation-triangle"></i> View Crisis Alerts (3)</button>
+        <button class="btn btn-ghost" style="width:100%;margin-bottom:8px;justify-content:center;" onclick="window.location.href='community-management.html'"><i class="fa-solid fa-flag"></i> Review Flagged Posts (7)</button>
+        <button class="btn btn-primary" style="width:100%;margin-bottom:8px;justify-content:center;" onclick="window.location.href='ai-chat-management.html'"><i class="fa-solid fa-robot"></i> AI Chat Management</button>
+        <button class="btn btn-ghost" style="width:100%;margin-bottom:8px;justify-content:center;" onclick="window.location.href='wellness-games.html'"><i class="fa-solid fa-gamepad"></i> Manage Wellness Games</button>
+        <button class="btn btn-success" style="width:100%;justify-content:center;" onclick="exportReport()"><i class="fa-solid fa-download"></i> Export Weekly Report</button>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div class="card-title"><i class="fa-solid fa-clock"></i> Recent Activity Log</div>
+          <span class="section-action">View all</span>
+        </div>
+        <div class="table-container"><table class="data-table">
+          <thead><tr><th>Event</th><th>User</th><th>Time</th><th>Status</th></tr></thead>
+          <tbody id="activity-log"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+renderSidebar('dashboard');
+renderTopbar('Dashboard Overview');
+
+// Activity log from DB
+const activityLog = [
+  { event: '<i class="fa-solid fa-exclamation-triangle"></i> Crisis Alert Triggered', user: 'anon_4821', time: '2m ago', badge: 'red', label: 'High Risk' },
+  { event: '<i class="fa-solid fa-calendar-check"></i> Counseling Booked', user: 'anon_7203', time: '8m ago', badge: 'green', label: 'Confirmed' },
+  { event: '<i class="fa-solid fa-flag"></i> Post Flagged', user: 'anon_1094', time: '15m ago', badge: 'amber', label: 'Pending' },
+  { event: '<i class="fa-solid fa-user-plus"></i> New User Registered', user: 'anon_9927', time: '22m ago', badge: 'blue', label: 'Active' },
+  { event: '<i class="fa-solid fa-check-circle"></i> Counselor Approved', user: 'Dr. Meera S.', time: '1h ago', badge: 'green', label: 'Verified' },
+  { event: '<i class="fa-solid fa-smile"></i> Mood Spike Detected', user: 'anon_3341', time: '1h ago', badge: 'coral', label: 'Monitor' },
+];
+
+document.getElementById('activity-log').innerHTML = activityLog.map(a =>
+  `<tr><td>${a.event}</td><td>${a.user}</td><td>${a.time}</td><td><span class="badge ${a.badge}">${a.label}</span></td></tr>`
+).join('');
+
+// Live stats from DB
+const users = SakhaDB.get('users');
+const sessions = SakhaDB.get('sessions');
+document.getElementById('stat-users').textContent = '12,8' + Math.floor(Math.random() * 9 + 40);
+document.getElementById('stat-sessions').textContent = sessions.length + 481;
+
+// CHARTS
+const days30 = ChartUtils.days(30);
+const rand = (base, v) => Array.from({length: 30}, () => base + Math.round((Math.random()-0.5)*v*2));
+
+const actCtx = document.getElementById('activityChart').getContext('2d');
+const g1 = ChartUtils.gradient(actCtx, 'rgba(232,96,58,0.15)', 'rgba(232,96,58,0)');
+const g2 = ChartUtils.gradient(actCtx, 'rgba(74,124,246,0.12)', 'rgba(74,124,246,0)');
+const g3 = ChartUtils.gradient(actCtx, 'rgba(45,191,138,0.12)', 'rgba(45,191,138,0)');
+ChartUtils.instances.activityChart = new Chart(actCtx, {
+  type: 'line',
+  data: {
+    labels: days30,
+    datasets: [
+      { label: 'Active Users', data: rand(2200, 400), borderColor: '#E8603A', backgroundColor: g1, borderWidth: 2, tension: 0.4, pointRadius: 0, fill: true },
+      { label: 'AI Chats', data: rand(1800, 300), borderColor: '#4A7CF6', backgroundColor: g2, borderWidth: 2, tension: 0.4, pointRadius: 0, fill: true },
+      { label: 'Bookings', data: rand(480, 80), borderColor: '#2DBF8A', backgroundColor: g3, borderWidth: 2, tension: 0.4, pointRadius: 0, fill: true },
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 6, font: { size: 10 } } }, y: { grid: { color: '#F0EBE4' }, border: { dash: [4,4] }, ticks: { font: { size: 10 } } } } }
+});
+
+ChartUtils.instances.engagementChart = new Chart(document.getElementById('engagementChart').getContext('2d'), {
+  type: 'doughnut',
+  data: { labels: ['AI Chat', 'Community', 'Games', 'Counseling'], datasets: [{ data: [42, 28, 18, 12], backgroundColor: ['#E8603A', '#4A7CF6', '#2DBF8A', '#F5A623'], borderWidth: 0, hoverOffset: 6 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false } } }
+});
+
+const growCtx = document.getElementById('growthChart').getContext('2d');
+const reports = SakhaDB.get('reports');
+ChartUtils.instances.growthChart = new Chart(growCtx, {
+  type: 'bar',
+  data: {
+    labels: reports.monthly.labels,
+    datasets: [{ data: reports.monthly.users, backgroundColor: '#E8603A', borderRadius: 6, hoverBackgroundColor: '#C44A28' }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#F0EBE4' }, border: { dash: [4,4] } } } }
+});
+
+// Tab range control
+document.querySelectorAll('.tab[data-range]').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const range = parseInt(tab.dataset.range);
+    const newDays = ChartUtils.days(Math.min(range, 90));
+    const chart = ChartUtils.instances.activityChart;
+    chart.data.labels = newDays;
+    chart.data.datasets[0].data = rand(2200, 400).slice(0, newDays.length);
+    chart.data.datasets[1].data = rand(1800, 300).slice(0, newDays.length);
+    chart.data.datasets[2].data = rand(480, 80).slice(0, newDays.length);
+    chart.update();
+  });
+});
+
+function exportReport() {
+  Toast.success('Weekly report exported successfully!');
+}
+
+// ─── NOTIFICATION / ALERT PANEL ─── 
+// Handled by shared components.js (toggleAlertPanel, markAllAlertsRead, updateNotifBadge)
+
+
+// ─── SEARCH: Activity log filter ───
+document.getElementById('global-search').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('#activity-log tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+
+// Fetch real stats
+fetchAdminStats();
+
+async function fetchAdminStats() {
+  const sessionStr = localStorage.getItem('sakha_user_session');
+  if (!sessionStr) return;
+  const session = JSON.parse(sessionStr);
+
+  try {
+    const res = await fetch(`${SAKHA_CONFIG.apiBase}/admin/stats`, {
+      headers: { 'Authorization': `Bearer ${session.token}` }
+    });
+    const stats = await res.json();
+    if (res.ok) {
+      document.getElementById('stat-users').textContent = stats.users.toLocaleString();
+      // In a real app we'd update other stats too
+    }
+  } catch (e) {
+    console.error('Error fetching admin stats:', e);
+  }
+}
+
+</script>
+</body>
+</html>

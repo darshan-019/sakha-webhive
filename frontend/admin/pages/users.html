@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Management — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">🧡</div><div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div></div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer"><div class="admin-profile"><div class="avatar">RK</div><div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div><span style="color:rgba(255,255,255,0.3);font-size:14px;">⚙</span></div></div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search user ID, mood, status..." id="search-input" autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn"><i class="fa-solid fa-filter"></i></div>
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <div class="grid g-3" id="user-stats"></div>
+
+    <div class="spacer"></div>
+
+    <div class="card">
+      <div class="section-header">
+        <div class="card-title"><i class="fa-solid fa-users"></i> User List</div>
+        <div style="display:flex;gap:8px;">
+          <select class="form-input" style="width:140px;padding:7px 12px;" id="status-filter">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="suspended">Suspended</option>
+            <option value="at-risk">At Risk</option>
+            <option value="monitor">Monitor</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-container"><table class="data-table">
+        <thead>
+          <tr>
+            <th>Anonymous ID</th>
+            <th>Age Group</th>
+            <th>Joined</th>
+            <th>Chat Sessions</th>
+            <th>Mood Pattern</th>
+            <th>Last Active</th>
+            <th>Status</th>
+            <th>Verified</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="user-table"></tbody>
+      </table></div>
+
+      <div class="pagination">
+        <span class="pagination-info" id="pagination-info"></span>
+        <div class="pagination-btns">
+          <button class="btn btn-ghost btn-sm" id="prev-btn" onclick="changePage(-1)">← Prev</button>
+          <button class="btn btn-primary btn-sm" id="next-btn" onclick="changePage(1)">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="grid g-2">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-chart-pie"></i> Age Group Distribution</div>
+        <div class="card-sub">User demographics breakdown</div>
+        <div class="chart-wrap" style="height:200px;"><canvas id="ageChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-chart-line"></i> User Growth Rate</div>
+        <div class="card-sub">Weekly new registrations</div>
+        <div class="chart-wrap" style="height:200px;"><canvas id="userGrowthChart"></canvas></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+renderSidebar('users');
+renderTopbar('User Management');
+
+const moodBadges = {
+  'Distressed': 'red', 'Stable': 'green', 'Happy': 'green',
+  'Anxious': 'amber', 'Depressed': 'purple', 'No Data': 'gray'
+};
+const statusBadges = {
+  'active': 'green', 'at-risk': 'red', 'monitor': 'amber', 'suspended': 'red'
+};
+const statusLabels = {
+  'active': 'Active', 'at-risk': 'At Risk', 'monitor': 'Monitor', 'suspended': 'Suspended'
+};
+
+let allUsers = SakhaDB.get('users');
+let filtered = [...allUsers];
+let page = 0;
+const perPage = 6;
+
+function renderStats() {
+  const total = allUsers.length + 12839;
+  const active = allUsers.filter(u => u.status === 'active').length + 11914;
+  const suspended = allUsers.filter(u => u.status === 'suspended').length + 120;
+  document.getElementById('user-stats').innerHTML = `
+    <div class="stat-card coral"><div class="stat-icon coral"><i class="fa-solid fa-users"></i></div><div class="stat-value">${(total).toLocaleString()}</div><div class="stat-label">Total Users</div></div>
+    <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-check-circle"></i></div><div class="stat-value">${active.toLocaleString()}</div><div class="stat-label">Active Accounts</div></div>
+    <div class="stat-card red"><div class="stat-icon red"><i class="fa-solid fa-ban"></i></div><div class="stat-value">${suspended}</div><div class="stat-label">Suspended</div></div>
+  `;
+}
+
+function renderTable() {
+  const start = page * perPage;
+  const slice = filtered.slice(start, start + perPage);
+  const tbody = document.getElementById('user-table');
+
+  tbody.innerHTML = slice.map(u => {
+    const mood = u.moodPattern;
+    const moodEmoji = { 'Distressed': '<i class="fa-solid fa-face-frown"></i>', 'Stable': '<i class="fa-solid fa-smile"></i>', 'Happy': '<i class="fa-solid fa-smile-beam"></i>', 'Anxious': '<i class="fa-solid fa-face-meh"></i>', 'Depressed': '<i class="fa-solid fa-face-sad-tear"></i>', 'No Data': '—' };
+    const actionBtn = u.status === 'suspended'
+      ? `<button class="btn btn-success btn-sm" onclick="toggleStatus('${u.id}','active')">Reactivate</button>`
+      : u.status === 'at-risk'
+      ? `<button class="btn btn-danger btn-sm" onclick="escalateUser('${u.id}')">Escalate</button>`
+      : u.status === 'monitor'
+      ? `<div style="display:flex;gap:4px;"><button class="btn btn-ghost btn-sm" onclick="viewUser('${u.id}')">View</button><button class="btn btn-danger btn-sm" onclick="toggleStatus('${u.id}','suspended')">Suspend</button></div>`
+      : `<div style="display:flex;gap:4px;"><button class="btn btn-ghost btn-sm" onclick="viewUser('${u.id}')">View</button><button class="btn btn-danger btn-sm" onclick="toggleStatus('${u.id}','suspended')">Suspend</button></div>`;
+
+    return `<tr>
+      <td><strong style="font-family:'Sora',sans-serif;">${u.id}</strong></td>
+      <td>${u.ageGroup}</td>
+      <td>${u.joined}</td>
+      <td>${u.chatSessions}</td>
+      <td><span class="badge ${moodBadges[mood] || 'gray'}">${moodEmoji[mood] || ''} ${mood}</span></td>
+      <td>${u.lastActive}</td>
+      <td><span class="badge ${statusBadges[u.status]}">${statusLabels[u.status]}</span></td>
+      <td>${u.studentVerified ? '<span class="badge green">🎓 Verified</span>' : '<span class="badge gray">—</span>'}</td>
+      <td>${actionBtn}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('pagination-info').textContent = `Showing ${start + 1}–${Math.min(start + perPage, filtered.length)} of ${filtered.length + 12839} users`;
+  document.getElementById('prev-btn').disabled = page === 0;
+  document.getElementById('next-btn').disabled = start + perPage >= filtered.length;
+}
+
+function changePage(dir) {
+  page += dir;
+  renderTable();
+}
+
+function toggleStatus(id, newStatus) {
+  SakhaDB.update('users', id, { status: newStatus });
+  allUsers = SakhaDB.get('users');
+  applyFilters();
+  Toast.success(`User ${id} status updated to ${newStatus}`);
+}
+
+function escalateUser(id) {
+  Modal.show('🚨 Escalate User', `Escalate crisis alert for ${id}?`, `
+    <div class="form-group">
+      <label class="form-label">Action</label>
+      <select class="form-input">
+        <option>Notify on-call counselor</option>
+        <option>Send SMS alert</option>
+        <option>Flag for emergency review</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <input class="form-input" placeholder="Add escalation notes...">
+    </div>
+  `, [{ label: '<i class="fa-solid fa-bolt"></i> Escalate Now', cls: 'btn-danger', action: `Toast.error('Crisis escalation sent for ${id}'); Modal.close();` }]);
+}
+
+function viewUser(id) {
+  const u = allUsers.find(x => x.id === id);
+  Modal.show(`<i class="fa-solid fa-user"></i> User Profile: ${id}`, `Age Group: ${u.ageGroup} · Joined: ${u.joined}`, `
+    <div class="grid g-2" style="gap:12px;margin-bottom:12px;">
+      <div style="background:var(--cream);padding:12px;border-radius:10px;"><div style="font-size:11px;color:var(--text-muted);font-weight:700;">CHAT SESSIONS</div><div style="font-size:22px;font-weight:800;font-family:'Sora',sans-serif;">${u.chatSessions}</div></div>
+      <div style="background:var(--cream);padding:12px;border-radius:10px;"><div style="font-size:11px;color:var(--text-muted);font-weight:700;">RISK SCORE</div><div style="font-size:22px;font-weight:800;font-family:'Sora',sans-serif;color:${u.riskScore > 60 ? 'var(--red)' : u.riskScore > 30 ? 'var(--amber)' : 'var(--green)'};">${u.riskScore}/100</div></div>
+    </div>
+    <div><strong>Mood Pattern:</strong> ${u.moodPattern}</div><br>
+    <div><strong>Student Verified:</strong> ${u.studentVerified ? 'Yes' : 'No'}</div><br>
+    <div><strong>Last Active:</strong> ${u.lastActive}</div>
+  `, [{ label: 'Suspend User', cls: 'btn-danger', action: `toggleStatus('${id}','suspended'); Modal.close();` }]);
+}
+
+function showAddUserModal() {
+  Modal.show('<i class="fa-solid fa-user-plus"></i> Register New User', 'Create a new anonymous user account', `
+    <div class="form-group"><label class="form-label">Age Group</label>
+      <select class="form-input" id="new-age"><option>13–15</option><option>16–18</option><option>19–21</option><option>22–25</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">Student Verified</label>
+      <select class="form-input" id="new-verified"><option value="false">No</option><option value="true">Yes</option></select>
+    </div>
+  `, [{ label: 'Create User', cls: 'btn-primary', action: 'addUser(); Modal.close();' }]);
+}
+
+function addUser() {
+  const id = 'anon_' + Math.floor(Math.random() * 9000 + 1000);
+  SakhaDB.add('users', { id, ageGroup: '19–21', joined: 'Today', chatSessions: 0, moodPattern: 'No Data', lastActive: 'just now', status: 'active', riskScore: 0, studentVerified: false });
+  allUsers = SakhaDB.get('users');
+  applyFilters();
+  Toast.success(`User ${id} created successfully!`);
+}
+
+function applyFilters() {
+  const statusVal = document.getElementById('status-filter').value;
+  const searchVal = document.getElementById('search-input').value.toLowerCase();
+  filtered = allUsers.filter(u => {
+    const matchStatus = !statusVal || u.status === statusVal;
+    const matchSearch = !searchVal || u.id.includes(searchVal);
+    return matchStatus && matchSearch;
+  });
+  page = 0;
+  renderTable();
+}
+
+document.getElementById('status-filter').addEventListener('change', applyFilters);
+document.getElementById('search-input').addEventListener('input', applyFilters);
+
+renderStats();
+renderTable();
+
+// Charts
+new Chart(document.getElementById('ageChart').getContext('2d'), {
+  type: 'pie',
+  data: { labels: ['13–15', '16–18', '19–21', '22–25'], datasets: [{ data: [18, 34, 29, 19], backgroundColor: ['#4A7CF6', '#E8603A', '#2DBF8A', '#F5A623'], borderWidth: 0 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { font: { size: 11 }, padding: 12 } } } }
+});
+
+new Chart(document.getElementById('userGrowthChart').getContext('2d'), {
+  type: 'line',
+  data: { labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'], datasets: [{ data: [410, 520, 680, 790, 920, 1040, 1210, 1380], borderColor: '#E8603A', backgroundColor: 'rgba(232,96,58,0.1)', borderWidth: 2, tension: 0.4, pointRadius: 3, fill: true }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#F0EBE4' } } } }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Progress — Sakha</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ── Period tabs ── */
+.period-tabs { display:flex; background:var(--cream-2); border-radius:10px; padding:3px; gap:2px; }
+.period-tab { padding:7px 16px; border-radius:8px; font-size:12.5px; font-weight:600; color:var(--text-secondary); cursor:pointer; transition:all .15s; border:none; background:none; font-family:'DM Sans',sans-serif; }
+.period-tab.active { background:white; color:var(--navy); box-shadow:var(--shadow-sm); }
+
+/* ── XP Bar ── */
+.xp-bar-wrap { background:var(--cream-3); border-radius:20px; height:10px; overflow:hidden; margin-top:6px; }
+.xp-bar-fill { height:100%; border-radius:20px; background:linear-gradient(90deg,var(--coral),var(--purple)); transition:width 1s cubic-bezier(.34,1.56,.64,1); }
+
+/* ── Streak calendar ── */
+.streak-grid { display:grid; grid-template-columns:repeat(14,1fr); gap:4px; margin-top:10px; }
+.streak-dot { width:100%; aspect-ratio:1; border-radius:6px; transition:transform .15s; cursor:pointer; }
+.streak-dot:hover { transform:scale(1.25); }
+.streak-dot.active { background:var(--coral); }
+.streak-dot.inactive { background:var(--cream-3); }
+
+/* ── Achievement badge ── */
+.badge-card {
+  background:white; border:1.5px solid var(--border); border-radius:14px;
+  padding:16px; text-align:center; transition:all .2s; cursor:pointer;
+}
+.badge-card:hover { box-shadow:var(--shadow-md); transform:translateY(-3px); }
+.badge-card.locked { opacity:.45; filter:grayscale(.6); cursor:default; }
+.badge-card.locked:hover { transform:none; box-shadow:none; }
+.badge-emoji { font-size:32px; display:block; margin-bottom:6px; }
+.badge-name { font-size:12px; font-weight:700; color:var(--navy); }
+.badge-cond { font-size:10.5px; color:var(--text-muted); margin-top:3px; }
+
+/* ── Goal card ── */
+.goal-row { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.goal-row:last-child { border-bottom:none; }
+.goal-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+
+/* ── Responsive grid ── */
+@media (max-width: 992px) {
+  .grid.g-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid.g-2 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .grid.g-4 { grid-template-columns: 1fr; }
+  .welcome-banner { flex-direction: column; text-align: center; }
+  .welcome-banner > div { justify-content: center; }
+  .period-tabs { width: 100%; justify-content: center; }
+  .streak-grid { grid-template-columns: repeat(7, 1fr); }
+}
+
+/* ── Stat highlight ── */
+.stat-highlight {
+  background:white; border:1.5px solid var(--border); border-radius:16px; padding:20px;
+  display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px;
+  transition:box-shadow .2s;
+}
+.stat-highlight:hover { box-shadow:var(--shadow-md); }
+.stat-highlight .big { font-family:'Sora',sans-serif; font-size:28px; font-weight:800; color:var(--navy); line-height:1; }
+.stat-highlight .label { font-size:11.5px; color:var(--text-muted); font-weight:600; }
+.stat-highlight .delta { font-size:11px; font-weight:700; }
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🧡</div>
+    <div><div class="brand-text">Sakha</div><div class="brand-sub">Your Wellness Space</div></div>
+  </div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer">
+    <div class="user-profile">
+      <div class="user-avatar">A<div class="online-dot"></div></div>
+      <div class="user-info">
+        <div class="user-name">Arjun Sharma</div>
+        <div class="user-streak">🔥 14-day streak</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-greeting" id="topbar-greeting"></div>
+    <div class="topbar-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search progress..."></div>
+    <div class="mood-pill" onclick="window.location.href='mood.html'">
+      <i class="fa-solid fa-heart"></i> Log Mood
+    </div>
+    <div class="icon-btn"><i class="fa-solid fa-bell"></i></div>
+  </div>
+
+  <div class="content">
+
+    <!-- Level + XP Banner -->
+    <div class="welcome-banner" style="margin-bottom:20px;">
+      <div style="position:relative;z-index:1;display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+        <div style="width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,var(--coral),var(--purple));display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 6px 20px rgba(232,96,58,.4);flex-shrink:0;">🌟</div>
+        <div style="flex:1;">
+          <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.45);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Your Level</div>
+          <div style="font-family:'Sora',sans-serif;font-size:24px;font-weight:800;" id="level-name">Level 1 — Wellness Seeker</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.55);margin-top:4px;" id="xp-info">0 XP · 500 XP to Level 2</div>
+          <div style="background:rgba(255,255,255,.12);border-radius:20px;height:8px;margin-top:8px;overflow:hidden;width:280px;max-width:100%;">
+            <div id="xp-fill" style="height:100%;width:0%;background:linear-gradient(90deg,var(--coral-light),var(--purple));border-radius:20px;transition:width 1s ease;"></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;position:relative;z-index:1;">
+          <div style="text-align:center;"><div style="font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:var(--amber);" id="streak-val">0</div><div style="font-size:10px;color:rgba(255,255,255,.4);font-weight:600;">DAY STREAK</div></div>
+          <div style="text-align:center;"><div style="font-family:'Sora',sans-serif;font-size:20px;font-weight:800;" id="session-val">0</div><div style="font-size:10px;color:rgba(255,255,255,.4);font-weight:600;">SESSIONS</div></div>
+          <div style="text-align:center;"><div style="font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:var(--coral-light);" id="badge-val">0</div><div style="font-size:10px;color:rgba(255,255,255,.4);font-weight:600;">BADGES</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Period Picker + Stats Row -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+      <div style="font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:var(--navy);">Wellness Overview</div>
+      <div class="period-tabs" id="period-tabs">
+        <button class="period-tab active" onclick="setPeriod('week',this)">Week</button>
+        <button class="period-tab" onclick="setPeriod('month',this)">Month</button>
+        <button class="period-tab" onclick="setPeriod('year',this)">Year</button>
+      </div>
+    </div>
+
+    <!-- Stat highlights row -->
+    <div class="grid g-4" style="margin-bottom:20px;" id="stat-highlights">
+      <div class="stat-highlight">
+        <div style="font-size:24px;">😊</div>
+        <div class="big" id="avg-mood">7.4</div>
+        <div class="label">Avg Mood Score</div>
+        <div class="delta up">▲ +12% vs last week</div>
+      </div>
+      <div class="stat-highlight">
+        <div style="font-size:24px;">🎮</div>
+        <div class="big" id="games-played">18</div>
+        <div class="label">Games Played</div>
+        <div class="delta up">▲ 3 more than last week</div>
+      </div>
+      <div class="stat-highlight">
+        <div style="font-size:24px;">⏱️</div>
+        <div class="big" id="wellness-time">2.4h</div>
+        <div class="label">Wellness Time</div>
+        <div class="delta up">▲ +28 min</div>
+      </div>
+      <div class="stat-highlight">
+        <div style="font-size:24px;">💬</div>
+        <div class="big" id="ai-chats">9</div>
+        <div class="label">AI Chat Sessions</div>
+        <div class="delta up">▲ 2 more</div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid g-2" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="card-title"><i class="fa-solid fa-chart-line" style="color:var(--coral)"></i> Mood Trend</div>
+            <div class="card-sub" id="mood-chart-sub">Daily mood scores — last 14 days</div>
+          </div>
+        </div>
+        <div style="height:160px;"><canvas id="moodChart"></canvas></div>
+        <div style="display:flex;gap:14px;margin-top:10px;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--text-muted);">Lowest: <strong id="mood-low" style="color:var(--red);">0</strong></span>
+          <span style="font-size:12px;color:var(--text-muted);">Highest: <strong id="mood-high" style="color:var(--green);">0</strong></span>
+          <span style="font-size:12px;color:var(--text-muted);">Average: <strong id="mood-avg-stat" style="color:var(--coral);">0</strong></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-gamepad" style="color:var(--green)"></i> Activity Breakdown</div>
+        <div class="card-sub">Time spent per wellness category</div>
+        <div style="height:160px;"><canvas id="activityChart"></canvas></div>
+        <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap;" id="activity-legend"></div>
+      </div>
+    </div>
+
+    <!-- Streak + Recent Sessions -->
+    <div class="grid g-2" style="margin-bottom:20px;">
+
+      <!-- Streak calendar -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="card-title"><i class="fa-solid fa-fire" style="color:var(--amber)"></i> Activity Streak</div>
+            <div class="card-sub">Last 14 days — green = active day</div>
+          </div>
+          <span class="badge amber">🔥 14 days</span>
+        </div>
+        <div class="streak-grid" id="streak-grid"></div>
+        <div style="margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;">
+          <div><div style="font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:var(--coral);">14</div><div style="font-size:11px;color:var(--text-muted);">Current streak</div></div>
+          <div><div style="font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:var(--navy);">21</div><div style="font-size:11px;color:var(--text-muted);">Best streak</div></div>
+          <div><div style="font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:var(--green);">38</div><div style="font-size:11px;color:var(--text-muted);">Total active days</div></div>
+        </div>
+      </div>
+
+      <!-- Session History -->
+      <div class="card">
+        <div class="section-header">
+          <div class="card-title"><i class="fa-solid fa-clock-rotate-left" style="color:var(--purple)"></i> Recent Sessions</div>
+          <a href="counseling.html" class="section-link">All sessions →</a>
+        </div>
+        <div id="session-history"></div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script src="../../home/config.js"></script>
+<script src="../js/components.js"></script>
+<script>
+renderSidebar('progress');
+renderTopbar('<span>My <span style="color:var(--coral)">Progress</span></span>');
+
+const session = JSON.parse(localStorage.getItem('sakha_user_session') || '{}');
+const token = session.token;
+
+async function fetchProgress() {
+  try {
+    const res = await fetch(`${SAKHA_CONFIG.apiBase}/progress`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+
+    updateUI(data);
+  } catch (error) {
+    console.error('Error fetching progress:', error);
+    Toast.error('Failed to load progress data');
+  }
+}
+
+function updateUI(data) {
+  // Banner
+  document.getElementById('level-name').textContent = `Level ${data.xp.level} — Wellness Seeker`;
+  document.getElementById('xp-info').textContent = `${data.xp.total} XP · ${data.xp.xpToNextLevel} XP to Level ${data.xp.level + 1}`;
+  document.getElementById('xp-fill').style.width = `${data.xp.progress}%`;
+  document.getElementById('streak-val').textContent = data.mood.streak;
+  document.getElementById('session-val').textContent = data.sessions.completed;
+  document.getElementById('badge-val').textContent = Math.floor(data.xp.total / 300); // Mock badge count based on XP
+
+  // Highlights
+  document.getElementById('avg-mood').textContent = data.mood.avg;
+  document.getElementById('games-played').textContent = data.activities.gamesPlayed;
+  document.getElementById('wellness-time').textContent = `${data.activities.wellnessTimeHours}h`;
+  document.getElementById('ai-chats').textContent = data.posts.total;
+
+  // Mood Chart
+  const moodHistory = data.mood.history;
+  if (moodChart && moodHistory.length > 0) {
+    const scores = moodHistory.map(m => m.score);
+    moodChart.data.labels = moodHistory.map(m => new Date(m.date).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' }));
+    moodChart.data.datasets[0].data = scores;
+    moodChart.update();
+
+    // Update stats below chart
+    document.getElementById('mood-low').textContent = Math.min(...scores);
+    document.getElementById('mood-high').textContent = Math.max(...scores);
+    document.getElementById('mood-avg-stat').textContent = data.mood.avg;
+  }
+
+  // Streak Grid
+  const streakGrid = document.getElementById('streak-grid');
+  const last14Days = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    last14Days.push(d.toDateString());
+  }
+  const activeDates = data.mood.history.map(m => new Date(m.date).toDateString());
+  
+  streakGrid.innerHTML = last14Days.map(dateStr => {
+    const isActive = activeDates.includes(dateStr);
+    const d = new Date(dateStr);
+    const label = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    return `<div class="streak-dot ${isActive ? 'active' : 'inactive'}" title="${label}: ${isActive ? 'Active ✓' : 'No activity'}"></div>`;
+  }).join('');
+
+  // Recent Activities
+  const activityList = document.getElementById('session-history');
+  activityList.innerHTML = data.recentActivities.map(s => {
+    const date = new Date(s.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const color = s.type === 'Counseling' ? 'var(--purple-pale)' : s.type === 'Mood Log' ? 'var(--coral-pale)' : 'var(--blue-pale)';
+    return `
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);">
+        <div style="width:38px;height:38px;border-radius:10px;background:${color};display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">${s.icon}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12.5px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</div>
+          <div style="font-size:11px;color:var(--text-muted);">${s.type} · ${date}</div>
+        </div>
+        <span style="font-size:11px;font-weight:700;color:var(--green);flex-shrink:0;">+${s.xp} XP</span>
+      </div>`;
+  }).join('');
+}
+
+fetchProgress();
+
+/* ── Period switch ── */
+const periodData = {
+  week: {
+    mood:[6,7,5,8,6,7,8,7,9,7,6,8,7,9],
+    labels:['M','T','W','T','F','S','S','M','T','W','T','F','S','S'],
+    avgMood:'7.4', games:'18', time:'2.4h', chats:'9',
+    sub:'Daily mood scores — last 14 days',
+    activity:[40,28,18,14], actLabels:['Breathing','Mood Log','Games','Counseling']
+  },
+  month: {
+    mood:[6.2,6.8,7.1,7.4,7.2,7.6,7.8,7.4,7.0,7.5,7.3,7.9],
+    labels:['W1','','W2','','W3','','W4','','','','',''],
+    avgMood:'7.3', games:'72', time:'9.6h', chats:'34',
+    sub:'Weekly avg mood — last 4 weeks',
+    activity:[38,30,20,12], actLabels:['Breathing','Mood Log','Games','Counseling']
+  },
+  year: {
+    mood:[6.1,6.4,6.8,7.0,7.3,7.2,7.5,7.4,7.1,7.6,7.8,7.4],
+    labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    avgMood:'7.2', games:'310', time:'48h', chats:'142',
+    sub:'Monthly avg mood — 2025',
+    activity:[36,32,22,10], actLabels:['Breathing','Mood Log','Games','Counseling']
+  }
+};
+
+let moodChart, actChart;
+function setPeriod(period, btn) {
+  document.querySelectorAll('.period-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  const d = periodData[period];
+  document.getElementById('avg-mood').textContent = d.avgMood;
+  document.getElementById('games-played').textContent = d.games;
+  document.getElementById('wellness-time').textContent = d.time;
+  document.getElementById('ai-chats').textContent = d.chats;
+  document.getElementById('mood-chart-sub').textContent = d.sub;
+
+  if (moodChart) {
+    moodChart.data.labels = d.labels;
+    moodChart.data.datasets[0].data = d.mood;
+    moodChart.update();
+  }
+  if (actChart) {
+    actChart.data.datasets[0].data = d.activity;
+    actChart.data.labels = d.actLabels;
+    actChart.update();
+  }
+}
+
+function initCharts() {
+  /* ── Mood chart ── */
+  const mCtx = document.getElementById('moodChart').getContext('2d');
+  const mGrad = mCtx.createLinearGradient(0,0,0,160);
+  mGrad.addColorStop(0,'rgba(232,96,58,0.2)'); mGrad.addColorStop(1,'rgba(232,96,58,0)');
+  moodChart = new Chart(mCtx, {
+    type: 'line',
+    data: {
+      labels: periodData.week.labels,
+      datasets: [{
+        data: periodData.week.mood,
+        borderColor: '#E8603A',
+        backgroundColor: mGrad,
+        borderWidth: 2.5,
+        tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: '#E8603A',
+        pointBorderColor: 'white',
+        pointBorderWidth: 2,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 10 } }
+        },
+        y: {
+          min: 0,
+          max: 10,
+          grid: { color: '#F0EBE4' },
+          ticks: { font: { size: 10 }, stepSize: 2 }
+        }
+      }
+    }
+  });
+
+  /* ── Activity doughnut ── */
+  const actColors = ['#4A7CF6','#E8603A','#2DBF8A','#9B6FF5'];
+  actChart = new Chart(document.getElementById('activityChart').getContext('2d'), {
+    type:'doughnut',
+    data:{
+      labels:periodData.week.actLabels,
+      datasets:[{data:periodData.week.activity,backgroundColor:actColors,borderWidth:0,hoverOffset:5}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}
+  });
+  document.getElementById('activity-legend').innerHTML = periodData.week.actLabels.map((l,i)=>`
+    <div style="display:flex;align-items:center;gap:5px;">
+      <div style="width:9px;height:9px;border-radius:50%;background:${actColors[i]};"></div>
+      <span style="font-size:11px;color:var(--text-muted);">${l}</span>
+    </div>`).join('');
+}
+
+initCharts();
+fetchProgress();
+</script>

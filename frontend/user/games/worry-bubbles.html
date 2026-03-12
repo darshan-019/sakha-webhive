@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bubble Pop Stress Relief</title>
+    <style>
+        :root {
+            --primary-orange: #FF6B35;
+            --primary-dark: #2D3142;
+            --beige-light: #FFE8D6;
+            --beige-medium: #F4D6C8;
+            --background: #FFF8F3;
+            --text-dark: #2D3142;
+            --text-muted: #6B7280;
+            --white: #FFFFFF;
+            --shadow: rgba(45, 49, 66, 0.1);
+            --shadow-hover: rgba(45, 49, 66, 0.15);
+            --gradient-warm: linear-gradient(135deg, #FFE8D6 0%, #F4D6C8 100%);
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gradient-warm);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .game-wrapper {
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .game-container {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px var(--shadow);
+            width: 100%;
+            border: 1px solid var(--beige-medium);
+        }
+        
+        h1 {
+            text-align: center;
+            color: var(--primary-dark);
+            margin-top: 0;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px var(--shadow);
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            color: var(--text-dark);
+            background: var(--beige-light);
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid var(--beige-medium);
+        }
+        .bubble-container {
+            position: relative;
+            height: 400px;
+            background: var(--gradient-warm);
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            margin-bottom: 20px;
+            border: 3px solid var(--beige-medium);
+            box-shadow: inset 0 2px 10px var(--shadow);
+        }
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), var(--primary-orange));
+            box-shadow: 0 0 20px rgba(255,107,53,0.3);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: float 3s ease-in-out infinite;
+            border: 2px solid rgba(255,255,255,0.5);
+        }
+        .bubble:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(255,107,53,0.5);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        button {
+            background: var(--primary-orange);
+            color: var(--white);
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px var(--shadow);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 140px;
+        }
+        
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px var(--shadow-hover);
+        }
+        
+        button.reset {
+            background: var(--primary-dark);
+        }
+        
+        button.reset:hover {
+            background: var(--primary-orange);
+        }
+        
+        button.back-btn {
+            background: var(--primary-dark);
+            border: 2px solid var(--beige-medium);
+        }
+        
+        button.back-btn:hover {
+            background: var(--primary-orange);
+            transform: translateX(-3px);
+        }
+        
+        .quote {
+            text-align: center;
+            margin-top: 20px;
+            font-style: italic;
+            color: var(--text-dark);
+            font-size: 1.1em;
+            padding: 15px;
+            background: var(--beige-light);
+            border-radius: 10px;
+            border-left: 5px solid var(--primary-orange);
+            box-shadow: 0 4px 10px var(--shadow);
+        }
+        
+        /* Custom scrollbar for the container */
+        .bubble-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .bubble-container::-webkit-scrollbar-track {
+            background: var(--beige-light);
+        }
+        .bubble-container::-webkit-scrollbar-thumb {
+            background: var(--primary-orange);
+            border-radius: 4px;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            button {
+                padding: 10px 15px;
+                font-size: 1em;
+                min-width: 120px;
+            }
+            .controls {
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <!-- NAVBAR -->
+        <div data-include="components/navbar.html"></div>
+
+        <div class="main-container">
+            <!-- SIDEBAR -->
+            <div data-include="components/sidebar.html"></div>
+            
+            <div class="game-container">
+                <h1>Pop the Worry Bubbles</h1>
+                
+                <div class="stats">
+                    <div>Pops: <span id="popCount">0</span></div>
+                    <div>Bubbles: <span id="bubbleCount">0</span></div>
+                </div>
+                
+                <div class="bubble-container" id="bubbleContainer">
+                </div>
+                
+                <div class="controls">
+                    <button onclick="addBubble()">
+                        <span>➕</span> Add Bubble
+                    </button>
+                    <button onclick="resetGame()" class="reset">
+                        <span>🔄</span> Reset
+                    </button>
+                    <button onclick="goBackToGames()" class="back-btn">
+                        <span>←</span> Back
+                    </button>
+                </div>
+                
+                <div class="quote" id="quote">
+                    Pop away your stress... each pop is a worry released.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/include.js"></script>
+    <script>
+        let bubbles = [];
+        let popCount = 0;
+        const container = document.getElementById('bubbleContainer');
+        const popCountSpan = document.getElementById('popCount');
+        const bubbleCountSpan = document.getElementById('bubbleCount');
+        const quoteDiv = document.getElementById('quote');
+
+        const calmingQuotes = [
+            "Pop away your stress... each pop is a worry released.",
+            "You've got this. One bubble at a time.",
+            "Breathe in, pop, breathe out.",
+            "Every pop is a moment of peace.",
+            "Let go of tension with each bubble.",
+            "You are creating space for calm.",
+            "Popping bubbles, releasing stress.",
+            "Mindfulness, one pop at a time.",
+            "Feel the warmth of relaxation.",
+            "Each pop brings you closer to calm.",
+            "You're doing great, keep going!",
+            "Release your worries, one bubble at a time."
+        ];
+
+        // Function to go back to games page
+        function goBackToGames() {
+            window.location.href = '../pages/games.html';
+        }
+
+        function createBubble(size = null, left = null, top = null) {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            
+            const randomSize = size || Math.floor(Math.random() * 60) + 30; // 30-90px
+            bubble.style.width = randomSize + 'px';
+            bubble.style.height = randomSize + 'px';
+            
+            const containerRect = container.getBoundingClientRect();
+            const maxLeft = Math.max(0, containerRect.width - randomSize);
+            const maxTop = Math.max(0, containerRect.height - randomSize);
+            
+            bubble.style.left = (left || Math.random() * maxLeft) + 'px';
+            bubble.style.top = (top || Math.random() * maxTop) + 'px';
+            
+            // Use the color palette for bubble variations
+            const colors = [
+                'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), #FF6B35)', // Primary orange
+                'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), #FF8A5C)', // Lighter orange
+                'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), #FF4D1C)', // Darker orange
+                'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), #2D3142)', // Primary dark
+                'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), #FFB347)'  // Warm orange
+            ];
+            
+            bubble.style.background = colors[Math.floor(Math.random() * colors.length)];
+            
+            bubble.onclick = function(e) {
+                e.stopPropagation();
+                popBubble(bubble);
+            };
+            
+            return bubble;
+        }
+
+        function popBubble(bubble) {
+            // Add pop animation
+            bubble.style.transform = 'scale(1.5)';
+            bubble.style.opacity = '0';
+            bubble.style.transition = 'all 0.2s ease';
+            
+            // Remove after animation
+            setTimeout(() => {
+                if (bubble.parentNode) {
+                    bubble.remove();
+                    bubbles = bubbles.filter(b => b !== bubble);
+                    popCount++;
+                    updateStats();
+                    
+                    // Change quote occasionally
+                    if (popCount % 3 === 0 || popCount === 1) {
+                        const randomQuote = calmingQuotes[Math.floor(Math.random() * calmingQuotes.length)];
+                        quoteDiv.textContent = randomQuote;
+                        
+                        // Add a little animation to the quote
+                        quoteDiv.style.transform = 'scale(1.02)';
+                        setTimeout(() => {
+                            quoteDiv.style.transform = 'scale(1)';
+                        }, 200);
+                    }
+                    
+                    // Add a new bubble 30% of the time after popping
+                    if (Math.random() < 0.3) {
+                        setTimeout(() => {
+                            addBubble();
+                        }, 100);
+                    }
+                }
+            }, 150);
+        }
+
+        function addBubble() {
+            // Don't add too many bubbles (max 20)
+            if (bubbles.length >= 20) {
+                quoteDiv.textContent = "✨ That's enough bubbles for now. Take a deep breath! ✨";
+                return;
+            }
+            
+            const bubble = createBubble();
+            container.appendChild(bubble);
+            bubbles.push(bubble);
+            updateStats();
+            
+            // Add entrance animation
+            bubble.style.transform = 'scale(0)';
+            setTimeout(() => {
+                bubble.style.transform = 'scale(1)';
+                bubble.style.transition = 'transform 0.3s ease';
+            }, 10);
+        }
+
+        function resetGame() {
+            // Remove all bubbles with animation
+            bubbles.forEach(bubble => {
+                bubble.style.transform = 'scale(0)';
+                bubble.style.opacity = '0';
+                bubble.style.transition = 'all 0.3s ease';
+                setTimeout(() => {
+                    if (bubble.parentNode) {
+                        bubble.remove();
+                    }
+                }, 300);
+            });
+            
+            bubbles = [];
+            popCount = 0;
+            updateStats();
+            
+            // Add initial 5 bubbles after a short delay
+            setTimeout(() => {
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => {
+                        addBubble();
+                    }, i * 100);
+                }
+            }, 350);
+            
+            quoteDiv.textContent = calmingQuotes[0];
+        }
+
+        function updateStats() {
+            popCountSpan.textContent = popCount;
+            bubbleCountSpan.textContent = bubbles.length;
+            
+            // Visual feedback for milestone pops
+            if (popCount > 0 && popCount % 10 === 0) {
+                quoteDiv.textContent = `🎉 Amazing! You've popped ${popCount} bubbles! 🎉`;
+                document.body.style.background = 'linear-gradient(135deg, #FFE8D6 0%, #FF6B35 100%)';
+                setTimeout(() => {
+                    document.body.style.background = 'var(--gradient-warm)';
+                }, 500);
+            }
+        }
+
+        // Click on empty container to add bubble
+        container.addEventListener('click', function(e) {
+            if (e.target === container) {
+                addBubble();
+            }
+        });
+
+        // Initialize with 5 bubbles
+        resetGame();
+
+        // Responsive: recreate bubbles on window resize
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            // Debounce the resize event
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                // Save current bubbles count
+                const currentCount = bubbles.length;
+                
+                // Remove all bubbles
+                bubbles.forEach(bubble => bubble.remove());
+                bubbles = [];
+                
+                // Recreate bubbles with new positions
+                for (let i = 0; i < currentCount; i++) {
+                    addBubble();
+                }
+            }, 250);
+        });
+
+        // Add keyboard support (space bar to add bubble)
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && !e.repeat) {
+                e.preventDefault();
+                addBubble();
+                
+                // Visual feedback
+                quoteDiv.textContent = "✨ Space bar bubble! ✨";
+                setTimeout(() => {
+                    if (popCount % 3 !== 0) {
+                        quoteDiv.textContent = calmingQuotes[Math.floor(Math.random() * calmingQuotes.length)];
+                    }
+                }, 1000);
+            }
+        });
+
+        // Add touch support for mobile
+        let touchTimeout;
+        container.addEventListener('touchstart', (e) => {
+            if (e.target === container) {
+                e.preventDefault();
+                clearTimeout(touchTimeout);
+                touchTimeout = setTimeout(() => {
+                    addBubble();
+                }, 50);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>Mood Journal — Sakha</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="../../home/config.js"></script>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; overflow-x: hidden; }
+.mood-btn { display:flex; flex-direction:column; align-items:center; gap:6px; padding:16px 10px; border-radius:14px; border:2px solid var(--border); background:white; cursor:pointer; transition:all 0.2s; text-align:center; flex:1; min-width:70px; }
+.mood-btn:hover { border-color:var(--coral); transform:translateY(-4px); box-shadow:var(--shadow-md); }
+.mood-btn.selected { border-color:var(--coral); background:var(--coral-pale); transform:translateY(-4px); box-shadow:0 4px 16px rgba(232,96,58,0.2); }
+.mood-btn .emoji { font-size:30px; }
+.mood-btn .label { font-size:11px; font-weight:700; color:var(--text-muted); }
+.mood-btn .score { font-size:10px; color:var(--text-muted); }
+
+.journal-entry { padding:16px; border-radius:14px; border:1.5px solid var(--border); background:white; margin-bottom:10px; transition:all 0.15s; }
+.journal-entry:hover { box-shadow:var(--shadow-md); }
+.entry-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; flex-wrap:wrap; gap:8px; }
+.entry-emoji { font-size:28px; margin-right:10px; }
+.entry-text { font-size:13px; color:var(--text-secondary); line-height:1.6; margin-top:6px; }
+.tag-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+
+.textarea-journal { width:100%; min-height:100px; border:1.5px solid var(--border); border-radius:12px; padding:12px 16px; font-family:'DM Sans',sans-serif; font-size:13.5px; line-height:1.7; resize:vertical; background:var(--cream); outline:none; transition:all 0.2s; color:var(--text-primary); }
+.textarea-journal:focus { border-color:var(--coral); background:white; box-shadow:0 0 0 3px rgba(232,96,58,0.08); }
+
+.trigger-btn { padding:7px 14px; border-radius:20px; border:1.5px solid var(--border); background:white; font-size:12px; font-weight:600; color:var(--text-secondary); cursor:pointer; transition:all 0.15s; white-space:nowrap; }
+.trigger-btn:hover, .trigger-btn.active { background:var(--navy); color:white; border-color:var(--navy); }
+
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.cal-day { width:100%; aspect-ratio:1; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; cursor:pointer; transition:all 0.15s; }
+.cal-day:hover { transform:scale(1.15); }
+.cal-day.empty { background:transparent; cursor:default; }
+
+/* Mobile Responsive */
+@media (max-width: 1024px) {
+  .grid.g-2 { grid-template-columns:1fr; gap:20px; }
+  .stat-mini { padding:12px; }
+}
+
+@media (max-width: 768px) {
+  .main { margin-left:0; padding:16px; }
+  .sidebar { transform:translateX(-100%); position:fixed; z-index:1000; transition:transform 0.3s ease; }
+  .sidebar.open { transform:translateX(0); }
+  .topbar { flex-wrap:wrap; gap:10px; }
+  .topbar-search { flex:1; min-width:200px; order:3; width:100%; }
+  .topbar-greeting { font-size:16px; }
+  .grid.g-4 { grid-template-columns:repeat(2,1fr); gap:12px; }
+  .grid.g-2-1 { grid-template-columns:1fr; }
+  .grid.g-1-2 { grid-template-columns:1fr; }
+  .quick-actions-grid { grid-template-columns:repeat(3,1fr); }
+  .welcome-banner { padding:20px; }
+  .welcome-title { font-size:20px; }
+  .welcome-actions { flex-direction:column; }
+  .welcome-actions button { width:100%; }
+}
+
+@media (max-width: 480px) {
+  .main { padding:12px; }
+  .grid.g-4 { grid-template-columns:1fr; }
+  .quick-actions-grid { grid-template-columns:repeat(2,1fr); }
+  .mood-btn { padding:12px 5px; }
+  .mood-btn .emoji { font-size:24px; }
+  .mood-btn .label { font-size:10px; }
+  .cal-grid { gap:2px; }
+  .cal-day { font-size:10px; }
+  .stat-mini { flex-direction:column; text-align:center; }
+  .stat-mini-icon { margin-right:0; margin-bottom:8px; }
+  .section-header { flex-direction:column; align-items:flex-start; gap:8px; }
+  .section-link { align-self:flex-start; }
+  #mood-buttons { flex-wrap:wrap; }
+  .mood-btn { min-width:calc(50% - 4px); }
+}
+
+/* Mobile Menu Toggle */
+.mobile-menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: var(--navy);
+  cursor: pointer;
+  padding: 8px;
+  margin-right: 8px;
+}
+@media (max-width: 768px) {
+  .mobile-menu-toggle { display: block; }
+  .topbar { display:flex; align-items:center; }
+}
+
+/* Chart responsiveness */
+canvas { max-width:100%; height:auto; }
+
+/* Touch-friendly */
+button, .mood-btn, .trigger-btn, .cal-day { touch-action: manipulation; }
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🧡</div>
+    <div><div class="brand-text">Sakha</div><div class="brand-sub">Your Wellness Space</div></div>
+  </div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer">
+    <div class="user-profile">
+      <div class="user-avatar">A<div class="online-dot"></div></div>
+      <div class="user-info"><div class="user-name">Arjun Sharma</div><div class="user-streak">🔥 14-day streak</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-greeting" id="topbar-greeting"></div>
+    <div class="topbar-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search entries..." id="searchEntries" oninput="filterEntries()"></div>
+    <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+  </div>
+
+  <div class="content">
+
+    <!-- Stats -->
+    <div class="grid g-4" id="statsGrid">
+      <div class="stat-mini">
+        <div class="stat-mini-icon" style="background:var(--coral-pale);color:var(--coral);"><i class="fa-solid fa-heart"></i></div>
+        <div><div class="stat-mini-val" id="avgMood">7.4</div><div class="stat-mini-label">Avg Mood This Week</div><div class="stat-mini-change up">▲ +12% vs last week</div></div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-icon" style="background:var(--green-pale);color:var(--green);"><i class="fa-solid fa-fire"></i></div>
+        <div><div class="stat-mini-val" id="streakCount">14</div><div class="stat-mini-label">Day Logging Streak</div><div class="stat-mini-change up">Keep it up!</div></div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-icon" style="background:var(--blue-pale);color:var(--blue);"><i class="fa-solid fa-book"></i></div>
+        <div><div class="stat-mini-val" id="totalEntries">42</div><div class="stat-mini-label">Total Entries</div><div class="stat-mini-change up">▲ 3 this week</div></div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-icon" style="background:var(--purple-pale);color:var(--purple);"><i class="fa-solid fa-brain"></i></div>
+        <div><div class="stat-mini-val" id="commonMood">Calm</div><div class="stat-mini-label">Most Common Mood</div><div class="stat-mini-change up">This week</div></div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="grid g-2">
+
+      <!-- Log Mood -->
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-plus-circle" style="color:var(--coral)"></i> Log Today's Mood</div>
+        <div class="card-sub" id="log-date"></div>
+
+        <div style="margin:18px 0 14px;">
+          <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:10px;">How are you feeling right now?</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" id="mood-buttons">
+            <div class="mood-btn" onclick="selectMood(this,1,'😔','Very Low')"><div class="emoji">😔</div><div class="label">Very Low</div><div class="score">1–2</div></div>
+            <div class="mood-btn" onclick="selectMood(this,3,'😟','Low')"><div class="emoji">😟</div><div class="label">Low</div><div class="score">3–4</div></div>
+            <div class="mood-btn" onclick="selectMood(this,5,'😐','Neutral')"><div class="emoji">😐</div><div class="label">Neutral</div><div class="score">5</div></div>
+            <div class="mood-btn" onclick="selectMood(this,7,'🙂','Good')"><div class="emoji">🙂</div><div class="label">Good</div><div class="score">6–7</div></div>
+            <div class="mood-btn" onclick="selectMood(this,9,'😁','Great')"><div class="emoji">😁</div><div class="label">Great</div><div class="score">8–10</div></div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">What's affecting your mood? (optional)</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="triggers">
+            <div class="trigger-btn" onclick="toggleTrigger(this)">📚 Exams</div>
+            <div class="trigger-btn" onclick="toggleTrigger(this)">😴 Sleep</div>
+            <div class="trigger-btn" onclick="toggleTrigger(this)">💼 Work</div>
+            <div class="trigger-btn" onclick="toggleTrigger(this)">👥 Social</div>
+            <div class="trigger-btn" onclick="toggleTrigger(this)">❤️ Relationships</div>
+            <div class="trigger-btn" onclick="toggleTrigger(this)">🏃 Exercise</div>
+            <div class="trigger-btn" onclick="toggleTrigger(this)">🍽️ Eating</div>
+            <div class="trigger-btn" onclick="toggleTrigger(this)">🌤️ Weather</div>
+            <div class="trigger-btn" onclick="toggleTrigger(this)">🎮 Gaming</div>
+            <div class="trigger-btn" onclick="toggleTrigger(this)">📺 Media</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">Add a note (optional)</div>
+          <textarea class="textarea-journal" id="mood-note" placeholder="What's on your mind today? This is your private space..." maxlength="500"></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+            <span id="charCount" style="font-size:10px;color:var(--text-muted);">0/500</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="saveMood()"><i class="fa-solid fa-check"></i> Save Entry</button>
+        <div id="save-confirmation" style="display:none;text-align:center;margin-top:12px;padding:12px;background:var(--green-pale);border-radius:10px;border:1.5px solid rgba(45,191,138,0.25);color:var(--green);font-weight:600;font-size:13px;">
+          ✓ Mood logged! Great job taking care of yourself 💚
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title"><i class="fa-solid fa-chart-line" style="color:var(--blue)"></i> 14-Day Mood Trend</div>
+          <div class="card-sub">Your emotional journey over the past two weeks</div>
+          <div style="height:150px;margin-top:12px;position:relative;">
+            <canvas id="trendChart"></canvas>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;">
+            <button class="btn btn-ghost" style="font-size:11px;padding:4px 8px;" onclick="refreshChart()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+            <div style="display:flex;gap:4px;">
+              <span class="badge green">↑ 7.4 avg</span>
+              <span class="badge blue">Stable</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-calendar" style="color:var(--purple)"></i> Mood Calendar — <span id="currentMonthYear">March 2026</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <button class="btn btn-ghost" style="padding:4px 8px;" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="btn btn-ghost" style="padding:4px 8px;" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+          <div style="margin-top:14px;">
+            <div class="cal-grid" style="margin-bottom:6px;">
+              <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-align:center;">Sun</div>
+              <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-align:center;">Mon</div>
+              <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-align:center;">Tue</div>
+              <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-align:center;">Wed</div>
+              <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-align:center;">Thu</div>
+              <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-align:center;">Fri</div>
+              <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-align:center;">Sat</div>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;">
+            <span style="font-size:11px;color:var(--text-muted);">Mood scale:</span>
+            <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+              <div style="display:flex;gap:4px;align-items:center;"><div style="width:14px;height:14px;border-radius:4px;background:#FEEAEA;"></div><span style="font-size:10px;color:var(--text-muted);">Low</span></div>
+              <div style="display:flex;gap:4px;align-items:center;"><div style="width:14px;height:14px;border-radius:4px;background:#FEF7E8;"></div><span style="font-size:10px;color:var(--text-muted);">Neutral</span></div>
+              <div style="display:flex;gap:4px;align-items:center;"><div style="width:14px;height:14px;border-radius:4px;background:#E8FBF4;"></div><span style="font-size:10px;color:var(--text-muted);">Good</span></div>
+              <div style="display:flex;gap:4px;align-items:center;"><div style="width:14px;height:14px;border-radius:4px;background:#2DBF8A;"></div><span style="font-size:10px;color:var(--text-muted);">Great</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Past Entries -->
+    <div class="card">
+      <div class="section-header">
+        <div class="card-title"><i class="fa-solid fa-book-open" style="color:var(--amber)"></i> Recent Entries</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="moodFilter" style="border:1.5px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;background:white;outline:none;cursor:pointer;font-family:'DM Sans',sans-serif;" onchange="filterEntries()">
+            <option value="all">All moods</option>
+            <option value="great">Great (8-10)</option>
+            <option value="good">Good (6-7)</option>
+            <option value="neutral">Neutral (5)</option>
+            <option value="low">Low (3-4)</option>
+            <option value="verylow">Very Low (1-2)</option>
+          </select>
+          <button class="btn btn-ghost" style="padding:6px 12px;" onclick="sortEntries()"><i class="fa-solid fa-arrow-down-wide-short"></i></button>
+        </div>
+      </div>
+      <div id="entries-list"></div>
+      <div style="text-align:center;margin-top:16px;">
+        <button class="btn btn-outline" onclick="loadMoreEntries()" id="loadMoreBtn">Load More Entries</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast notification container -->
+<div id="toast-container" style="position:fixed;bottom:20px;right:20px;z-index:9999;"></div>
+
+<script src="../js/components.js"></script>
+<script>
+// Global variables
+let selectedMood = null;
+let selectedTriggers = [];
+let entriesPerPage = 3;
+let currentPage = 1;
+let sortAscending = false;
+let currentMonth = 2; // March (0-indexed)
+let currentYear = 2026;
+let trendChart;
+
+// Initialize
+const today = new Date();
+currentMonth = today.getMonth();
+currentYear = today.getFullYear();
+
+renderSidebar('mood');
+renderTopbar('<span>Mood <span style="color:var(--coral)">Journal</span></span>');
+document.getElementById('log-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+// Fetch initial data
+fetchMoodData();
+
+async function fetchMoodData() {
+  const session = checkAuth();
+  if (!session) return;
+
+  try {
+    const res = await fetch(`${SAKHA_CONFIG.apiBase}/mood/stats`, {
+      headers: { 'Authorization': `Bearer ${session.token}` }
+    });
+    const stats = await res.json();
+    if (res.ok) {
+      document.getElementById('avgMood').textContent = stats.avgMood;
+      document.getElementById('streakCount').textContent = stats.streak;
+      document.getElementById('totalEntries').textContent = stats.totalEntries;
+      // Update trend chart with real data
+      if (stats.recent && stats.recent.length > 0) {
+        updateTrendChart(stats.recent);
+      }
+    }
+
+    const historyRes = await fetch(`${SAKHA_CONFIG.apiBase}/mood/history`, {
+      headers: { 'Authorization': `Bearer ${session.token}` }
+    });
+    const history = await historyRes.json();
+    if (historyRes.ok) {
+      moodHistoryForCalendar = history; // Store raw history for calendar
+      renderCalendar(); // Update calendar with real data
+      
+      entries = history.map(e => ({
+        ...e,
+        date: new Date(e.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' · ' + new Date(e.date).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+      }));
+      displayEntries();
+      
+      // Update most common mood
+      if (entries.length > 0) {
+        const moodCounts = {};
+        entries.forEach(e => {
+          moodCounts[e.label] = (moodCounts[e.label] || 0) + 1;
+        });
+        const mostCommon = Object.keys(moodCounts).reduce((a, b) => moodCounts[a] > moodCounts[b] ? a : b);
+        document.getElementById('commonMood').textContent = mostCommon;
+      }
+    }
+  } catch (e) {
+    console.error('Error fetching mood data:', e);
+  }
+}
+
+function updateTrendChart(recentData) {
+  const scores = recentData.map(d => d.score);
+  const labels = recentData.map(d => new Date(d.date).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' }));
+  
+  trendChart.data.labels = labels;
+  trendChart.data.datasets[0].data = scores;
+  trendChart.update();
+}
+
+
+
+// Character counter for textarea
+document.getElementById('mood-note').addEventListener('input', function() {
+  const count = this.value.length;
+  document.getElementById('charCount').textContent = count + '/500';
+  if (count > 500) this.value = this.value.substring(0, 500);
+});
+
+// Mood selection
+function selectMood(el, score, emoji, label) {
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedMood = { score, emoji, label };
+}
+
+// Trigger toggle
+function toggleTrigger(el) {
+  el.classList.toggle('active');
+  const trigger = el.textContent.trim();
+  if (el.classList.contains('active')) {
+    if (!selectedTriggers.includes(trigger)) selectedTriggers.push(trigger);
+  } else {
+    selectedTriggers = selectedTriggers.filter(t => t !== trigger);
+  }
+}
+
+// Save mood entry
+async function saveMood() {
+  if (!selectedMood) { 
+    showToast('Please select how you\'re feeling', 'error'); 
+    return; 
+  }
+  
+  const session = checkAuth();
+  if (!session) return;
+
+  const note = document.getElementById('mood-note').value;
+  const moodEntry = {
+    score: selectedMood.score,
+    emoji: selectedMood.emoji,
+    label: selectedMood.label,
+    note: note,
+    triggers: selectedTriggers
+  };
+
+  try {
+    const res = await fetch(`${SAKHA_CONFIG.apiBase}/mood`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.token}`
+      },
+      body: JSON.stringify(moodEntry)
+    });
+
+    if (res.ok) {
+      // Show confirmation
+      document.getElementById('save-confirmation').style.display = 'block';
+      setTimeout(() => document.getElementById('save-confirmation').style.display = 'none', 3000);
+      
+      // Reset form
+      document.getElementById('mood-note').value = '';
+      document.getElementById('charCount').textContent = '0/500';
+      document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+      document.querySelectorAll('.trigger-btn').forEach(b=>b.classList.remove('active'));
+      selectedMood = null;
+      selectedTriggers = [];
+      
+      showToast('Mood logged! 💚', 'success');
+      
+      // IMMEDIATELY Refresh data to update calendar and entries list
+      fetchMoodData();
+    } else {
+      const errorData = await res.json();
+      showToast(`Error: ${errorData.error || 'Unknown error'}`, 'error');
+    }
+  } catch (e) {
+    console.error('Error saving mood:', e);
+    showToast(`Server error: ${e.message}`, 'error');
+  }
+}
+
+// Toast notification
+function showToast(message, type = 'info') {
+  const toast = document.createElement('div');
+  toast.style.cssText = `
+    background: ${type === 'success' ? 'var(--green)' : type === 'error' ? 'var(--coral)' : 'var(--navy)'};
+    color: white;
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    animation: slideIn 0.3s ease;
+    max-width: 300px;
+  `;
+  toast.textContent = message;
+  document.getElementById('toast-container').appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// Add animation style
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+`;
+document.head.appendChild(style);
+
+// Trend chart
+const moodData = [6,7,5,8,6,7,8,7,9,7,6,8,7,9];
+const days14 = Array.from({length:14},(_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return d.toLocaleDateString('en-US',{weekday:'short',day:'numeric'});});
+const ctx = document.getElementById('trendChart').getContext('2d');
+const grad = ctx.createLinearGradient(0,0,0,150);
+grad.addColorStop(0,'rgba(232,96,58,0.2)'); 
+grad.addColorStop(1,'rgba(232,96,58,0)');
+
+trendChart = new Chart(ctx, {
+  type:'line',
+  data:{
+    labels:days14,
+    datasets:[{
+      data:moodData,
+      borderColor:'#E8603A',
+      backgroundColor:grad,
+      borderWidth:2.5,
+      tension:0.4,
+      pointRadius:3,
+      pointBackgroundColor:'#E8603A',
+      fill:true
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{display:false},ticks:{maxTicksLimit:7,font:{size:10}}},
+      y:{min:0,max:10,grid:{color:'#F0EBE4'},ticks:{font:{size:10}}}
+    }
+  }
+});
+
+function refreshChart() {
+  trendChart.update();
+  showToast('Chart refreshed', 'success');
+}
+
+// Calendar
+let moodHistoryForCalendar = [];
+
+function colors(s) {
+  if (s === null || s === undefined) return 'transparent';
+  if (s >= 8) return '#2DBF8A'; // Great
+  if (s >= 6) return '#86EFC0'; // Good
+  if (s >= 4) return '#FDE8BB'; // Neutral/Low
+  return '#FBCACA'; // Very Low
+}
+
+function renderCalendar() {
+  const grid = document.getElementById('cal-grid');
+  const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  document.getElementById('currentMonthYear').textContent = monthNames[currentMonth] + ' ' + currentYear;
+  
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  
+  // Map mood history to specific days for the current month/year
+  const moodMap = {};
+  moodHistoryForCalendar.forEach(entry => {
+    const d = new Date(entry.date);
+    if (d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
+      const day = d.getDate();
+      // If multiple entries on same day, take the latest one or average? Let's take latest.
+      moodMap[day] = entry.score;
+    }
+  });
+
+  let html = '';
+  for (let i = 0; i < firstDay; i++) {
+    html += '<div class="cal-day empty"></div>';
+  }
+  
+  for (let d = 1; d <= daysInMonth; d++) {
+    const moodValue = moodMap[d];
+    const bgColor = colors(moodValue);
+    const hasMood = moodValue !== undefined;
+    const textColor = moodValue >= 7 ? '#1A7A54' : moodValue >= 5 ? '#B97A00' : moodValue ? '#8B2222' : 'var(--text-muted)';
+    
+    html += `<div class="cal-day" style="background:${bgColor};${!hasMood?'opacity:0.3;border:1px dashed var(--border);':''}" 
+             onclick="showToast('${hasMood ? 'Mood: ' + moodValue + '/10' : 'No entry for ' + monthNames[currentMonth] + ' ' + d}')">
+      <span style="font-size:10px;font-weight:700;color:${textColor};">${d}</span>
+    </div>`;
+  }
+  
+  grid.innerHTML = html;
+}
+
+function changeMonth(delta) {
+  currentMonth += delta;
+  if (currentMonth > 11) {
+    currentMonth = 0;
+    currentYear++;
+  } else if (currentMonth < 0) {
+    currentMonth = 11;
+    currentYear--;
+  }
+  renderCalendar();
+}
+
+// Initialize calendar
+renderCalendar();
+
+// Entries data
+let entries = [
+  {emoji:'😁',score:9,label:'Great',date:'Mar 3, 2026 · 9:14 PM',triggers:['Exercise','Social'],note:'Had a really productive study session and went for a run. Feeling on top of the world today!'},
+  {emoji:'🙂',score:7,label:'Good',date:'Mar 2, 2026 · 8:40 PM',triggers:['Exams'],note:'Exams coming up but I feel prepared. Did the box breathing before studying and it really helped.'},
+  {emoji:'😐',score:5,label:'Neutral',date:'Mar 1, 2026 · 10:22 PM',triggers:['Sleep','Work'],note:'Tired from a long day. Couldn\'t focus well. Need to sleep earlier tonight.'},
+  {emoji:'😁',score:9,label:'Great',date:'Feb 28, 2026 · 7:55 PM',triggers:['Exercise','Social'],note:'Had a great hangout with friends. Feeling really connected and happy today 😊'},
+  {emoji:'😟',score:3,label:'Low',date:'Feb 27, 2026 · 11:30 PM',triggers:['Work','Sleep'],note:'Really stressed about deadlines. Couldn\'t sleep well.'},
+  {emoji:'😔',score:2,label:'Very Low',date:'Feb 26, 2026 · 9:15 PM',triggers:['Relationships'],note:'Had an argument. Feeling down.'},
+  {emoji:'🙂',score:7,label:'Good',date:'Feb 25, 2026 · 8:00 PM',triggers:['Exercise'],note:'Good workout today. Feeling energized.'},
+];
+
+function getScoreCategory(score) {
+  if (score >= 8) return 'great';
+  if (score >= 6) return 'good';
+  if (score >= 5) return 'neutral';
+  if (score >= 3) return 'low';
+  return 'verylow';
+}
+
+function displayEntries() {
+  const filter = document.getElementById('moodFilter').value;
+  const searchTerm = document.getElementById('searchEntries')?.value.toLowerCase() || '';
+  
+  let filteredEntries = [...entries];
+  
+  // Apply mood filter
+  if (filter !== 'all') {
+    filteredEntries = filteredEntries.filter(e => getScoreCategory(e.score) === filter);
+  }
+  
+  // Apply search filter
+  if (searchTerm) {
+    filteredEntries = filteredEntries.filter(e => 
+      e.note.toLowerCase().includes(searchTerm) || 
+      e.triggers.some(t => t.toLowerCase().includes(searchTerm))
+    );
+  }
+  
+  // Apply sorting
+  filteredEntries.sort((a, b) => {
+    const dateA = new Date(a.date);
+    const dateB = new Date(b.date);
+    return sortAscending ? dateA - dateB : dateB - dateA;
+  });
+  
+  // Pagination
+  const start = (currentPage - 1) * entriesPerPage;
+  const paginatedEntries = filteredEntries.slice(0, start + entriesPerPage);
+  
+  document.getElementById('entries-list').innerHTML = paginatedEntries.map(e => `
+    <div class="journal-entry">
+      <div class="entry-header">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;">
+          <div class="entry-emoji">${e.emoji}</div>
+          <div>
+            <div style="font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:var(--navy);">${e.label} · ${e.score}/10</div>
+            <div style="font-size:11px;color:var(--text-muted);">${e.date}</div>
+          </div>
+        </div>
+        <span class="badge ${e.score>=8?'green':e.score>=6?'blue':e.score>=4?'amber':'coral'}">${e.score}/10</span>
+      </div>
+      ${e.note ? `<div class="entry-text">"${e.note}"</div>` : ''}
+      <div class="tag-row">${e.triggers.map(t => `<span class="badge coral">${t}</span>`).join('')}</div>
+    </div>
+  `).join('');
+  
+  // Hide load more button if no more entries
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
+  if (filteredEntries.length <= start + entriesPerPage) {
+    loadMoreBtn.style.display = 'none';
+  } else {
+    loadMoreBtn.style.display = 'inline-block';
+  }
+}
+
+function filterEntries() {
+  currentPage = 1;
+  displayEntries();
+}
+
+function sortEntries() {
+  sortAscending = !sortAscending;
+  displayEntries();
+  showToast(sortAscending ? 'Oldest first' : 'Newest first', 'info');
+}
+
+function loadMoreEntries() {
+  currentPage++;
+  displayEntries();
+}
+
+function updateStats() {
+  // Calculate average mood for last 7 days
+  const last7Days = entries.slice(0, 7);
+  const avg = last7Days.reduce((sum, e) => sum + e.score, 0) / last7Days.length;
+  document.getElementById('avgMood').textContent = avg.toFixed(1);
+  
+  // Update streak (in real app would calculate based on consecutive days)
+  document.getElementById('streakCount').textContent = entries.length;
+  
+  // Update total entries
+  document.getElementById('totalEntries').textContent = entries.length;
+  
+  // Find most common mood
+  const moodCounts = {};
+  entries.forEach(e => {
+    moodCounts[e.label] = (moodCounts[e.label] || 0) + 1;
+  });
+  const mostCommon = Object.keys(moodCounts).reduce((a, b) => moodCounts[a] > moodCounts[b] ? a : b);
+  document.getElementById('commonMood').textContent = mostCommon;
+}
+
+// Initialize entries display
+displayEntries();
+updateStats();
+
+// Window resize handler for responsive charts
+window.addEventListener('resize', function() {
+  if (trendChart) trendChart.resize();
+});
+
+// Touch events for mobile
+if ('ontouchstart' in window) {
+  document.body.classList.add('touch-device');
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+  if (e.ctrlKey && e.key === 's') {
+    e.preventDefault();
+    saveMood();
+  }
+});
+
+// Save draft on page leave
+window.addEventListener('beforeunload', function() {
+  if (selectedMood || document.getElementById('mood-note').value) {
+    localStorage.setItem('moodDraft', JSON.stringify({
+      mood: selectedMood,
+      note: document.getElementById('mood-note').value,
+      triggers: selectedTriggers
+    }));
+  }
+});
+
+// Load draft
+window.addEventListener('load', function() {
+  const draft = localStorage.getItem('moodDraft');
+  if (draft) {
+    const parsed = JSON.parse(draft);
+    if (parsed.mood) {
+      // Restore mood selection
+      document.querySelectorAll('.mood-btn').forEach((btn, index) => {
+        if (index === parsed.mood.score - 1) {
+          btn.classList.add('selected');
+          selectedMood = parsed.mood;
+        }
+      });
+    }
+    if (parsed.note) {
+      document.getElementById('mood-note').value = parsed.note;
+      document.getElementById('charCount').textContent = parsed.note.length + '/500';
+    }
+    if (parsed.triggers && parsed.triggers.length) {
+      parsed.triggers.forEach(trigger => {
+        document.querySelectorAll('.trigger-btn').forEach(btn => {
+          if (btn.textContent.trim() === trigger) {
+            btn.classList.add('active');
+          }
+        });
+      });
+      selectedTriggers = parsed.triggers;
+    }
+    localStorage.removeItem('moodDraft');
+  }
+});
+
+// Export data
+function exportData() {
+  const dataStr = JSON.stringify(entries, null, 2);
+  const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+  const exportFileDefaultName = `sakha-mood-${new Date().toISOString().slice(0,10)}.json`;
+  const linkElement = document.createElement('a');
+  linkElement.setAttribute('href', dataUri);
+  linkElement.setAttribute('download', exportFileDefaultName);
+  linkElement.click();
+  showToast('Data exported!', 'success');
+}
+
+
+</script>
+</body>
+</html>

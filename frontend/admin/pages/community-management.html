@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Management — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.tab-nav { display:flex; gap:8px; margin-bottom:20px; border-bottom:2px solid var(--border); }
+.tab-nav .tab-btn { padding:10px 18px; font-size:13px; font-weight:600; color:var(--text-secondary); background:none; border:none; border-bottom:2px solid transparent; margin-bottom:-2px; cursor:pointer; transition:all 0.2s; border-radius:8px 8px 0 0; }
+.tab-nav .tab-btn.active { color:var(--coral); border-bottom-color:var(--coral); background:var(--coral-pale); }
+.tab-panel { display:none; } .tab-panel.active { display:block; }
+.post-card { background:white; border:1.5px solid var(--border); border-radius:12px; padding:16px; margin-bottom:10px; }
+.post-card:hover { box-shadow:var(--shadow-sm); }
+.post-card.filtered { border-color:rgba(232,64,64,0.22); background:linear-gradient(180deg, #ffffff 0%, #fff8f6 100%); }
+.post-card.reviewed { opacity:0.58; }
+.post-header { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.post-actions { display:flex; gap:6px; flex-shrink:0; }
+.post-meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px; }
+.post-flags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.match-tag { display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border-radius:999px; font-size:11px; font-weight:700; background:var(--amber-pale); color:#9A6200; }
+.empty-state { background:white; border:1.5px dashed var(--border-hover); border-radius:12px; padding:22px 18px; text-align:center; color:var(--text-secondary); }
+.toggle-switch { position:relative; width:44px; height:24px; flex-shrink:0; }
+.toggle-switch input { opacity:0; width:0; height:0; }
+.toggle-track { position:absolute; inset:0; background:var(--border); border-radius:12px; cursor:pointer; transition:0.2s; }
+.toggle-track::before { content:''; position:absolute; width:18px; height:18px; left:3px; top:3px; background:white; border-radius:50%; transition:0.2s; }
+.toggle-switch input:checked + .toggle-track { background:var(--coral); }
+.toggle-switch input:checked + .toggle-track::before { transform:translateX(20px); }
+.user-row { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.user-row:last-child { border-bottom:none; }
+.user-avatar { width:36px; height:36px; border-radius:50%; background:var(--coral-pale); color:var(--coral); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0; }
+.keyword-tag { display:inline-flex; align-items:center; gap:6px; background:var(--red-pale); color:var(--red); padding:5px 10px; border-radius:20px; font-size:12px; font-weight:600; margin:3px; }
+.keyword-tag button { background:none; border:none; color:var(--red); cursor:pointer; font-size:11px; }
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">🧡</div><div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div></div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer"><div class="admin-profile"><div class="avatar">RK</div><div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div></div></div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="community-search" placeholder="Search posts, users..." autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+  <div class="content">
+
+    <div class="grid g-4">
+      <div class="stat-card blue"><div class="stat-icon blue"><i class="fa-solid fa-comments"></i></div><div class="stat-value">3,218</div><div class="stat-label">Total Posts</div><div class="stat-change up">▲ 9.3% this week</div></div>
+      <div class="stat-card red"><div class="stat-icon red"><i class="fa-solid fa-flag"></i></div><div class="stat-value">7</div><div class="stat-label">Pending Review</div><div class="stat-change down">▲ 2 new today</div></div>
+      <div class="stat-card amber"><div class="stat-icon amber"><i class="fa-solid fa-user-slash"></i></div><div class="stat-value">12</div><div class="stat-label">Suspended Users</div></div>
+      <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-users"></i></div><div class="stat-value">284</div><div class="stat-label">Active Members Today</div><div class="stat-change up">▲ 6.1% vs yesterday</div></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('moderation')"><i class="fa-solid fa-shield-halved"></i> Post Moderation</button>
+      <button class="tab-btn" onclick="switchTab('users')"><i class="fa-solid fa-users"></i> User Management</button>
+      <button class="tab-btn" onclick="switchTab('engagement')"><i class="fa-solid fa-bolt"></i> Engagement Tools</button>
+    </div>
+
+    <!-- Post Moderation -->
+    <div class="tab-panel active" id="tab-moderation">
+      <div class="grid g-2">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div style="font-size:14px;font-weight:700;">Review Queue <span class="badge red" id="review-count" style="margin-left:6px;">0 pending</span></div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span style="font-size:12px;color:var(--text-muted);">Auto-mod:</span>
+              <label class="toggle-switch"><input type="checkbox" id="automod-toggle" checked onchange="toggleAutoModeration(this.checked)"><span class="toggle-track"></span></label>
+            </div>
+          </div>
+          <div id="post-queue"></div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title"><i class="fa-solid fa-shield-halved"></i> Keyword Filter System</div>
+            <div class="card-sub">Auto-flag posts containing these terms</div>
+            <div id="filter-keywords" style="margin:14px 0;"></div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <input type="text" class="form-input" id="new-filter" placeholder="Add keyword..." style="flex:1;">
+              <button class="btn btn-primary" onclick="addFilter()"><i class="fa-solid fa-plus"></i></button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-chart-pie"></i> Post Categories</div>
+            <div class="card-sub">Community topic distribution</div>
+            <div class="chart-wrap" style="height:180px;"><canvas id="categoryChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Management -->
+    <div class="tab-panel" id="tab-users">
+      <div class="grid g-2">
+        <div class="card">
+          <div class="section-header">
+            <div class="card-title"><i class="fa-solid fa-users-cog"></i> Community Members</div>
+          </div>
+          <div id="user-list" style="margin-top:4px;"></div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title"><i class="fa-solid fa-chart-bar"></i> Role Distribution</div>
+            <div class="chart-wrap" style="height:160px;"><canvas id="roleChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent User Actions</div>
+            <div id="user-activity" style="margin-top:8px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Engagement Tools -->
+    <div class="tab-panel" id="tab-engagement">
+      <div class="grid g-2">
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title"><i class="fa-solid fa-thumbtack"></i> Pinned Posts</div>
+            <div class="card-sub">Important announcements pinned to community top</div>
+            <div id="pinned-posts" style="margin-top:12px;"></div>
+            <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:12px;" onclick="Toast.show('Opening pin manager...','')"><i class="fa-solid fa-plus"></i> Pin New Post</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-bullhorn"></i> Announcements</div>
+            <div class="card-sub">Send community-wide announcements</div>
+            <textarea class="form-input" id="announcement-text" rows="3" placeholder="Write your announcement..." style="width:100%;resize:vertical;margin:12px 0;"></textarea>
+            <div style="display:flex;gap:8px;">
+              <select class="form-input" style="width:130px;padding:7px 12px;">
+                <option>All Users</option><option>Students Only</option><option>Counselors</option>
+              </select>
+              <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="sendAnnouncement()"><i class="fa-solid fa-paper-plane"></i> Send</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title"><i class="fa-solid fa-trophy"></i> Community Challenges</div>
+            <div class="card-sub">Create and manage wellness challenges</div>
+            <div id="challenges-list" style="margin-top:12px;"></div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:12px;" onclick="Toast.show('Opening challenge creator...','')"><i class="fa-solid fa-plus"></i> Create Challenge</button>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title"><i class="fa-solid fa-poll"></i> Poll Creation</div>
+            <div class="card-sub">Engage users with community polls</div>
+            <input type="text" class="form-input" placeholder="Poll question..." style="width:100%;margin:12px 0 8px;">
+            <input type="text" class="form-input" placeholder="Option 1" style="width:100%;margin-bottom:8px;">
+            <input type="text" class="form-input" placeholder="Option 2" style="width:100%;margin-bottom:8px;">
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <button class="btn btn-ghost" onclick="Toast.show('Option added','')"><i class="fa-solid fa-plus"></i> Add Option</button>
+              <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="Toast.success('Poll published!')"><i class="fa-solid fa-paper-plane"></i> Publish Poll</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-calendar-week"></i> Weekly Discussion Topic</div>
+            <div class="card-sub">Set the featured discussion for this week</div>
+            <div style="background:var(--blue-pale);border-radius:10px;padding:12px;margin:12px 0;font-size:13px;">
+              <div style="font-weight:600;color:var(--blue);">This Week's Topic 📌</div>
+              <div style="margin-top:4px;">"How do you decompress after a tough exam week?"</div>
+            </div>
+            <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="setWeeklyTopic()"><i class="fa-solid fa-pen"></i> Set New Topic</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+renderSidebar('community-management');
+renderTopbar('Community Management');
+
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['moderation','users','engagement'][i] === id);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+// Post Queue
+let autoModerationEnabled = true;
+const posts = [
+  { id:1, user:'anon_4821', email:'anon_4821@sakha.app', content:'I have been feeling really low lately and nothing seems to help. I keep thinking about suicide and self harm.', time:'12m ago', severity:'red', label:'Crisis Signal', reports:3, status:'pending', blocked:false },
+  { id:2, user:'anon_7203', email:'anon_7203@sakha.app', content:'Anyone else struggling with the semester workload? It is unbearable and I hate how violent my thoughts get during finals.', time:'34m ago', severity:'amber', label:'Moderate', reports:2, status:'pending', blocked:false },
+  { id:3, user:'anon_1094', content:'Sharing some tips that helped me with exam anxiety 💙', time:'1h ago', severity:'green', label:'Positive', reports:0 },
+  { id:4, user:'anon_9927', email:'anon_9927@sakha.app', content:'Does anyone know good therapists in Bangalore for students? Someone sent me abusive messages after I asked earlier.', time:'2h ago', severity:'blue', label:'Resource', reports:1, status:'pending', blocked:false },
+  { id:5, user:'anon_3341', email:'anon_3341@sakha.app', content:'Today was the worst day of my semester honestly. A bully in class kept pushing me around.', time:'3h ago', severity:'amber', label:'Moderate', reports:1, status:'pending', blocked:false },
+  { id:6, user:'anon_5610', email:'anon_5610@sakha.app', content:'Need advice. A class group keeps spreading hate about my background and I do not know how to respond.', time:'18m ago', severity:'amber', label:'Flagged by Filter', reports:0, status:'pending', blocked:false },
+  { id:7, user:'anon_7742', email:'anon_7742@sakha.app', content:'Please remove this post. It contains abuse toward another student and should not stay public.', time:'41m ago', severity:'red', label:'Flagged by Filter', reports:4, status:'pending', blocked:false },
+];
+
+// Keyword filters
+const filters = ['harm','suicide','violence','abuse','hate','bully'];
+const filterContainer = document.getElementById('filter-keywords');
+const postQueue = document.getElementById('post-queue');
+const reviewCount = document.getElementById('review-count');
+
+function getMatchedKeywords(content) {
+  const normalized = content.toLowerCase();
+  return filters.filter(keyword => normalized.includes(keyword.toLowerCase()));
+}
+
+function getReviewQueue() {
+  return posts.filter(post => {
+    if (post.status !== 'pending') return false;
+    if (!autoModerationEnabled) return true;
+    return getMatchedKeywords(post.content).length > 0;
+  });
+}
+
+function updateReviewCount(count) {
+  reviewCount.textContent = `${count} pending`;
+}
+
+function renderPostQueue() {
+  const queue = getReviewQueue();
+  updateReviewCount(queue.length);
+
+  if (!queue.length) {
+    postQueue.innerHTML = `
+      <div class="empty-state">
+        <div style="font-size:14px;font-weight:700;margin-bottom:6px;">No posts need review right now</div>
+        <div style="font-size:12px;line-height:1.6;">Posts with a matched keyword will appear here automatically, and disabling auto-mod shows the full pending queue.</div>
+      </div>`;
+    return;
+  }
+
+  postQueue.innerHTML = queue.map(post => {
+    const matches = getMatchedKeywords(post.content);
+    const isFiltered = matches.length > 0;
+    const filteredBadge = isFiltered ? '<span class="badge red" style="font-size:10px;">Filtered by system</span>' : '<span class="badge amber" style="font-size:10px;">Manual review</span>';
+
+    return `
+      <div class="post-card ${isFiltered ? 'filtered' : ''} ${post.status !== 'pending' ? 'reviewed' : ''}">
+        <div class="post-header">
+          <div style="flex:1;">
+            <div class="post-meta">
+              <span style="font-size:12px;font-weight:700;color:var(--text-secondary);">${post.user}</span>
+              <span class="badge ${post.severity}" style="font-size:10px;">${post.label}</span>
+              ${filteredBadge}
+              ${post.reports > 0 ? `<span class="badge red" style="font-size:10px;"><i class="fa-solid fa-flag"></i> ${post.reports} reports</span>` : ''}
+              ${post.blocked ? '<span class="badge red" style="font-size:10px;">User blocked</span>' : ''}
+            </div>
+            <div style="font-size:13px;line-height:1.6;color:var(--text-primary);">"${post.content}"</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">${post.time}</div>
+            ${matches.length ? `<div class="post-flags">${matches.map(match => `<span class="match-tag"><i class="fa-solid fa-filter"></i> ${match}</span>`).join('')}</div>` : ''}
+          </div>
+        </div>
+        <div class="post-actions" style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-danger" style="font-size:12px;padding:7px 12px;" onclick="rejectPost(${post.id})"><i class="fa-solid fa-xmark"></i> Remove</button>
+          <button class="btn btn-ghost" style="font-size:12px;padding:7px 12px;" onclick="sendWarningEmail(${post.id})"><i class="fa-solid fa-envelope"></i> Send Warning Mail</button>
+          <button class="btn btn-danger" style="font-size:12px;padding:7px 12px;" onclick="blockUser(${post.id})"><i class="fa-solid fa-user-slash"></i> Block User</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function toggleAutoModeration(enabled) {
+  autoModerationEnabled = enabled;
+  renderPostQueue();
+  Toast.show('Auto-moderation ' + (enabled ? 'enabled' : 'disabled'), enabled ? 'success' : 'warning');
+}
+
+function rejectPost(id) {
+  const post = posts.find(item => item.id === id);
+  if (!post) return;
+  post.status = 'removed';
+  renderPostQueue();
+  Toast.warning('Post removed from the queue');
+}
+
+function sendWarningEmail(id) {
+  const post = posts.find(item => item.id === id);
+  if (!post) return;
+  Toast.success('Warning email sent to ' + post.email);
+}
+
+function blockUser(id) {
+  const post = posts.find(item => item.id === id);
+  if (!post || post.blocked) return;
+  post.blocked = true;
+  post.status = 'removed';
+  renderPostQueue();
+  Toast.warning(post.user + ' has been blocked and their post was removed');
+}
+
+function renderFilters() {
+  filterContainer.innerHTML = filters.map(k =>
+    `<span class="keyword-tag">${k} <button onclick="removeFilter('${k}')">✕</button></span>`).join('');
+}
+renderFilters();
+function addFilter() {
+  const val = document.getElementById('new-filter').value.trim();
+  if (val && !filters.includes(val.toLowerCase())) {
+    filters.push(val.toLowerCase());
+    renderFilters();
+    renderPostQueue();
+    document.getElementById('new-filter').value='';
+    Toast.success('Filter "'+val+'" added');
+  }
+}
+function removeFilter(k) {
+  filters.splice(filters.indexOf(k),1);
+  renderFilters();
+  renderPostQueue();
+  Toast.warning('Filter removed');
+}
+
+renderPostQueue();
+
+// Users
+const users = [
+  { initials:'AT', name:'Arjun T.', role:'User', posts:142, joined:'Jan 2024', status:'active', verified:true },
+  { initials:'SM', name:'Sneha M.', role:'User', posts:38, joined:'Feb 2024', status:'active', verified:false },
+  { initials:'RK', name:'Rahul K.', role:'User', posts:67, joined:'Dec 2023', status:'active', verified:true },
+  { initials:'PJ', name:'Priya J.', role:'User', posts:12, joined:'Mar 2024', status:'suspended', verified:false },
+  { initials:'VB', name:'Vikram B.', role:'User', posts:88, joined:'Nov 2023', status:'active', verified:false },
+  { initials:'NA', name:'Nisha A.', role:'User', posts:210, joined:'Oct 2023', status:'active', verified:true },
+];
+
+const userPosts = {
+  'Arjun T.': [
+    { text: 'Trying to stay consistent with breathing exercises before exams.', time: '2h ago' },
+    { text: 'Shared a weekly check-in thread for students dealing with stress.', time: '1 day ago' }
+  ],
+  'Sneha M.': [
+    { text: 'Does anyone have tips for sleeping better during finals week?', time: '5h ago' }
+  ],
+  'Rahul K.': [
+    { text: 'Gratitude journaling helped me reduce overthinking this month.', time: '3h ago' },
+    { text: 'Posted a list of campus counseling resources for new members.', time: '2 days ago' }
+  ],
+  'Priya J.': [
+    { text: 'Looking for accountability buddies for a 7-day wellness challenge.', time: '6h ago' }
+  ],
+  'Vikram B.': [
+    { text: 'Shared a short grounding routine for anxiety spikes.', time: '4h ago' }
+  ],
+  'Nisha A.': [
+    { text: 'Compiled top community posts on academic burnout recovery.', time: '1h ago' },
+    { text: 'Weekly support reminder: asking for help is a strength.', time: '1 day ago' }
+  ]
+};
+
+document.getElementById('user-list').innerHTML = users.map(u => `
+  <div class="user-row">
+    <div class="user-avatar">${u.initials}</div>
+    <div style="flex:1;">
+      <div style="font-size:13px;font-weight:700;">${u.name} ${u.verified?'<span style="color:var(--blue);font-size:12px;" title="Verified"><i class="fa-solid fa-circle-check"></i></span>':''}</div>
+      <div style="font-size:11px;color:var(--text-muted);">${u.posts} posts · Since ${u.joined}</div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn btn-ghost" style="padding:6px 10px;font-size:11px;" onclick="viewUserPosts('${u.name}')"><i class="fa-solid fa-eye"></i></button>
+      <button class="btn btn-ghost" style="padding:6px 10px;font-size:11px;color:${u.status==='suspended'?'var(--green)':'var(--red)'};" onclick="Toast.show('${u.status==='suspended'?'User reinstated':'User suspended'}','${u.status==='suspended'?'success':'warning'}')">${u.status==='suspended'?'<i class="fa-solid fa-user-check"></i>':'<i class="fa-solid fa-user-slash"></i>'}</button>
+    </div>
+  </div>`).join('');
+
+function viewUserPosts(name) {
+  const list = userPosts[name] || [];
+  const body = list.length
+    ? `<div style="display:grid;gap:10px;margin-top:8px;">${list.map(p => `<div style="padding:10px 12px;background:var(--cream);border:1px solid var(--border);border-radius:10px;"><div style="font-size:13px;line-height:1.5;color:var(--text-primary);">${p.text}</div><div style="font-size:11px;color:var(--text-muted);margin-top:6px;">${p.time}</div></div>`).join('')}</div>`
+    : '<div style="margin-top:8px;font-size:12px;color:var(--text-muted);">No posts found for this user.</div>';
+
+  Modal.show(`<i class="fa-solid fa-eye"></i> ${name} Posts`, 'Recent community posts', body, []);
+}
+
+// Activity log
+const activities = [
+  { text:'Arjun T. removed a flagged post', time:'5m ago', icon:'fa-flag', color:'var(--red)' },
+  { text:'Sneha M. received Verified badge', time:'22m ago', icon:'fa-certificate', color:'var(--blue)' },
+  { text:'Priya J. account suspended', time:'1h ago', icon:'fa-user-slash', color:'var(--amber)' },
+  { text:'Vikram B. promoted to Moderator', time:'3h ago', icon:'fa-user-shield', color:'var(--green)' },
+];
+document.getElementById('user-activity').innerHTML = activities.map(a =>
+  `<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);align-items:center;">
+    <div style="width:28px;height:28px;border-radius:8px;background:var(--cream-2);display:flex;align-items:center;justify-content:center;color:${a.color};font-size:12px;flex-shrink:0;"><i class="fa-solid ${a.icon}"></i></div>
+    <div style="flex:1;font-size:12.5px;">${a.text}</div>
+    <div style="font-size:11px;color:var(--text-muted);flex-shrink:0;">${a.time}</div>
+  </div>`).join('');
+
+// Pinned posts
+const pinned = ['Exam season support resources 📚','Weekly gratitude thread 🌟','Community guidelines update'];
+document.getElementById('pinned-posts').innerHTML = pinned.map((p,i) =>
+  `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+    <i class="fa-solid fa-thumbtack" style="color:var(--coral);font-size:12px;"></i>
+    <div style="flex:1;font-size:13px;">${p}</div>
+    <button class="btn btn-ghost" style="padding:5px 8px;font-size:11px;" onclick="Toast.show('Post unpinned','warning')"><i class="fa-solid fa-xmark"></i></button>
+  </div>`).join('');
+
+// Challenges
+const challenges = [
+  { title:'7-Day Mindfulness Challenge', participants:382, ends:'5 days', icon:'🧘', color:'blue' },
+  { title:'Gratitude A-Day Challenge', participants:241, ends:'12 days', icon:'💚', color:'green' },
+  { title:'Study Break Challenge', participants:189, ends:'2 days', icon:'📚', color:'amber' },
+];
+document.getElementById('challenges-list').innerHTML = challenges.map(c =>
+  `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+    <div style="font-size:20px;">${c.icon}</div>
+    <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${c.title}</div><div style="font-size:11px;color:var(--text-muted);">${c.participants} participants · Ends in ${c.ends}</div></div>
+    <span class="badge ${c.color}">Active</span>
+    <button class="btn btn-ghost" style="padding:5px 8px;font-size:11px;" onclick="Toast.show('Editing challenge...','')"><i class="fa-solid fa-pen"></i></button>
+  </div>`).join('');
+
+function sendAnnouncement() {
+  const t = document.getElementById('announcement-text').value.trim();
+  if (!t) return Toast.error('Please write an announcement first');
+  Toast.success('Announcement sent to community!');
+  document.getElementById('announcement-text').value = '';
+}
+function setWeeklyTopic() { Toast.show('Opening weekly topic editor...',''); }
+
+// Charts
+new Chart(document.getElementById('categoryChart').getContext('2d'),{type:'doughnut',data:{labels:['Mental Health','Academic Stress','Relationships','Motivation','Gratitude'],datasets:[{data:[38,28,18,10,6],backgroundColor:['#E8603A','#4A7CF6','#9B6FF5','#2DBF8A','#F5A623'],borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:true,position:'bottom',labels:{font:{size:10}}}}}});
+new Chart(document.getElementById('roleChart').getContext('2d'),{type:'bar',data:{labels:['Users'],datasets:[{data:[1222],backgroundColor:['#4A7CF6'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'#F0EBE4'}}}}});
+</script>
+</body>
+</html>

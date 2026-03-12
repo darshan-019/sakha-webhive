@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Logs — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ─── ADMIN LOG STYLES ─── */
+.log-row { display:flex; align-items:flex-start; gap:14px; padding:14px 0; border-bottom:1px solid var(--border); }
+.log-row:last-child { border-bottom:none; }
+.log-icon { width:36px; height:36px; border-radius:9px; display:flex;align-items:center;justify-content:center; font-size:16px; flex-shrink:0; }
+.log-action { font-family:'Sora',sans-serif; font-weight:700; font-size:13px; color:var(--navy); }
+.log-detail { font-size:11.5px; color:var(--text-secondary); margin-top:2px; }
+.log-meta { font-size:11px; color:var(--text-muted); margin-top:4px; }
+.log-type { font-size:11px; padding:2px 8px; border-radius:6px; font-weight:600; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🧡</div>
+    <div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div>
+  </div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer">
+    <div class="admin-profile">
+      <div class="avatar">RK</div>
+      <div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search logs..." id="page-search-input" autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="calendar-btn" onclick="toggleCalendarPanel()"><i class="fa-solid fa-calendar-days"></i></div>
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Stats -->
+    <div class="grid g-4">
+      <div class="stat-card blue"><div class="stat-icon blue"><i class="fa-solid fa-clipboard-list"></i></div><div class="stat-value" id="total-logs">0</div><div class="stat-label">Total Actions Logged</div></div>
+      <div class="stat-card red"><div class="stat-icon red"><i class="fa-solid fa-calendar-day"></i></div><div class="stat-value" id="today-logs">0</div><div class="stat-label">Actions Today</div></div>
+      <div class="stat-card amber"><div class="stat-icon amber"><i class="fa-solid fa-exclamation-triangle"></i></div><div class="stat-value" id="escalation-logs">0</div><div class="stat-label">Escalations Logged</div></div>
+      <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-tag"></i></div><div class="stat-value" id="pricing-logs">0</div><div class="stat-label">Pricing Updates</div></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Filter Bar -->
+    <div class="card" style="padding:16px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:12.5px;font-weight:600;color:var(--text-muted);">Filter by:</span>
+        <button class="btn btn-ghost" onclick="filterLogs('all')">All</button>
+        <button class="btn btn-ghost" onclick="filterLogs('Pricing Update')"><i class="fa-solid fa-credit-card"></i> Pricing</button>
+        <button class="btn btn-ghost" onclick="filterLogs('Counselor')"><i class="fa-solid fa-user-doctor"></i> Counselors</button>
+        <button class="btn btn-ghost" onclick="filterLogs('Emergency')"><i class="fa-solid fa-exclamation-triangle"></i> Emergency</button>
+        <button class="btn btn-ghost" onclick="filterLogs('User')"><i class="fa-solid fa-user"></i> Users</button>
+        <button class="btn btn-ghost" onclick="filterLogs('Session')"><i class="fa-solid fa-calendar-day"></i> Sessions</button>
+        <button class="btn btn-ghost" style="margin-left:auto;color:var(--red);" onclick="exportLogs()"><i class="fa-solid fa-arrow-down-long"></i> Export CSV</button>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Log List -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-clipboard-list"></i> Admin Action Logs</div>
+        <button class="btn btn-ghost" style="color:var(--red);font-size:12px;" onclick="clearLogs()"><i class="fa-solid fa-trash-arrow-up"></i> Clear Old Logs</button>
+      </div>
+      <div id="log-list"></div>
+      <div class="pagination" id="log-pagination" style="display:none;">
+        <span class="pagination-info" id="log-page-info"></span>
+        <div class="pagination-btns">
+          <button class="btn btn-ghost" id="prev-btn" onclick="changePage(-1)">← Prev</button>
+          <button class="btn btn-ghost" id="next-btn" onclick="changePage(1)">Next →</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+let currentPage = 1;
+const PAGE_SIZE = 15;
+let allLogs = [];
+let filteredLogs = [];
+
+// ─── ACTION ICON MAP ───
+function getLogIcon(action) {
+  if (action.includes('Pricing')) return { icon:'<i class="fa-solid fa-credit-card"></i>', bg:'var(--blue-pale)' };
+  if (action.includes('Emergency') || action.includes('Escalat')) return { icon:'<i class="fa-solid fa-exclamation-triangle"></i>', bg:'var(--red-pale)' };
+  if (action.includes('Suspend') || action.includes('Ban')) return { icon:'<i class="fa-solid fa-ban"></i>', bg:'var(--red-pale)' };
+  if (action.includes('Counselor')) return { icon:'<i class="fa-solid fa-user-doctor"></i>', bg:'var(--green-pale)' };
+  if (action.includes('User')) return { icon:'<i class="fa-solid fa-user"></i>', bg:'var(--blue-pale)' };
+  if (action.includes('Session')) return { icon:'<i class="fa-solid fa-calendar-day"></i>', bg:'var(--purple-pale)' };
+  if (action.includes('Message') || action.includes('Chat')) return { icon:'<i class="fa-solid fa-comment"></i>', bg:'var(--amber-pale)' };
+  return { icon:'<i class="fa-solid fa-clipboard-list"></i>', bg:'var(--cream-2)' };
+}
+
+// ─── PAGE INIT ───
+
+renderSidebar('admin-logs');
+renderTopbar('<i class="fa-solid fa-clipboard-list"></i> Admin Action Logs');
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadLogs();
+});
+
+
+// ─── LOAD LOGS ───
+function loadLogs() {
+  allLogs = JSON.parse(localStorage.getItem('adminLogs') || '[]');
+  // Seed sample if empty
+  if (!allLogs.length) {
+    initFeatureData();
+    allLogs = JSON.parse(localStorage.getItem('adminLogs') || '[]');
+  }
+  filteredLogs = [...allLogs];
+  renderStats();
+  renderLogs();
+}
+
+// ─── RENDER STATS ───
+function renderStats() {
+  const today = new Date().toDateString();
+  document.getElementById('total-logs').textContent = allLogs.length;
+  document.getElementById('today-logs').textContent = allLogs.filter(l => new Date(l.timestamp).toDateString() === today).length;
+  document.getElementById('escalation-logs').textContent = allLogs.filter(l => l.action.includes('Emergency') || l.action.includes('Escalat')).length;
+  document.getElementById('pricing-logs').textContent = allLogs.filter(l => l.action.includes('Pricing')).length;
+}
+
+// ─── RENDER LOGS ───
+function renderLogs() {
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const page = filteredLogs.slice(start, start + PAGE_SIZE);
+  const container = document.getElementById('log-list');
+
+  if (!filteredLogs.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-clipboard-list"></i></div>No logs found</div>';
+    document.getElementById('log-pagination').style.display = 'none';
+    return;
+  }
+
+  container.innerHTML = page.map(log => {
+    const { icon, bg } = getLogIcon(log.action);
+    const time = new Date(log.timestamp);
+    const timeStr = time.toLocaleString();
+    return `
+    <div class="log-row">
+      <div class="log-icon" style="background:${bg};">${icon}</div>
+      <div style="flex:1;">
+        <div class="log-action">${log.action}</div>
+        <div class="log-detail">${log.detail || 'No additional details'}</div>
+        <div class="log-meta">
+          <i class="fa-solid fa-user"></i> ${log.adminName} · <i class="fa-solid fa-bullseye"></i> ${log.targetId} · <i class="fa-solid fa-laptop"></i> ${log.device} · <i class="fa-solid fa-globe"></i> ${log.browser}
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div style="font-size:11.5px;color:var(--text-muted);">${timeStr}</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">${log.id}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Pagination
+  const totalPages = Math.ceil(filteredLogs.length / PAGE_SIZE);
+  document.getElementById('log-pagination').style.display = totalPages > 1 ? 'flex' : 'none';
+  document.getElementById('log-page-info').textContent = `Page ${currentPage} of ${totalPages} (${filteredLogs.length} entries)`;
+  document.getElementById('prev-btn').disabled = currentPage === 1;
+  document.getElementById('next-btn').disabled = currentPage === totalPages;
+}
+
+// ─── FILTER LOGS ───
+function filterLogs(keyword) {
+  currentPage = 1;
+  filteredLogs = keyword === 'all' ? [...allLogs] : allLogs.filter(l =>
+    l.action.toLowerCase().includes(keyword.toLowerCase()) ||
+    l.detail.toLowerCase().includes(keyword.toLowerCase())
+  );
+  renderLogs();
+}
+
+// ─── CHANGE PAGE ───
+function changePage(dir) {
+  const totalPages = Math.ceil(filteredLogs.length / PAGE_SIZE);
+  currentPage = Math.max(1, Math.min(totalPages, currentPage + dir));
+  renderLogs();
+}
+
+// ─── EXPORT CSV ───
+function exportLogs() {
+  const headers = ['ID', 'Admin', 'Action', 'Target ID', 'Detail', 'Timestamp', 'Device', 'Browser'];
+  const rows = filteredLogs.map(l => [l.id, l.adminName, l.action, l.targetId, `"${l.detail}"`, l.timestamp, l.device, l.browser]);
+  const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `sakha-admin-logs-${Date.now()}.csv`;
+  a.click();
+  Toast.success('Logs exported as CSV');
+  logAdminAction('Export Logs', 'system', `Exported ${filteredLogs.length} log entries`);
+}
+
+// ─── CLEAR OLD LOGS (>30 days) ───
+function clearLogs() {
+  confirmAction('Remove log entries older than 30 days?', () => {
+    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const fresh = allLogs.filter(l => new Date(l.timestamp).getTime() > cutoff);
+    localStorage.setItem('adminLogs', JSON.stringify(fresh));
+    Toast.success(`Cleared ${allLogs.length - fresh.length} old log entries`);
+    loadLogs();
+  });
+}
+
+// ─── SEARCH: Admin logs filter ───
+document.addEventListener('DOMContentLoaded', function() {
+  const inp = document.getElementById('page-search-input');
+  if (!inp) return;
+  inp.addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#log-list .log-row, #log-list > div').forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+});
+
+</script>
+</body>
+</html>

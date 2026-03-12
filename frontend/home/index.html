@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sakha - Your Mental Health Companion</title>
+    <style>
+        /* =========================================
+   SAKHA – Design System v2
+   ========================================= */
+
+        :root {
+            --orange: #FF6B35;
+            --orange-dark: #E55A2B;
+            --orange-glow: rgba(255, 107, 53, .25);
+            --dark: #2D3142;
+            --dark-mid: #3A3F57;
+            --beige: #FFE8D6;
+            --beige-2: #F4D6C8;
+            --bg: #FFF8F3;
+            --white: #FFFFFF;
+            --muted: #6B7280;
+            --border: rgba(45, 49, 66, .10);
+            --shadow-sm: 0 2px 8px rgba(45, 49, 66, .08);
+            --shadow-md: 0 8px 30px rgba(45, 49, 66, .12);
+            --shadow-lg: 0 20px 60px rgba(45, 49, 66, .14);
+            --shadow-orange: 0 8px 24px rgba(255, 107, 53, .30);
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+            --radius-full: 9999px;
+            --nav-h: 68px;
+            --t: .28s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        /* ── Reset ────────── */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        /* ── Layout ────────── */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 clamp(16px, 4vw, 40px);
+        }
+
+        /* ── Type ────────── */
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-weight: 700;
+            line-height: 1.15;
+        }
+
+        /* =========================================
+   NAV
+   ========================================= */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--nav-h);
+            background: rgba(255, 248, 243, .96);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            transition: box-shadow var(--t);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            height: 100%;
+            margin: 0 auto;
+            padding: 0 clamp(16px, 4vw, 40px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 20px;
+            color: var(--dark);
+            flex-shrink: 0;
+        }
+
+        .logo-circle {
+            color: var(--orange);
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            font-size: 15px;
+            color: var(--dark);
+            position: relative;
+            padding-bottom: 2px;
+            transition: color var(--t);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--orange);
+            border-radius: 2px;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform var(--t);
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--orange);
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            transform: scaleX(1);
+        }
+
+        .nav-link.crisis-link {
+            color: var(--orange);
+            font-weight: 700;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        /* Hamburger */
+        .mobile-menu-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 4px;
+            flex-shrink: 0;
+        }
+
+        .mobile-menu-toggle span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: var(--dark);
+            border-radius: 2px;
+            transition: transform var(--t), opacity var(--t);
+        }
+
+        .mobile-menu-toggle.active span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+
+        .mobile-menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+
+        .mobile-menu-toggle.active span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        /* =========================================
+   BUTTONS
+   ========================================= */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-full);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all var(--t);
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--orange);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--orange-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-orange);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--dark);
+            color: var(--dark);
+        }
+
+        .btn-outline:hover {
+            background: var(--dark);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .btn-large {
+            padding: 16px 32px;
+            font-size: 16px;
+        }
+
+        .btn-light {
+            background: var(--white);
+            color: var(--dark);
+        }
+
+        .btn-light:hover {
+            background: var(--beige);
+        }
+
+        .btn-outline-light {
+            background: transparent;
+            border: 2px solid var(--white);
+            color: var(--white);
+        }
+
+        .btn-outline-light:hover {
+            background: var(--white);
+            color: var(--dark);
+        }
+
+        .btn-arrow {
+            transition: transform var(--t);
+        }
+
+        .btn:hover .btn-arrow {
+            transform: translateX(4px);
+        }
+
+        /* =========================================
+   HERO
+   ========================================= */
+        .hero {
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            padding-top: var(--nav-h);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-background {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            animation: float 18s infinite ease-in-out;
+            will-change: transform;
+        }
+
+        .shape-1 {
+            width: clamp(160px, 25vw, 320px);
+            height: clamp(160px, 25vw, 320px);
+            background: linear-gradient(135deg, var(--beige), var(--beige-2));
+            opacity: .5;
+            top: 8%;
+            right: 6%;
+        }
+
+        .shape-2 {
+            width: clamp(100px, 16vw, 200px);
+            height: clamp(100px, 16vw, 200px);
+            background: linear-gradient(135deg, var(--orange), var(--beige));
+            opacity: .3;
+            bottom: 18%;
+            left: 4%;
+            animation-delay: -5s;
+        }
+
+        .shape-3 {
+            width: clamp(80px, 12vw, 150px);
+            height: clamp(80px, 12vw, 150px);
+            background: linear-gradient(135deg, var(--beige), var(--orange));
+            opacity: .25;
+            top: 52%;
+            left: 48%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            33% {
+                transform: translate(24px, -24px) rotate(120deg);
+            }
+
+            66% {
+                transform: translate(-16px, 18px) rotate(240deg);
+            }
+        }
+
+        .hero-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: clamp(40px, 8vw, 100px) clamp(16px, 4vw, 40px);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(32px, 6vw, 80px);
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--white);
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow-sm);
+            animation: slideDown .6s ease-out both;
+        }
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            background: #10B981;
+            border-radius: 50%;
+            flex-shrink: 0;
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.3);
+                opacity: .7;
+            }
+        }
+
+        .hero-title {
+            font-size: clamp(36px, 5.5vw, 68px);
+            line-height: 1.08;
+            margin-bottom: 22px;
+            animation: slideUp .8s ease-out .15s both;
+        }
+
+        .highlight {
+            color: var(--orange);
+            display: inline-block;
+            position: relative;
+        }
+
+        .hero-description {
+            font-size: clamp(16px, 2vw, 20px);
+            color: var(--muted);
+            max-width: 520px;
+            margin-bottom: 36px;
+            line-height: 1.7;
+            animation: slideUp .8s ease-out .3s both;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 48px;
+            animation: slideUp .8s ease-out .45s both;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            animation: slideUp .8s ease-out .6s both;
+        }
+
+        .stat-number {
+            font-size: clamp(22px, 3vw, 34px);
+            font-weight: 700;
+            color: var(--orange);
+            margin-bottom: 3px;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .hero-illustration {
+            animation: slideLeft 1s ease-out .3s both;
+        }
+
+        .illustration-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: clamp(28px, 4vw, 52px);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+        }
+
+        .mental-health-icon {
+            width: 100%;
+            max-width: 280px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .illustration-decorations {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .deco-plus,
+        .deco-circle,
+        .deco-heart,
+        .deco-star {
+            position: absolute;
+            animation: float 8s infinite ease-in-out;
+        }
+
+        .deco-plus {
+            top: 10%;
+            right: 10%;
+            font-size: 28px;
+            color: var(--orange);
+            font-weight: 700;
+        }
+
+        .deco-circle {
+            width: 22px;
+            height: 22px;
+            border: 3px solid var(--orange);
+            border-radius: 50%;
+            bottom: 15%;
+            left: 6%;
+            animation-delay: -2s;
+        }
+
+        .deco-heart {
+            bottom: 10%;
+            right: 14%;
+            animation-delay: -4s;
+        }
+
+        .deco-star {
+            top: 22%;
+            left: 10%;
+            font-size: 24px;
+            color: var(--orange);
+            animation-delay: -6s;
+        }
+
+        /* =========================================
+   SECTION CHROME
+   ========================================= */
+        section {
+            padding: clamp(60px, 10vw, 110px) 0;
+        }
+
+        .section-header {
+            margin-bottom: clamp(36px, 6vw, 64px);
+        }
+
+        .section-header.centered {
+            text-align: center;
+        }
+
+        .section-tag {
+            display: inline-block;
+            background: var(--beige);
+            color: var(--orange);
+            padding: 5px 16px;
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            letter-spacing: .3px;
+        }
+
+        .section-title {
+            font-size: clamp(26px, 4.5vw, 50px);
+            margin-bottom: 14px;
+        }
+
+        .section-description {
+            font-size: clamp(15px, 2vw, 19px);
+            color: var(--muted);
+            max-width: 600px;
+            margin-inline: auto;
+            line-height: 1.7;
+        }
+
+        /* =========================================
+   PROBLEM SECTION
+   ========================================= */
+        .problem-section {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--dark-mid) 100%);
+            color: var(--white);
+        }
+
+        .problem-section .section-title {
+            color: var(--white);
+        }
+
+        .problem-section .section-tag {
+            background: rgba(255, 255, 255, .12);
+            color: var(--white);
+        }
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+        }
+
+        .problem-card {
+            background: rgba(255, 255, 255, .08);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, .14);
+            border-radius: var(--radius-lg);
+            padding: clamp(20px, 3vw, 36px);
+            text-align: center;
+            transition: transform var(--t), box-shadow var(--t), background var(--t);
+        }
+
+        .problem-card:hover {
+            transform: translateY(-6px);
+            background: rgba(255, 255, 255, .12);
+            box-shadow: 0 12px 40px rgba(255, 107, 53, .18);
+        }
+
+        .problem-icon {
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            color: rgba(255, 255, 255, .75);
+        }
+
+        .problem-icon svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .problem-stat {
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 700;
+            color: var(--orange);
+            margin-bottom: 10px;
+            line-height: 1;
+        }
+
+        .problem-text {
+            font-size: 15px;
+            color: rgba(255, 255, 255, .88);
+            line-height: 1.55;
+        }
+
+        /* =========================================
+   FEATURES GRID
+   ========================================= */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 18px;
+        }
+
+        .feature-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: clamp(20px, 3vw, 32px);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: transform var(--t), box-shadow var(--t);
+            text-decoration: none;
+            color: var(--dark);
+            position: relative;
+            overflow: hidden;
+            display: block;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--orange);
+            transform: scaleY(0);
+            transform-origin: bottom;
+            transition: transform var(--t);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .feature-card.highlighted {
+            background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%);
+            color: var(--white);
+            border-color: transparent;
+            box-shadow: var(--shadow-orange);
+        }
+
+        .feature-card.highlighted .feature-description {
+            color: rgba(255, 255, 255, .9);
+        }
+
+        .feature-card.highlighted::before {
+            background: rgba(255, 255, 255, .5);
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            margin-bottom: 18px;
+            box-shadow: 0 4px 14px var(--orange-glow);
+            transition: transform var(--t), box-shadow var(--t);
+        }
+
+        .feature-icon svg {
+            width: 100%;
+            height: 100%;
+            padding: 12px;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 8px 24px var(--orange-glow);
+        }
+
+        .feature-card.highlighted .feature-icon {
+            background: rgba(255, 255, 255, .2);
+            box-shadow: none;
+        }
+
+        .feature-title {
+            font-size: clamp(16px, 2vw, 20px);
+            margin-bottom: 10px;
+        }
+
+        .feature-description {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .feature-arrow {
+            font-size: 20px;
+            color: var(--orange);
+            display: inline-block;
+            transition: transform var(--t);
+        }
+
+        .feature-card.highlighted .feature-arrow {
+            color: var(--white);
+        }
+
+        .feature-card:hover .feature-arrow {
+            transform: translateX(6px);
+        }
+
+        /* =========================================
+   CTA SECTION
+   ========================================= */
+        .cta-section {
+            background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%);
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-background {
+            position: absolute;
+            inset: 0;
+            opacity: .08;
+            pointer-events: none;
+        }
+
+        .cta-pattern {
+            width: 100%;
+            height: 100%;
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(255, 255, 255, .15) 35px, rgba(255, 255, 255, .15) 70px);
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .cta-title {
+            font-size: clamp(26px, 4.5vw, 52px);
+            margin-bottom: 18px;
+            line-height: 1.15;
+        }
+
+        .cta-description {
+            font-size: clamp(15px, 2vw, 20px);
+            margin-bottom: 36px;
+            opacity: .92;
+            line-height: 1.65;
+        }
+
+        .cta-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .cta-note {
+            font-size: 13px;
+            opacity: .78;
+        }
+
+        /* =========================================
+   FOOTER
+   ========================================= */
+        .footer {
+            background: var(--dark);
+            color: var(--white);
+            padding: clamp(48px, 8vw, 80px) 0 28px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: clamp(24px, 4vw, 52px);
+            margin-bottom: clamp(36px, 5vw, 56px);
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 20px;
+            margin-bottom: 14px;
+        }
+
+        .footer-description {
+            color: rgba(255, 255, 255, .65);
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            max-width: 300px;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .social-link {
+            color: rgba(255, 255, 255, .6);
+            font-size: 14px;
+            font-weight: 500;
+            transition: color var(--t);
+        }
+
+        .social-link:hover {
+            color: var(--orange);
+        }
+
+        .footer-heading {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, .45);
+            margin-bottom: 16px;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, .65);
+            font-size: 14px;
+            transition: color var(--t);
+        }
+
+        .footer-links a:hover {
+            color: var(--orange);
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, .1);
+        }
+
+        .footer-copyright {
+            color: rgba(255, 255, 255, .4);
+            font-size: 13px;
+        }
+
+        .footer-legal {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-legal a {
+            color: rgba(255, 255, 255, .4);
+            font-size: 13px;
+            transition: color var(--t);
+        }
+
+        .footer-legal a:hover {
+            color: var(--orange);
+        }
+
+        /* =========================================
+   ANIMATIONS
+   ========================================= */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-14px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideLeft {
+            from {
+                opacity: 0;
+                transform: translateX(32px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* =========================================
+   RESPONSIVE
+   ========================================= */
+
+        /* Tablet */
+        @media (max-width:1024px) {
+            .hero-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-description {
+                margin-inline: auto;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .hero-stats {
+                grid-template-columns: repeat(3, 1fr);
+                max-width: 360px;
+                margin-inline: auto;
+            }
+
+            .stat {
+                text-align: center;
+            }
+
+            .hero-illustration {
+                display: flex;
+                justify-content: center;
+            }
+
+            .illustration-card {
+                max-width: 380px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Mobile nav + layout */
+        @media (max-width:768px) {
+            .mobile-menu-toggle {
+                display: flex;
+            }
+
+            .nav-menu,
+            .nav-actions {
+                display: none;
+                position: absolute;
+                left: 0;
+                right: 0;
+                background: var(--white);
+            }
+
+            .nav-menu {
+                top: var(--nav-h);
+                flex-direction: column;
+                gap: 0;
+                padding: 8px 0 4px;
+                border-bottom: none;
+                box-shadow: none;
+            }
+
+            .nav-menu li a {
+                display: block;
+                padding: 14px 24px;
+                font-size: 16px;
+                font-weight: 500;
+                border-bottom: 1px solid rgba(45, 49, 66, .06);
+            }
+
+            .nav-menu li:last-child a {
+                border-bottom: none;
+            }
+
+            .nav-actions {
+                /* Sit right below the menu — menu has 3 items * ~50px = 150px + 8+4 padding */
+                top: calc(var(--nav-h) + 162px);
+                flex-direction: column;
+                gap: 10px;
+                padding: 14px 16px 20px;
+                border-top: 1px solid rgba(45, 49, 66, .07);
+                box-shadow: var(--shadow-md);
+            }
+
+            .nav-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .nav-menu.active {
+                display: flex;
+            }
+
+            .nav-actions.active {
+                display: flex;
+            }
+
+            /* Compact hero on mobile */
+            .hero {
+                padding-top: var(--nav-h);
+            }
+
+            .hero-container {
+                padding-block: clamp(36px, 8vh, 64px);
+                gap: 28px;
+            }
+
+            .hero-stats {
+                grid-template-columns: repeat(2, 1fr);
+                max-width: 280px;
+                gap: 14px;
+            }
+
+            .hero-buttons .btn-large {
+                flex: 1 1 180px;
+            }
+
+            /* Features & problem 2-col */
+            .features-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .problem-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            /* CTA stack */
+            .cta-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .cta-buttons .btn {
+                width: 100%;
+            }
+
+            /* Footer 2-col */
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Small phones */
+        @media (max-width:480px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .problem-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .illustration-card {
+                max-width: none;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-description {
+                max-width: none;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .hero-buttons .btn-large {
+                width: 100%;
+            }
+        }
+
+        /* Touch targets */
+        @media (hover:none) {
+            .btn {
+                min-height: 48px;
+            }
+
+            .nav-link {
+                padding-block: 4px;
+            }
+
+            .feature-card:hover,
+            .problem-card:hover {
+                transform: none;
+                box-shadow: var(--shadow-sm);
+            }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion:reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-circle">◉</span>
+                <span class="logo-text">SAKHA</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link active">Home</a></li>
+                <li><a href="features.html" class="nav-link">Features</a></li>
+                <li><a href="crisis.html" class="nav-link crisis-link">Crisis Support</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="auth.html" class="btn btn-outline">Sign In</a>
+                <a href="auth.html" class="btn btn-primary">Get Started</a>
+            </div>
+            <div class="mobile-menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-background">
+            <div class="floating-shape shape-1"></div>
+            <div class="floating-shape shape-2"></div>
+            <div class="floating-shape shape-3"></div>
+        </div>
+
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="badge-dot"></span>
+                    <span>100% Anonymous • 24/7 Support</span>
+                </div>
+
+                <h1 class="hero-title">
+                    Your Journey to
+                    <span class="highlight">Mental Wellness</span>
+                    Starts Here
+                </h1>
+
+                <p class="hero-description">
+                    Stigma-free, anonymous mental health support designed for Indian youth.
+                    Connect with AI-powered assistance, peer community, and professional counselors—all in one safe
+                    space.
+                </p>
+
+                <div class="hero-buttons">
+                    <a class="btn btn-large btn-primary" href="auth.html">
+                        Start Your Journey
+                        <svg class="btn-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                        </svg>
+                    </a>
+                    <button class="btn btn-large btn-outline">
+                        Talk to Sakha AI
+                    </button>
+                </div>
+
+                <div class="hero-stats">
+                    <div class="stat">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">AI Support</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Anonymous</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">20+</div>
+                        <div class="stat-label">Wellness Games</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-illustration">
+                <div class="illustration-card">
+                    <div class="illustration-main">
+                        <svg class="mental-health-icon" viewBox="0 0 200 200" fill="none">
+                            <circle cx="100" cy="100" r="90" fill="#FFE8D6" opacity="0.3" />
+                            <path
+                                d="M60 100C60 80 80 70 100 80C120 70 140 80 140 100C140 130 100 150 100 150C100 150 60 130 60 100Z"
+                                fill="#FF6B35" />
+                            <circle cx="80" cy="95" r="5" fill="#2D3142" />
+                            <circle cx="120" cy="95" r="5" fill="#2D3142" />
+                            <path d="M85 110C85 110 92.5 115 100 115C107.5 115 115 110 115 110" stroke="#2D3142"
+                                stroke-width="3" stroke-linecap="round" />
+                            <path d="M50 80C50 80 60 75 70 80" stroke="#FF6B35" stroke-width="3"
+                                stroke-linecap="round" />
+                            <path d="M130 80C130 80 140 75 150 80" stroke="#FF6B35" stroke-width="3"
+                                stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <div class="illustration-decorations">
+                        <div class="deco-plus">+</div>
+                        <div class="deco-circle"></div>
+                        <div class="deco-heart">
+                            <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+                                <path
+                                    d="M15 25C15 25 5 18 5 11C5 8 7 6 10 6C12 6 14 7 15 9C16 7 18 6 20 6C23 6 25 8 25 11C25 18 15 25 15 25Z"
+                                    fill="#FF6B35" />
+                            </svg>
+                        </div>
+                        <div class="deco-star">★</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Statement -->
+    <section class="problem-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">The Reality</span>
+                <h2 class="section-title">Why We Exist</h2>
+            </div>
+
+            <div class="problem-grid">
+                <div class="problem-card card-1">
+                    <div class="problem-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Chart with upward bars -->
+                            <rect x="16" y="36" width="6" height="14" rx="1" fill="currentColor" opacity="0.4" />
+                            <rect x="26" y="28" width="6" height="22" rx="1" fill="currentColor" opacity="0.6" />
+                            <rect x="36" y="20" width="6" height="30" rx="1" fill="currentColor" opacity="0.8" />
+                            <rect x="46" y="32" width="6" height="18" rx="1" fill="currentColor" opacity="0.5" />
+                            <!-- Baseline -->
+                            <line x1="12" y1="50" x2="54" y2="50" stroke="currentColor" stroke-width="2" opacity="0.3"
+                                stroke-linecap="round" />
+                            <!-- Upward arrow indicator -->
+                            <path d="M48 14L52 20L44 20Z" fill="currentColor" opacity="0.6" />
+                        </svg>
+                    </div>
+                    <div class="problem-stat">25%</div>
+                    <p class="problem-text">of Indian youth face mental health challenges</p>
+                </div>
+                <div class="problem-card card-2">
+                    <div class="problem-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Healthcare location pin -->
+                            <path d="M32 12C24 12 18 18 18 28C18 38 32 54 32 54C32 54 46 38 46 28C46 18 40 12 32 12Z"
+                                fill="currentColor" opacity="0.15" stroke="currentColor" stroke-width="2.5" />
+                            <!-- Medical cross in center -->
+                            <line x1="32" y1="24" x2="32" y2="36" stroke="currentColor" stroke-width="2.5"
+                                stroke-linecap="round" />
+                            <line x1="26" y1="30" x2="38" y2="30" stroke="currentColor" stroke-width="2.5"
+                                stroke-linecap="round" />
+                            <!-- Pulse dot -->
+                            <circle cx="32" cy="48" r="1.5" fill="currentColor" opacity="0.5" />
+                        </svg>
+                    </div>
+                    <div class="problem-stat">0.3</div>
+                    <p class="problem-text">psychiatrists per 100,000 people (need: 3)</p>
+                </div>
+                <div class="problem-card card-3">
+                    <div class="problem-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- No/prohibition symbol -->
+                            <circle cx="32" cy="32" r="18" fill="none" stroke="currentColor" stroke-width="2.5"
+                                opacity="0.5" />
+                            <line x1="18" y1="46" x2="46" y2="18" stroke="currentColor" stroke-width="3"
+                                stroke-linecap="round" />
+                            <!-- Lock icon inside -->
+                            <path d="M28 36C28 34 30 32 32 32C34 32 36 34 36 36" fill="none" stroke="currentColor"
+                                stroke-width="1.5" opacity="0.6" />
+                            <circle cx="32" cy="39" r="1.5" fill="currentColor" opacity="0.6" />
+                        </svg>
+                    </div>
+                    <div class="problem-stat">70%</div>
+                    <p class="problem-text">go untreated due to stigma, cost, and lack of access</p>
+                </div>
+                <div class="problem-card card-4">
+                    <div class="problem-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Broken heart with support -->
+                            <path d="M32 18L28 24L28 38C28 44 30 48 32 50C34 48 36 44 36 38L36 24L32 18Z"
+                                fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="2" />
+                            <!-- Heart break line -->
+                            <line x1="28" y1="28" x2="36" y2="28" stroke="currentColor" stroke-width="2.5" opacity="0.7"
+                                stroke-linecap="round" />
+                            <!-- Support hands -->
+                            <path d="M20 42L24 38" stroke="currentColor" stroke-width="1.5" opacity="0.4"
+                                stroke-linecap="round" />
+                            <path d="M44 42L40 38" stroke="currentColor" stroke-width="1.5" opacity="0.4"
+                                stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <div class="problem-stat">36.6%</div>
+                    <p class="problem-text">of global youth suicides happen in India</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Features Overview -->
+    <section class="features-overview">
+        <div class="container">
+            <div class="section-header centered">
+                <span class="section-tag">Our Solution</span>
+                <h2 class="section-title">8 Core Features</h2>
+                <p class="section-description">Comprehensive mental health support in your pocket</p>
+            </div>
+
+            <div class="features-grid">
+                <a href="features.html#ai-chatbot" class="feature-card">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Rounded chat bubble with gradient -->
+                            <path
+                                d="M12 24C12 18 16 12 24 12H46C54 12 58 18 58 26V38C58 46 54 52 46 52H24C22 52 20 51 18 49L14 53C12 55 10 54 11 51L13 46C12 44 12 42 12 40V24Z"
+                                fill="currentColor" opacity="0.12" stroke="currentColor" stroke-width="2.5" />
+                            <!-- Chat bubbles inside -->
+                            <circle cx="22" cy="28" r="3.5" fill="currentColor" opacity="0.7" />
+                            <circle cx="34" cy="28" r="3.5" fill="currentColor" opacity="0.7" />
+                            <circle cx="46" cy="28" r="3.5" fill="currentColor" opacity="0.7" />
+                            <path
+                                d="M18 38C18 36 20 34 23 34H37C40 34 42 36 42 39V42C42 45 40 47 37 47H23C20 47 18 45 18 42V38Z"
+                                fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.5" />
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Sakha AI Chatbot</h3>
+                    <p class="feature-description">24/7 empathetic AI companion that remembers your journey</p>
+                    <span class="feature-arrow">→</span>
+                </a>
+
+                <a href="features.html#mood-tracking" class="feature-card">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Creative upward trend with curves -->
+                            <path d="M14 42L22 32L30 38L40 18L50 28" stroke="currentColor" stroke-width="3"
+                                stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                            <!-- Decorative dots at data points -->
+                            <circle cx="14" cy="42" r="4" fill="currentColor" opacity="0.3" />
+                            <circle cx="22" cy="32" r="4" fill="currentColor" opacity="0.5" />
+                            <circle cx="30" cy="38" r="4" fill="currentColor" opacity="0.5" />
+                            <circle cx="40" cy="18" r="4" fill="currentColor" opacity="0.5" />
+                            <circle cx="50" cy="28" r="4" fill="currentColor" opacity="0.3" />
+                            <!-- Bottom baseline -->
+                            <path d="M10 48Q20 46 32 48Q44 50 54 48" stroke="currentColor" stroke-width="2"
+                                opacity="0.2" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Mood Tracking</h3>
+                    <p class="feature-description">Visual insights into your emotional patterns and triggers</p>
+                    <span class="feature-arrow">→</span>
+                </a>
+
+                <a href="games.html" class="feature-card">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Rounded game controller shape -->
+                            <path d="M16 28C16 20 22 14 32 14C42 14 48 20 48 28C48 36 42 42 32 42C22 42 16 36 16 28Z"
+                                fill="currentColor" opacity="0.12" stroke="currentColor" stroke-width="2.5" />
+                            <!-- D-pad on left -->
+                            <path d="M22 24L20 26L22 28L24 26Z" fill="currentColor" opacity="0.6" stroke="currentColor"
+                                stroke-width="1.5" />
+                            <!-- Action buttons on right -->
+                            <circle cx="40" cy="22" r="2.5" fill="currentColor" opacity="0.6" />
+                            <circle cx="46" cy="28" r="2.5" fill="currentColor" opacity="0.6" />
+                            <circle cx="40" cy="34" r="2.5" fill="currentColor" opacity="0.6" />
+                            <circle cx="34" cy="28" r="2.5" fill="currentColor" opacity="0.6" />
+                            <!-- Grip curves -->
+                            <path d="M18 32C16 34 16 36 18 38" stroke="currentColor" stroke-width="2" opacity="0.4"
+                                stroke-linecap="round" />
+                            <path d="M46 32C48 34 48 36 46 38" stroke="currentColor" stroke-width="2" opacity="0.4"
+                                stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Wellness Games</h3>
+                    <p class="feature-description">20+ therapeutic games for anxiety, mood, and focus</p>
+                    <span class="feature-arrow">→</span>
+                </a>
+
+                <a href="community.html" class="feature-card">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Central hub with radiating users -->
+                            <circle cx="32" cy="32" r="4" fill="currentColor" opacity="0.3" stroke="currentColor"
+                                stroke-width="2" />
+                            <!-- Connected user circles -->
+                            <circle cx="20" cy="18" r="4.5" fill="currentColor" opacity="0.2" stroke="currentColor"
+                                stroke-width="2" />
+                            <circle cx="44" cy="18" r="4.5" fill="currentColor" opacity="0.2" stroke="currentColor"
+                                stroke-width="2" />
+                            <circle cx="16" cy="42" r="4.5" fill="currentColor" opacity="0.2" stroke="currentColor"
+                                stroke-width="2" />
+                            <circle cx="48" cy="42" r="4.5" fill="currentColor" opacity="0.2" stroke="currentColor"
+                                stroke-width="2" />
+                            <!-- Connection lines forming network -->
+                            <line x1="32" y1="36" x2="20" y2="23" stroke="currentColor" stroke-width="1.5" opacity="0.3"
+                                stroke-linecap="round" />
+                            <line x1="32" y1="36" x2="44" y2="23" stroke="currentColor" stroke-width="1.5" opacity="0.3"
+                                stroke-linecap="round" />
+                            <line x1="32" y1="36" x2="16" y2="47" stroke="currentColor" stroke-width="1.5" opacity="0.3"
+                                stroke-linecap="round" />
+                            <line x1="32" y1="36" x2="48" y2="47" stroke="currentColor" stroke-width="1.5" opacity="0.3"
+                                stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Peer Community</h3>
+                    <p class="feature-description">8 safe spaces to connect with others who understand</p>
+                    <span class="feature-arrow">→</span>
+                </a>
+
+                <a href="counseling.html" class="feature-card">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Counselor head -->
+                            <circle cx="28" cy="16" r="5" fill="currentColor" opacity="0.2" stroke="currentColor"
+                                stroke-width="2" />
+                            <!-- Shoulders/body -->
+                            <path d="M20 24C20 21 23 20 28 20C33 20 36 21 36 24" fill="currentColor" opacity="0.1"
+                                stroke="currentColor" stroke-width="2" />
+                            <!-- Speech bubble with heartline -->
+                            <path
+                                d="M42 20C46 20 50 23 50 28V36C50 41 46 44 42 44H38L35 48L37 44H42C46 44 50 41 50 36V28C50 23 46 20 42 20Z"
+                                fill="currentColor" opacity="0.12" stroke="currentColor" stroke-width="2" />
+                            <!-- Heartbeat line -->
+                            <path d="M42 32L44 28L46 32L48 24L50 32" stroke="currentColor" stroke-width="1.8"
+                                opacity="0.6" stroke-linecap="round" stroke-linejoin="round" />
+                            <!-- Connection line -->
+                            <line x1="34" y1="26" x2="42" y2="32" stroke="currentColor" stroke-width="1.5" opacity="0.3"
+                                stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Professional Counseling</h3>
+                    <p class="feature-description">Verified therapists matched to your specific needs</p>
+                    <span class="feature-arrow">→</span>
+                </a>
+
+                <a href="features.html#assessments" class="feature-card">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Clipboard with rounded corners -->
+                            <rect x="14" y="12" width="36" height="42" rx="3" fill="currentColor" opacity="0.1"
+                                stroke="currentColor" stroke-width="2.5" />
+                            <!-- Clipboard clip -->
+                            <rect x="22" y="8" width="20" height="6" rx="1.5" fill="currentColor" opacity="0.3"
+                                stroke="currentColor" stroke-width="1.5" />
+                            <!-- Checkmark lines -->
+                            <path d="M22 26L26 30L34 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                stroke-linejoin="round" opacity="0.7" />
+                            <!-- Additional check items -->
+                            <circle cx="22" cy="38" r="2" fill="currentColor" opacity="0.5" />
+                            <line x1="28" y1="38" x2="42" y2="38" stroke="currentColor" stroke-width="1.5" opacity="0.4"
+                                stroke-linecap="round" />
+                            <circle cx="22" cy="48" r="2" fill="currentColor" opacity="0.5" />
+                            <line x1="28" y1="48" x2="42" y2="48" stroke="currentColor" stroke-width="1.5" opacity="0.4"
+                                stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Health Assessments</h3>
+                    <p class="feature-description">Track your wellbeing with validated screening tools</p>
+                    <span class="feature-arrow">→</span>
+                </a>
+
+                <a href="crisis.html" class="feature-card highlighted">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Emergency button style -->
+                            <circle cx="32" cy="32" r="18" fill="currentColor" opacity="0.15" stroke="currentColor"
+                                stroke-width="2.5" />
+                            <!-- Inner circle -->
+                            <circle cx="32" cy="32" r="12" fill="currentColor" opacity="0.25" stroke="currentColor"
+                                stroke-width="2" />
+                            <!-- Medical cross -->
+                            <line x1="32" y1="22" x2="32" y2="42" stroke="currentColor" stroke-width="3.5"
+                                stroke-linecap="round" />
+                            <line x1="22" y1="32" x2="42" y2="32" stroke="currentColor" stroke-width="3.5"
+                                stroke-linecap="round" />
+                            <!-- Pulse indicator -->
+                            <circle cx="32" cy="52" r="2" fill="currentColor" opacity="0.4" />
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Crisis Support</h3>
+                    <p class="feature-description">Multi-layered emergency support, always available</p>
+                    <span class="feature-arrow">→</span>
+                </a>
+
+                <a href="features.html#anonymous" class="feature-card">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Lock shape with rounded top -->
+                            <path d="M32 18C36 18 40 21 40 25V28H24V25C24 21 28 18 32 18Z" fill="currentColor"
+                                opacity="0.2" stroke="currentColor" stroke-width="2" />
+                            <!-- Lock body -->
+                            <path d="M20 28H44V48C44 52 41 54 32 54C23 54 20 52 20 48V28Z" fill="currentColor"
+                                opacity="0.12" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+                            <!-- Keyhole circle -->
+                            <circle cx="32" cy="38" r="3.5" fill="currentColor" opacity="0.3" stroke="currentColor"
+                                stroke-width="1.5" />
+                            <!-- Keyhole stem -->
+                            <rect x="31" y="42" width="2" height="6" fill="currentColor" opacity="0.3" />
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">100% Anonymous</h3>
+                    <p class="feature-description">No email, no phone—complete privacy guaranteed</p>
+                    <span class="feature-arrow">→</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+
+
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="cta-background">
+            <div class="cta-pattern"></div>
+        </div>
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-title">Ready to Take the First Step?</h2>
+                <p class="cta-description">Join thousands of young Indians finding support, hope, and healing.</p>
+                <div class="cta-buttons">
+                    <a class="btn btn-large btn-light" href="auth.html">Start Anonymous Sign-Up</a>
+                    <button class="btn btn-large btn-outline-light">Talk to Sakha AI Now</button>
+                </div>
+                <p class="cta-note">No email required • 100% confidential • Available in 8+ languages</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="footer-logo">
+                        <span class="logo-circle">◉</span>
+                        <span class="logo-text">SAKHA</span>
+                    </div>
+                    <p class="footer-description">
+                        Stigma-free mental health support for Indian youth, ages 13-25.
+                    </p>
+                    <div class="footer-social">
+                        <a href="#" class="social-link">Instagram</a>
+                        <a href="#" class="social-link">Twitter</a>
+                        <a href="#" class="social-link">LinkedIn</a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h4 class="footer-heading">Platform</h4>
+                    <ul class="footer-links">
+                        <li><a href="features.html">Features</a></li>
+                        <li><a href="games.html">Wellness Games</a></li>
+                        <li><a href="community.html">Community</a></li>
+                        <li><a href="counseling.html">Counseling</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4 class="footer-heading">Resources</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Articles</a></li>
+                        <li><a href="#">Videos</a></li>
+                        <li><a href="#">Podcasts</a></li>
+                        <li><a href="crisis.html">Crisis Support</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4 class="footer-heading">Crisis Helplines</h4>
+                    <ul class="footer-links">
+                        <li><a href="tel:9152987821">AASRA: 91529 87821</a></li>
+                        <li><a href="tel:18602662345">Vandrevala: 1860 266 2345</a></li>
+                        <li><a href="tel:9152987821">iCall: 9152987821</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p class="footer-copyright">© 2024 Sakha. All rights reserved.</p>
+                <div class="footer-legal">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Security</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * Sakha Platform - Shared Utilities
+         * Provides common functionality across all pages
+         * Includes page memory, navigation, and UI interactions
+         */
+
+        // ============ PAGE MEMORY FEATURE ============
+        class PageMemory {
+            constructor() {
+                this.pageKey = 'sakha_current_page';
+            }
+
+            /**
+             * Save current page to localStorage
+             */
+            savePage() {
+                try {
+                    const currentUrl = window.location.pathname.split('/').pop() || 'index.html';
+                    localStorage.setItem(this.pageKey, currentUrl);
+                } catch (e) {
+                    console.warn('Failed to save page:', e);
+                }
+            }
+
+            /**
+             * Get last visited page
+             */
+            getLastPage() {
+                try {
+                    return localStorage.getItem(this.pageKey) || 'index.html';
+                } catch (e) {
+                    console.warn('Failed to get last page:', e);
+                    return 'index.html';
+                }
+            }
+
+            /**
+             * Track page visit on page load
+             */
+            trackPageVisit() {
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', () => this.savePage());
+                } else {
+                    this.savePage();
+                }
+            }
+        }
+
+        // ============ INITIALIZATION ============
+        let pageMemory = null;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize page memory
+            pageMemory = new PageMemory();
+            pageMemory.trackPageVisit();
+
+            // Mobile Menu Toggle
+            initMobileMenu();
+
+            // Smooth Scrolling
+            initSmoothScrolling();
+
+            // Scroll animations
+            initScrollAnimations();
+
+            // Navbar scroll effect
+            initNavbarScrollEffect();
+
+            // Button ripple effect
+            initButtonRipple();
+
+            // Modal functionality
+            initModals();
+        });
+
+        // ============ MOBILE MENU ============
+        function initMobileMenu() {
+            const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+            const navMenu = document.querySelector('.nav-menu');
+            const navActions = document.querySelector('.nav-actions');
+
+            if (!mobileMenuToggle) return;
+
+            mobileMenuToggle.addEventListener('click', function () {
+                navMenu?.classList.toggle('active');
+                navActions?.classList.toggle('active');
+                this.classList.toggle('active');
+            });
+
+            // Close menu when a link is clicked
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function () {
+                    navMenu?.classList.remove('active');
+                    navActions?.classList.remove('active');
+                    mobileMenuToggle?.classList.remove('active');
+                });
+            });
+        }
+
+        // ============ SMOOTH SCROLLING ============
+        function initSmoothScrolling() {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        }
+
+        // ============ SCROLL ANIMATIONS ============
+        function initScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function (entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all animated elements
+            const animateSelectors = [
+                '.feature-card',
+                '.problem-card',
+                '.pricing-card',
+                '.game-card',
+                '.space-card',
+                '.level-card',
+                '.resource-card'
+            ];
+
+            animateSelectors.forEach(selector => {
+                document.querySelectorAll(selector).forEach(el => {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(30px)';
+                    el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+                    observer.observe(el);
+                });
+            });
+        }
+
+        // ============ NAVBAR SCROLL EFFECT ============
+        function initNavbarScrollEffect() {
+            const navbar = document.querySelector('.navbar');
+            if (!navbar) return;
+
+            window.addEventListener('scroll', function () {
+                if (window.scrollY > 50) {
+                    navbar.style.background = 'rgba(255, 248, 243, 0.98)';
+                    navbar.style.boxShadow = '0 2px 20px rgba(45, 49, 66, 0.1)';
+                } else {
+                    navbar.style.background = 'rgba(255, 248, 243, 0.95)';
+                    navbar.style.boxShadow = 'none';
+                }
+            });
+        }
+
+        // ============ BUTTON RIPPLE EFFECT ============
+        function initButtonRipple() {
+            // Add ripple effect styles
+            const style = document.createElement('style');
+            style.textContent = `
+        .btn {
+            position: relative;
+            overflow: hidden;
+        }
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: ripple-animation 0.6s ease-out;
+            pointer-events: none;
+        }
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+    `;
+            document.head.appendChild(style);
+
+            // Apply ripple to all buttons
+            document.querySelectorAll('.btn').forEach(button => {
+                button.addEventListener('click', function (e) {
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    ripple.classList.add('ripple');
+
+                    this.appendChild(ripple);
+
+                    setTimeout(() => ripple.remove(), 600);
+                });
+            });
+        }
+
+        // ============ MODAL FUNCTIONALITY ============
+        function initModals() {
+            window.addEventListener('click', function (e) {
+                if (e.target.classList.contains('modal')) {
+                    closeModal(e.target.id);
+                }
+            });
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = '';
+            }
+        }
+
+        window.Utils = { pageMemory, openModal, closeModal };
+
+    </script>
+    <script>
+        /**
+         * Sakha Platform - Main JavaScript
+         * Handles emergency button and page-specific functionality
+         * All core utilities are in utils.js
+         */
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Create emergency button on all pages except crisis.html
+            if (!window.location.pathname.includes('crisis.html')) {
+                createEmergencyButton();
+            }
+
+            // Log welcome message
+            console.log('%c🌸 Sakha - Mental Health Support', 'font-size: 20px; color: #FF6B35; font-weight: bold;');
+            console.log('%cYou matter. Your mental health matters. We\'re here for you 24/7.', 'font-size: 14px; color: #2D3142;');
+            console.log('%cPage remembered: ' + (Utils.pageMemory?.getLastPage() || 'index.html'), 'font-size: 12px; color: #6B7280;');
+        });
+
+        /**
+         * Create floating emergency button
+         */
+        function createEmergencyButton() {
+            const emergencyBtn = document.createElement('div');
+            emergencyBtn.className = 'emergency-floating-btn';
+            emergencyBtn.innerHTML = '🆘';
+            emergencyBtn.title = 'Emergency - Crisis Support (Available 24/7)';
+            emergencyBtn.setAttribute('aria-label', 'Emergency Crisis Support');
+            emergencyBtn.onclick = function () {
+                window.location.href = 'crisis.html';
+            };
+
+            const style = document.createElement('style');
+            style.textContent = `
+        .emergency-floating-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #DC2626, #991B1B);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.4);
+            z-index: 9999;
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: pulse-emergency 2s infinite;
+        }
+        .emergency-floating-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(220, 38, 38, 0.6);
+        }
+        @keyframes pulse-emergency {
+            0%, 100% {
+                box-shadow: 0 4px 20px rgba(220, 38, 38, 0.4);
+            }
+            50% {
+                box-shadow: 0 4px 30px rgba(220, 38, 38, 0.8);
+            }
+        }
+        @media (max-width: 768px) {
+            .emergency-floating-btn {
+                bottom: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+            }
+        }
+    `;
+            document.head.appendChild(style);
+            document.body.appendChild(emergencyBtn);
+        }
+
+    </script>
+</body>
+
+</html>

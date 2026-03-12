@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sakha — Client Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/styles.css"/>
+  <style>
+    :root {
+      --brand-orange:#FF6B35;--brand-orange-soft:#FFE8D6;--brand-orange-mid:#FF9A6C;
+      --deep:#1A1A2E;--surface:#F8F4F0;--card:#FFFFFF;
+      --text-primary:#1A1A2E;--text-secondary:#6B6B7B;--text-muted:#A0A0B0;
+      --green:#2ECC71;--green-soft:#E8F8EF;--yellow:#F5C518;--yellow-soft:#FEF9E7;
+      --red:#E74C3C;--red-soft:#FDEDEC;--blue:#3498DB;--blue-soft:#EBF5FB;
+      --purple:#9B59B6;--purple-soft:#F3E8FF;
+      --border:#EDE9E4;--shadow-sm:0 2px 8px rgba(26,26,46,0.06);
+      --shadow-md:0 8px 24px rgba(26,26,46,0.10);--shadow-lg:0 16px 48px rgba(26,26,46,0.14);
+      --radius:16px;--radius-sm:10px;--sidebar-w:260px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-primary);min-height:100vh;display:flex;overflow-x:hidden;}
+
+    /* SIDEBAR */
+    .sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--deep);display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:100;padding:0 0 24px;}
+    .sidebar-logo{display:flex;align-items:center;gap:10px;padding:28px 24px 24px;border-bottom:1px solid rgba(255,255,255,0.07);}
+    .logo-orb{width:36px;height:36px;background:var(--brand-orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:white;flex-shrink:0;}
+    .logo-wordmark{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:white;letter-spacing:2px;}
+    .logo-sub{font-size:10px;color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase;margin-top:1px;}
+    .sidebar-section-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.25);padding:20px 24px 8px;}
+    .sidebar-nav{flex:1;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;font-size:14px;font-weight:500;color:rgba(255,255,255,0.55);cursor:pointer;transition:all 0.2s;text-decoration:none;position:relative;}
+    .nav-item:hover{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.05);}
+    .nav-item.active{color:white;background:rgba(255,107,53,0.18);}
+    .nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand-orange);border-radius:0 2px 2px 0;}
+    .nav-icon{width:18px;height:18px;opacity:0.7;flex-shrink:0;}
+    .nav-item.active .nav-icon{opacity:1;}
+    .nav-badge{margin-left:auto;background:var(--brand-orange);color:white;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+    .sidebar-footer{padding:16px 24px 0;border-top:1px solid rgba(255,255,255,0.07);}
+    .counselor-card{display:flex;align-items:center;gap:12px;}
+    .counselor-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--brand-orange),#E8461E);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:white;flex-shrink:0;}
+    .counselor-info{flex:1;min-width:0;}
+    .counselor-name{font-size:13px;font-weight:600;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .counselor-status{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,0.4);margin-top:1px;}
+    .status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+    .logout-btn{margin-top:12px;width:100%;display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.45);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .18s;}
+    .logout-btn:hover{background:rgba(239,68,68,0.15);color:#FCA5A5;border-color:rgba(239,68,68,0.3);}
+
+    /* MAIN */
+    .main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column;}
+    .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:50;}
+    .topbar-left{display:flex;align-items:center;gap:12px;flex:1;}
+    .back-btn{width:34px;height:34px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;text-decoration:none;color:var(--text-secondary);}
+    .back-btn:hover{background:var(--brand-orange-soft);border-color:var(--brand-orange);color:var(--brand-orange);}
+    .breadcrumb{font-size:13px;color:var(--text-muted);}
+    .breadcrumb span{color:var(--text-primary);font-weight:600;}
+    .topbar-actions{display:flex;align-items:center;gap:10px;}
+    .icon-btn{width:38px;height:38px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;position:relative;}
+    .icon-btn:hover{background:var(--brand-orange-soft);border-color:var(--brand-orange);}
+    .notif-dot{width:8px;height:8px;background:var(--red);border-radius:50%;position:absolute;top:6px;right:6px;border:1.5px solid white;}
+    .btn-primary{background:var(--brand-orange);color:white;border:none;border-radius:var(--radius-sm);padding:9px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+    .btn-primary:hover{background:#E8561F;}
+
+    .page-content{padding:28px 32px 40px;flex:1;}
+
+    /* CLIENT HERO */
+    .client-hero{background:var(--deep);border-radius:var(--radius);padding:28px 32px;margin-bottom:24px;position:relative;overflow:hidden;animation:fadeUp 0.3s ease;}
+    .client-hero::before{content:'';position:absolute;top:-80px;right:-80px;width:280px;height:280px;border-radius:50%;background:rgba(255,107,53,0.10);}
+    .hero-row{display:flex;align-items:center;gap:24px;position:relative;z-index:1;}
+    .client-avatar-lg{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:white;flex-shrink:0;border:3px solid rgba(255,255,255,0.15);}
+    .client-hero-info{flex:1;}
+    .client-hero-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:white;margin-bottom:4px;}
+    .client-hero-meta{font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:10px;}
+    .hero-tags{display:flex;gap:8px;flex-wrap:wrap;}
+    .hero-tag{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.75);}
+    .hero-tag.orange{background:rgba(255,107,53,0.25);color:#FF9A6C;}
+    .hero-tag.red{background:rgba(231,76,60,0.25);color:#FF8A80;}
+    .hero-tag.green{background:rgba(46,204,113,0.2);color:#6FEFAB;}
+    .hero-stats{display:flex;gap:28px;margin-left:auto;}
+    .hero-stat{text-align:center;}
+    .hero-stat-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:white;}
+    .hero-stat-label{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px;}
+    .hero-actions{display:flex;gap:10px;align-items:center;margin-left:24px;}
+    .btn-hero{padding:8px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;border:none;font-family:'DM Sans',sans-serif;}
+    .btn-hero-primary{background:var(--brand-orange);color:white;}
+    .btn-hero-primary:hover{background:#E8561F;}
+    .btn-hero-outline{background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.2);}
+    .btn-hero-outline:hover{background:rgba(255,255,255,0.18);}
+
+    /* TABS */
+    .tab-bar{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:5px;margin-bottom:20px;width:fit-content;box-shadow:var(--shadow-sm);}
+    .tab-btn{padding:8px 18px;border-radius:10px;font-size:13px;font-weight:600;color:var(--text-muted);border:none;background:none;cursor:pointer;transition:all 0.2s;}
+    .tab-btn.active{background:var(--brand-orange);color:white;}
+    .tab-btn:not(.active):hover{background:var(--surface);color:var(--text-primary);}
+    .tab-panel{display:none;}
+    .tab-panel.active{display:block;animation:fadeUp 0.25s ease;}
+
+    /* GRID */
+    .profile-grid{display:grid;grid-template-columns:1fr 340px;gap:20px;}
+    .left-col{display:flex;flex-direction:column;gap:20px;}
+    .right-col{display:flex;flex-direction:column;gap:20px;}
+
+    /* CARD */
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;animation:fadeUp 0.35s ease;}
+    .card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 13px;border-bottom:1px solid var(--border);}
+    .card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+    .card-action{font-size:12px;font-weight:600;color:var(--brand-orange);cursor:pointer;text-decoration:none;border:none;background:none;font-family:'DM Sans',sans-serif;}
+    .card-action:hover{text-decoration:underline;}
+    .divider{height:1px;background:var(--border);margin:0 20px;}
+
+    /* ASSESSMENT SCORES */
+    .assess-grid{padding:16px 20px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .assess-item{background:var(--surface);border-radius:var(--radius-sm);padding:14px 16px;border:1px solid var(--border);}
+    .assess-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:6px;}
+    .assess-score{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;line-height:1;margin-bottom:4px;}
+    .assess-desc{font-size:11px;color:var(--text-secondary);}
+    .assess-bar{height:4px;border-radius:4px;background:var(--border);margin-top:8px;overflow:hidden;}
+    .assess-fill{height:100%;border-radius:4px;}
+    .score-low{color:var(--green);}
+    .score-mod{color:var(--yellow);}
+    .score-high{color:var(--red);}
+    .fill-low{background:var(--green);}
+    .fill-mod{background:var(--yellow);}
+    .fill-high{background:var(--red);}
+
+    /* MOOD CHART */
+    .mood-section{padding:16px 20px 20px;}
+    .mood-bars{display:flex;align-items:flex-end;gap:6px;height:90px;margin-bottom:8px;}
+    .mood-bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+    .mood-bar{width:100%;border-radius:4px 4px 0 0;transition:opacity 0.2s;cursor:pointer;}
+    .mood-bar:hover{opacity:0.75;}
+    .mood-bar-label{font-size:10px;color:var(--text-muted);}
+    .mood-insight{background:var(--brand-orange-soft);border-radius:var(--radius-sm);padding:10px 14px;font-size:12px;color:var(--text-secondary);margin-top:10px;}
+    .mood-insight strong{color:var(--brand-orange);}
+
+    /* JOURNAL LIST */
+    .journal-list{padding:8px 0;}
+    .journal-item{padding:12px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;}
+    .journal-item:last-child{border-bottom:none;}
+    .journal-item:hover{background:#FAFAF9;}
+    .journal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+    .journal-date{font-size:12px;font-weight:600;color:var(--text-primary);}
+    .journal-mood{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600;}
+    .journal-preview{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+    /* SESSION HISTORY */
+    .session-hist{padding:8px 0;}
+    .session-hist-item{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;}
+    .session-hist-item:last-child{border-bottom:none;}
+    .session-hist-item:hover{background:#FAFAF9;}
+    .sh-num{width:28px;height:28px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text-muted);flex-shrink:0;}
+    .sh-info{flex:1;}
+    .sh-title{font-size:13px;font-weight:600;color:var(--text-primary);}
+    .sh-meta{font-size:11px;color:var(--text-muted);margin-top:1px;}
+    .sh-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;}
+    .badge-done{background:var(--green-soft);color:#27AE60;}
+    .badge-upcoming{background:var(--blue-soft);color:var(--blue);}
+    .badge-missed{background:var(--red-soft);color:var(--red);}
+    .sh-score{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text-secondary);}
+
+    /* TREATMENT PLAN */
+    .plan-body{padding:16px 20px 20px;}
+    .goal-item{background:var(--surface);border-radius:var(--radius-sm);padding:14px 16px;border:1px solid var(--border);margin-bottom:10px;}
+    .goal-item:last-child{margin-bottom:0;}
+    .goal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+    .goal-label{font-size:13px;font-weight:600;color:var(--text-primary);}
+    .goal-pct{font-size:12px;font-weight:700;color:var(--brand-orange);}
+    .goal-bar{height:6px;background:var(--border);border-radius:6px;overflow:hidden;margin-bottom:6px;}
+    .goal-fill{height:100%;border-radius:6px;background:var(--brand-orange);}
+    .goal-meta{font-size:11px;color:var(--text-muted);}
+
+    /* RISK PANEL */
+    .risk-body{padding:16px 20px 20px;}
+    .risk-level{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--radius-sm);margin-bottom:12px;}
+    .risk-level.low{background:var(--green-soft);border:1px solid rgba(46,204,113,0.3);}
+    .risk-level.medium{background:var(--yellow-soft);border:1px solid rgba(245,197,24,0.3);}
+    .risk-level.high{background:var(--red-soft);border:1px solid rgba(231,76,60,0.3);}
+    .risk-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+    .risk-level.low .risk-icon{background:var(--green);color:white;}
+    .risk-level.medium .risk-icon{background:var(--yellow);color:white;}
+    .risk-level.high .risk-icon{background:var(--red);color:white;}
+    .risk-text{flex:1;}
+    .risk-title{font-size:13px;font-weight:700;}
+    .risk-desc{font-size:11px;color:var(--text-secondary);margin-top:2px;}
+    .risk-flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+    .risk-flag{padding:4px 10px;border-radius:8px;font-size:11px;font-weight:600;background:var(--surface);border:1px solid var(--border);color:var(--text-secondary);}
+    .risk-flag.active{background:var(--red-soft);color:var(--red);border-color:rgba(231,76,60,0.3);}
+
+    /* CLIENT INFO PANEL */
+    .info-body{padding:16px 20px 20px;display:flex;flex-direction:column;gap:10px;}
+    .info-row{display:flex;align-items:center;gap:10px;}
+    .info-icon{width:28px;height:28px;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .info-label{font-size:11px;color:var(--text-muted);flex-shrink:0;width:110px;}
+    .info-val{font-size:13px;font-weight:600;color:var(--text-primary);}
+
+    /* SAKHA APP ENGAGEMENT */
+    .engage-grid{padding:16px 20px 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .engage-cell{background:var(--surface);border-radius:var(--radius-sm);padding:12px 14px;border:1px solid var(--border);text-align:center;}
+    .engage-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text-primary);}
+    .engage-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px;}
+    .engage-sub{font-size:11px;color:var(--text-secondary);margin-top:3px;}
+
+    /* GAMIFICATION */
+    .gami-body{padding:16px 20px 20px;}
+    .xp-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+    .xp-label{font-size:12px;font-weight:600;color:var(--text-secondary);}
+    .xp-val{font-size:12px;font-weight:700;color:var(--brand-orange);}
+    .xp-bar-track{height:8px;background:var(--border);border-radius:8px;overflow:hidden;margin-bottom:14px;}
+    .xp-bar-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--brand-orange),#FF9A6C);}
+    .badges-row{display:flex;gap:8px;flex-wrap:wrap;}
+    .badge-item{width:36px;height:36px;border-radius:10px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:transform 0.2s;}
+    .badge-item:hover{transform:scale(1.15);}
+    .streak-row{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;background:var(--brand-orange-soft);border-radius:var(--radius-sm);}
+    .streak-num{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--brand-orange);}
+    .streak-text{font-size:12px;color:var(--text-secondary);}
+
+    /* REPORT CARD */
+    .report-item{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;}
+    .report-item:last-child{border-bottom:none;}
+    .report-item:hover{background:#FAFAF9;}
+    .report-icon{width:36px;height:36px;border-radius:10px;background:var(--brand-orange-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .report-info{flex:1;}
+    .report-name{font-size:13px;font-weight:600;color:var(--text-primary);}
+    .report-meta{font-size:11px;color:var(--text-muted);margin-top:1px;}
+    .report-action{font-size:11px;font-weight:700;color:var(--brand-orange);}
+
+    /* EMPTY STATE */
+    .empty-state{padding:32px 20px;text-align:center;color:var(--text-muted);font-size:13px;}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+    ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-orb">◉</div>
+    <div><div class="logo-wordmark">SAKHA</div><div class="logo-sub">Counselor Portal</div></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Main</div>
+        <a href="counselor-dashboard.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a href="clients.html" class="nav-item active">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      My Clients
+      <span class="nav-badge">18</span>
+    </a>
+    <a href="sessions.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Sessions
+    </a>
+    <a href="chat.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Chat
+      <span class="nav-badge">3</span>
+    </a>
+    <a href="video-call.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      Video Call
+    </a>
+    <a href="crisis-alerts.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Crisis Alerts
+      <span class="nav-badge" style="background:var(--red)">2</span>
+    </a>
+    <div class="sidebar-section-label">Account</div>
+    <a href="profile.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      My Profile
+    </a>
+    <a href="settings.html" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M2 12h2M20 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/></svg>
+      Settings
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="counselor-card">
+      <div class="counselor-avatar">DR</div>
+      <div class="counselor-info">
+        <div class="counselor-name">Dr. Riya Sharma</div>
+        <div class="counselor-status"><div class="status-dot"></div>Available · 4 slots open</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="handleLogout()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log Out</button>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="clients.html" class="back-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </a>
+      <div class="breadcrumb">My Clients &rsaquo; <span>Ananya Mehta</span></div>
+    </div>
+    <div class="topbar-actions">
+      <div class="icon-btn" title="Notifications">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6B7B" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+
+    <!-- CLIENT HERO -->
+    <div class="client-hero">
+      <div class="hero-row">
+        <div class="client-avatar-lg" style="background:linear-gradient(135deg,#3498DB,#1A6DAB)">AM</div>
+        <div class="client-hero-info">
+          <div class="client-hero-name">Ananya Mehta</div>
+          <div class="client-hero-meta">Client #A041 &nbsp;·&nbsp; Age 21 &nbsp;·&nbsp; F &nbsp;·&nbsp; Mumbai &nbsp;·&nbsp; Since Jan 2026</div>
+          <div class="hero-tags">
+            <span class="hero-tag orange">Anxiety Disorder</span>
+            <span class="hero-tag">CBT Track</span>
+            <span class="hero-tag green">Active</span>
+            <span class="hero-tag">Session 6 of 12</span>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="hero-stat-val">6</div><div class="hero-stat-label">Sessions Done</div></div>
+          <div class="hero-stat"><div class="hero-stat-val">7.2</div><div class="hero-stat-label">Avg Mood</div></div>
+          <div class="hero-stat"><div class="hero-stat-val">83%</div><div class="hero-stat-label">Attendance</div></div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn-hero btn-hero-outline" onclick="window.location.href='chat.html'">💬 Chat</button>
+          <button class="btn-hero btn-hero-primary" onclick="window.location.href='video-call.html'">📹 Video Call</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('overview',this)">Overview</button>
+      <button class="tab-btn" onclick="switchTab('assessments',this)">Assessments</button>
+      <button class="tab-btn" onclick="switchTab('mood',this)">Mood & Journal</button>
+      <button class="tab-btn" onclick="switchTab('sessions',this)">Session History</button>
+      <button class="tab-btn" onclick="switchTab('reports',this)">Reports</button>
+    </div>
+
+    <!-- OVERVIEW TAB -->
+    <div class="tab-panel active" id="tab-overview">
+      <div class="profile-grid">
+        <div class="left-col">
+
+          <!-- ASSESSMENT SNAPSHOT -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Latest Assessment Scores</span>
+              <a class="card-action" onclick="switchTab('assessments',document.querySelectorAll('.tab-btn')[1])">Full Results →</a>
+            </div>
+            <div class="assess-grid">
+              <div class="assess-item">
+                <div class="assess-label">PHQ-9 (Depression)</div>
+                <div class="assess-score score-low">5</div>
+                <div class="assess-desc">Minimal — Improving ↓ from 12</div>
+                <div class="assess-bar"><div class="assess-fill fill-low" style="width:28%"></div></div>
+              </div>
+              <div class="assess-item">
+                <div class="assess-label">GAD-7 (Anxiety)</div>
+                <div class="assess-score score-mod">11</div>
+                <div class="assess-desc">Moderate — Stable</div>
+                <div class="assess-bar"><div class="assess-fill fill-mod" style="width:57%"></div></div>
+              </div>
+              <div class="assess-item">
+                <div class="assess-label">Academic Stress</div>
+                <div class="assess-score score-mod">8</div>
+                <div class="assess-desc">Moderate — Exam season</div>
+                <div class="assess-bar"><div class="assess-fill fill-mod" style="width:53%"></div></div>
+              </div>
+              <div class="assess-item">
+                <div class="assess-label">Wellness Index</div>
+                <div class="assess-score score-low">72</div>
+                <div class="assess-desc">Good — ↑ 14pts this month</div>
+                <div class="assess-bar"><div class="assess-fill fill-low" style="width:72%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TREATMENT PLAN -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Treatment Plan</span>
+              <a href="treatment-plan.html" class="card-action">Edit Plan →</a>
+            </div>
+            <div class="plan-body">
+              <div class="goal-item">
+                <div class="goal-top"><span class="goal-label">Reduce panic episode frequency</span><span class="goal-pct">75%</span></div>
+                <div class="goal-bar"><div class="goal-fill" style="width:75%"></div></div>
+                <div class="goal-meta">Target: &lt; 1/week by Mar 2026 · Current: 1-2/week (down from 5)</div>
+              </div>
+              <div class="goal-item">
+                <div class="goal-top"><span class="goal-label">Complete CBT thought records daily</span><span class="goal-pct">60%</span></div>
+                <div class="goal-bar"><div class="goal-fill" style="width:60%;background:var(--blue)"></div></div>
+                <div class="goal-meta">Compliance: 4/7 days avg this week</div>
+              </div>
+              <div class="goal-item">
+                <div class="goal-top"><span class="goal-label">Exposure hierarchy — elevator anxiety</span><span class="goal-pct">40%</span></div>
+                <div class="goal-bar"><div class="goal-fill" style="width:40%;background:var(--purple)"></div></div>
+                <div class="goal-meta">Step 2 of 5 complete · In-vivo starts next session</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RECENT SESSION NOTES -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Recent Sessions</span>
+              <a href="sessions.html" class="card-action">All Notes →</a>
+            </div>
+            <div class="session-hist">
+              <div class="session-hist-item">
+                <div class="sh-num">S6</div>
+                <div class="sh-info">
+                  <div class="sh-title">CBT Session — Panic Reduction</div>
+                  <div class="sh-meta">7 Mar 2026 · Video · 50 min · Mood: 7/10</div>
+                </div>
+                <span class="sh-badge badge-done">Done</span>
+              </div>
+              <div class="divider"></div>
+              <div class="session-hist-item">
+                <div class="sh-num">S5</div>
+                <div class="sh-info">
+                  <div class="sh-title">Thought Records & Exposure Prep</div>
+                  <div class="sh-meta">28 Feb 2026 · Video · 45 min · Mood: 6/10</div>
+                </div>
+                <span class="sh-badge badge-done">Done</span>
+              </div>
+              <div class="divider"></div>
+              <div class="session-hist-item">
+                <div class="sh-num">S7</div>
+                <div class="sh-info">
+                  <div class="sh-title">In-Vivo Exposure — Elevator</div>
+                  <div class="sh-meta">14 Mar 2026 · Video · 45 min</div>
+                </div>
+                <span class="sh-badge badge-upcoming">Upcoming</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="right-col">
+
+          <!-- CLIENT INFO -->
+          <div class="card">
+            <div class="card-head"><span class="card-title">Client Information</span></div>
+            <div class="info-body">
+              <div class="info-row">
+                <div class="info-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B6B7B" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+                <div class="info-label">Sakha Username</div>
+                <div class="info-val">BraveButterfly247</div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B6B7B" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                <div class="info-label">Enrolled Since</div>
+                <div class="info-val">Jan 12, 2026</div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B6B7B" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16z"/></svg></div>
+                <div class="info-label">Emergency Contact</div>
+                <div class="info-val">Parent (consented)</div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B6B7B" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+                <div class="info-label">Location</div>
+                <div class="info-val">Mumbai, Maharashtra</div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B6B7B" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                <div class="info-label">Consent</div>
+                <div class="info-val" style="color:var(--green)">Signed &amp; Verified ✓</div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B6B7B" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+                <div class="info-label">Session Mode</div>
+                <div class="info-val">Video Call preferred</div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B6B7B" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                <div class="info-label">Last Active</div>
+                <div class="info-val">Today, 8:30 AM</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RISK STATUS -->
+          <div class="card">
+            <div class="card-head"><span class="card-title">Risk Status</span><a href="crisis-alerts.html" class="card-action">Details →</a></div>
+            <div class="risk-body">
+              <div class="risk-level low">
+                <div class="risk-icon">✓</div>
+                <div class="risk-text">
+                  <div class="risk-title">Low Risk — No Active Concerns</div>
+                  <div class="risk-desc">Last safety check: Mar 7, 2026 · Safe</div>
+                </div>
+              </div>
+              <div class="risk-flags">
+                <span class="risk-flag">No Suicidal Ideation</span>
+                <span class="risk-flag">No Self-Harm</span>
+                <span class="risk-flag">No Substance Use</span>
+                <span class="risk-flag active">Exam Stress Elevated</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SAKHA APP ENGAGEMENT -->
+          <div class="card">
+            <div class="card-head"><span class="card-title">Sakha App Activity</span><span style="font-size:11px;color:var(--text-muted)">Last 7 days</span></div>
+            <div class="engage-grid">
+              <div class="engage-cell">
+                <div class="engage-val">7</div>
+                <div class="engage-label">Check-ins</div>
+                <div class="engage-sub">Daily streak 🔥</div>
+              </div>
+              <div class="engage-cell">
+                <div class="engage-val">4</div>
+                <div class="engage-label">Journal Entries</div>
+                <div class="engage-sub">Voice + text</div>
+              </div>
+              <div class="engage-cell">
+                <div class="engage-val">Lvl 12</div>
+                <div class="engage-label">Wellness Level</div>
+                <div class="engage-sub">650 XP</div>
+              </div>
+              <div class="engage-cell">
+                <div class="engage-val">3</div>
+                <div class="engage-label">AI Chats</div>
+                <div class="engage-sub">Avg 12 min</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GAMIFICATION -->
+          <div class="card">
+            <div class="card-head"><span class="card-title">Gamification Progress</span></div>
+            <div class="gami-body">
+              <div class="xp-row"><span class="xp-label">Level 12 — Wellness Warrior</span><span class="xp-val">650 / 1000 XP</span></div>
+              <div class="xp-bar-track"><div class="xp-bar-fill" style="width:65%"></div></div>
+              <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">Badges Earned</div>
+              <div class="badges-row">
+                <div class="badge-item" title="7-Day Streak">🔥</div>
+                <div class="badge-item" title="Brave Opener">🦋</div>
+                <div class="badge-item" title="Mindful Warrior">🧘</div>
+                <div class="badge-item" title="First Session">⭐</div>
+                <div class="badge-item" title="Journal Master">📓</div>
+                <div class="badge-item" title="Support Seeker">💪</div>
+              </div>
+              <div class="streak-row">
+                <div class="streak-num">7</div>
+                <div class="streak-text">Day streak — keeps the momentum going!</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ASSESSMENTS TAB -->
+    <div class="tab-panel" id="tab-assessments">
+      <div class="profile-grid">
+        <div class="left-col">
+          <div class="card">
+            <div class="card-head"><span class="card-title">PHQ-9 — Depression History</span><span style="font-size:11px;color:var(--text-muted)">Last 3 attempts</span></div>
+            <div class="assess-grid" style="grid-template-columns:1fr 1fr 1fr;">
+              <div class="assess-item">
+                <div class="assess-label">Jan 12 (Intake)</div>
+                <div class="assess-score score-high">16</div>
+                <div class="assess-desc">Moderately Severe</div>
+                <div class="assess-bar"><div class="assess-fill fill-high" style="width:75%"></div></div>
+              </div>
+              <div class="assess-item">
+                <div class="assess-label">Feb 5</div>
+                <div class="assess-score score-mod">10</div>
+                <div class="assess-desc">Moderate</div>
+                <div class="assess-bar"><div class="assess-fill fill-mod" style="width:48%"></div></div>
+              </div>
+              <div class="assess-item">
+                <div class="assess-label">Mar 7 (Latest)</div>
+                <div class="assess-score score-low">5</div>
+                <div class="assess-desc">Minimal ✓</div>
+                <div class="assess-bar"><div class="assess-fill fill-low" style="width:24%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">GAD-7 — Anxiety History</span><span style="font-size:11px;color:var(--text-muted)">Last 3 attempts</span></div>
+            <div class="assess-grid" style="grid-template-columns:1fr 1fr 1fr;">
+              <div class="assess-item">
+                <div class="assess-label">Jan 12 (Intake)</div>
+                <div class="assess-score score-high">18</div>
+                <div class="assess-desc">Severe</div>
+                <div class="assess-bar"><div class="assess-fill fill-high" style="width:86%"></div></div>
+              </div>
+              <div class="assess-item">
+                <div class="assess-label">Feb 5</div>
+                <div class="assess-score score-high">14</div>
+                <div class="assess-desc">Severe</div>
+                <div class="assess-bar"><div class="assess-fill fill-high" style="width:67%"></div></div>
+              </div>
+              <div class="assess-item">
+                <div class="assess-label">Mar 7 (Latest)</div>
+                <div class="assess-score score-mod">11</div>
+                <div class="assess-desc">Moderate</div>
+                <div class="assess-bar"><div class="assess-fill fill-mod" style="width:52%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Counselor-Ready Assessment Report</span></div>
+            <div class="report-item">
+              <div class="report-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+              <div class="report-info">
+                <div class="report-name">Full Assessment Summary — Mar 7, 2026</div>
+                <div class="report-meta">PHQ-9 · GAD-7 · Stress Scale · Wellness Index · 8 Life Areas</div>
+              </div>
+              <span class="report-action" onclick="alert('Downloading PDF report...')">Download PDF</span>
+            </div>
+            <div class="report-item">
+              <div class="report-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+              <div class="report-info">
+                <div class="report-name">Progress Comparison Report</div>
+                <div class="report-meta">Jan → Mar 2026 · Trend analysis across all domains</div>
+              </div>
+              <span class="report-action" onclick="alert('Downloading PDF report...')">Download PDF</span>
+            </div>
+          </div>
+        </div>
+        <div class="right-col">
+          <div class="card">
+            <div class="card-head"><span class="card-title">8 Life Areas — Wellness Index</span></div>
+            <div class="assess-grid">
+              <div class="assess-item"><div class="assess-label">Academic</div><div class="assess-score score-mod" style="font-size:18px">62</div><div class="assess-bar"><div class="assess-fill fill-mod" style="width:62%"></div></div></div>
+              <div class="assess-item"><div class="assess-label">Social</div><div class="assess-score score-low" style="font-size:18px">71</div><div class="assess-bar"><div class="assess-fill fill-low" style="width:71%"></div></div></div>
+              <div class="assess-item"><div class="assess-label">Family</div><div class="assess-score score-low" style="font-size:18px">80</div><div class="assess-bar"><div class="assess-fill fill-low" style="width:80%"></div></div></div>
+              <div class="assess-item"><div class="assess-label">Physical</div><div class="assess-score score-mod" style="font-size:18px">65</div><div class="assess-bar"><div class="assess-fill fill-mod" style="width:65%"></div></div></div>
+              <div class="assess-item"><div class="assess-label">Digital</div><div class="assess-score score-low" style="font-size:18px">74</div><div class="assess-bar"><div class="assess-fill fill-low" style="width:74%"></div></div></div>
+              <div class="assess-item"><div class="assess-label">Emotional</div><div class="assess-score score-mod" style="font-size:18px">68</div><div class="assess-bar"><div class="assess-fill fill-mod" style="width:68%"></div></div></div>
+              <div class="assess-item"><div class="assess-label">Financial</div><div class="assess-score score-low" style="font-size:18px">82</div><div class="assess-bar"><div class="assess-fill fill-low" style="width:82%"></div></div></div>
+              <div class="assess-item"><div class="assess-label">Purpose</div><div class="assess-score score-low" style="font-size:18px">77</div><div class="assess-bar"><div class="assess-fill fill-low" style="width:77%"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOOD & JOURNAL TAB -->
+    <div class="tab-panel" id="tab-mood">
+      <div class="profile-grid">
+        <div class="left-col">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Mood Trend — Last 14 Days</span><span style="font-size:11px;color:var(--text-muted)">Exportable PDF</span></div>
+            <div class="mood-section">
+              <div class="mood-bars">
+                <div class="mood-bar-group"><div class="mood-bar" style="height:62%;background:#3498DB"></div><div class="mood-bar-label">Feb 22</div></div>
+                <div class="mood-bar-group"><div class="mood-bar" style="height:55%;background:#F5C518"></div><div class="mood-bar-label">Feb 23</div></div>
+                <div class="mood-bar-group"><div class="mood-bar" style="height:70%;background:#2ECC71"></div><div class="mood-bar-label">Feb 24</div></div>
+                <div class="mood-bar-group"><div class="mood-bar" style="height:48%;background:#E74C3C"></div><div class="mood-bar-label">Feb 25</div></div>
+                <div class="mood-bar-group"><div class="mood-bar" style="height:72%;background:#2ECC71"></div><div class="mood-bar-label">Feb 26</div></div>
+                <div class="mood-bar-group"><div class="mood-bar" style="height:66%;background:#2ECC71"></div><div class="mood-bar-label">Feb 27</div></div>
+                <div class="mood-bar-group"><div class="mood-bar" style="height:58%;background:#F5C518"></div><div class="mood-bar-label">Feb 28</div></div>
+                <div class="mood-bar-group"><div class="mood-bar" style="height:75%;background:#2ECC71"></div><div class="mood-bar-label">Mar 1</div></div>
+                <div class="mood-bar-group"><div class="mood-bar" style="height:68%;background:#2ECC71"></div><div class="mood-bar-label">Mar 2</div></div>
+                <div class="mood-bar-group"><div class="mood-bar" style="height:80%;background:#2ECC71"></div><div class="mood-bar-label">Mar 3</div></div>
+                <div class="mood-bar-group"><div class="mood-bar" style="height:60%;background:#3498DB"></div><div class="mood-bar-label">Mar 4</div></div>
+                <div class="mood-bar-group"><div class="mood-bar" style="height:72%;background:#2ECC71"></div><div class="mood-bar-label">Mar 5</div></div>
+                <div class="mood-bar-group"><div class="mood-bar" style="height:65%;background:#2ECC71"></div><div class="mood-bar-label">Mar 6</div></div>
+                <div class="mood-bar-group"><div class="mood-bar" style="height:78%;background:#2ECC71"></div><div class="mood-bar-label">Mar 7</div></div>
+              </div>
+              <div class="mood-insight"><strong>💡 AI Insight:</strong> Ananya's mood is trending upward — 7-day average rose from 5.8 to 7.2. Low dips correlate with exam days. Sleep consistency improving since Session 4.</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Journal Entries</span><span style="font-size:11px;color:var(--text-muted)">Shared with counselor</span></div>
+            <div class="journal-list">
+              <div class="journal-item">
+                <div class="journal-top"><span class="journal-date">Mar 7, 2026 · 8:15 AM</span><span class="journal-mood" style="background:var(--green-soft);color:#27AE60">😊 Happy (7/10)</span></div>
+                <div class="journal-preview">Woke up feeling okay today. Did my breathing exercises before the session. Nervous about the exposure practice but also kind of excited...</div>
+              </div>
+              <div class="journal-item">
+                <div class="journal-top"><span class="journal-date">Mar 5, 2026 · 10:40 PM</span><span class="journal-mood" style="background:var(--yellow-soft);color:#C8A000">😐 Neutral (5/10)</span></div>
+                <div class="journal-preview">Exams tomorrow. Tried the 4-7-8 breathing. It actually helped a bit. Still anxious but manageable. Wrote 3 thought records like Dr. Sharma suggested...</div>
+              </div>
+              <div class="journal-item">
+                <div class="journal-top"><span class="journal-date">Mar 3, 2026 · 9:20 PM</span><span class="journal-mood" style="background:var(--green-soft);color:#27AE60">😄 Good (8/10)</span></div>
+                <div class="journal-preview">Really good day today. No panic episodes. Went to the mall with friends and didn't feel overwhelmed. Proud of myself for going...</div>
+              </div>
+              <div class="journal-item">
+                <div class="journal-top"><span class="journal-date">Feb 25, 2026 · 11:00 PM</span><span class="journal-mood" style="background:var(--red-soft);color:var(--red)">😔 Low (3/10)</span></div>
+                <div class="journal-preview">Had a panic attack during class. Really scared. Used the grounding technique — it helped but took 20 minutes. Messaged Sakha AI and it helped me calm down...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="right-col">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Weekly Wellbeing Digest</span><span style="font-size:11px;color:var(--text-muted)">Mar 3 – Mar 7</span></div>
+            <div class="info-body">
+              <div class="info-row"><div class="info-label">Avg Mood</div><div class="info-val">7.2 / 10 <span style="color:var(--green);font-size:11px">↑ +1.4</span></div></div>
+              <div class="info-row"><div class="info-label">Mood Low</div><div class="info-val">5 / 10 (Mar 5)</div></div>
+              <div class="info-row"><div class="info-label">Mood High</div><div class="info-val">8 / 10 (Mar 3)</div></div>
+              <div class="info-row"><div class="info-label">Check-ins</div><div class="info-val">7 / 7 days ✓</div></div>
+              <div class="info-row"><div class="info-label">Journaled</div><div class="info-val">4 entries</div></div>
+              <div class="info-row"><div class="info-label">AI Chats</div><div class="info-val">3 sessions</div></div>
+              <div class="info-row"><div class="info-label">Panic Episodes</div><div class="info-val">1 (Feb 25) <span style="color:var(--green);font-size:11px">↓ -3</span></div></div>
+              <div class="info-row"><div class="info-label">Sleep Avg</div><div class="info-val">6.8 hrs / night</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Export Mood Report</span></div>
+            <div style="padding:16px 20px 20px;">
+              <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Generate a PDF mood report to attach to session notes or share with supervising clinicians.</p>
+              <button onclick="alert('PDF report generated!')" style="width:100%;background:var(--brand-orange);color:white;border:none;border-radius:var(--radius-sm);padding:10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;">Download PDF Report</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSION HISTORY TAB -->
+    <div class="tab-panel" id="tab-sessions">
+      <div class="card">
+        <div class="card-head"><span class="card-title">All Sessions — Ananya Mehta</span><span style="font-size:11px;color:var(--text-muted)">6 completed · 1 upcoming</span></div>
+        <div class="session-hist">
+          <div class="session-hist-item"><div class="sh-num">S7</div><div class="sh-info"><div class="sh-title">In-Vivo Exposure — Elevator</div><div class="sh-meta">14 Mar 2026 · Video · 45 min</div></div><span class="sh-badge badge-upcoming">Upcoming</span></div>
+          <div class="divider"></div>
+          <div class="session-hist-item"><div class="sh-num">S6</div><div class="sh-info"><div class="sh-title">CBT — Panic Reduction, Breathing</div><div class="sh-meta">7 Mar 2026 · Video · 50 min</div></div><span class="sh-badge badge-done">Done</span><span class="sh-score">7/10</span></div>
+          <div class="divider"></div>
+          <div class="session-hist-item"><div class="sh-num">S5</div><div class="sh-info"><div class="sh-title">Thought Records & Exposure Prep</div><div class="sh-meta">28 Feb 2026 · Video · 45 min</div></div><span class="sh-badge badge-done">Done</span><span class="sh-score">6/10</span></div>
+          <div class="divider"></div>
+          <div class="session-hist-item"><div class="sh-num">S4</div><div class="sh-info"><div class="sh-title">Sleep Hygiene & Routine Building</div><div class="sh-meta">21 Feb 2026 · Video · 50 min</div></div><span class="sh-badge badge-done">Done</span><span class="sh-score">5/10</span></div>
+          <div class="divider"></div>
+          <div class="session-hist-item"><div class="sh-num">S3</div><div class="sh-info"><div class="sh-title">Cognitive Restructuring</div><div class="sh-meta">14 Feb 2026 · Video · 45 min</div></div><span class="sh-badge badge-done">Done</span><span class="sh-score">5/10</span></div>
+          <div class="divider"></div>
+          <div class="session-hist-item"><div class="sh-num">S2</div><div class="sh-info"><div class="sh-title">Psychoeducation — Anxiety</div><div class="sh-meta">7 Feb 2026 · Chat · 30 min</div></div><span class="sh-badge badge-done">Done</span><span class="sh-score">4/10</span></div>
+          <div class="divider"></div>
+          <div class="session-hist-item"><div class="sh-num">S1</div><div class="sh-info"><div class="sh-title">Initial Assessment &amp; Goal Setting</div><div class="sh-meta">12 Jan 2026 · Video · 60 min</div></div><span class="sh-badge badge-done">Done</span><span class="sh-score">3/10</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS TAB -->
+    <div class="tab-panel" id="tab-reports">
+      <div class="card">
+        <div class="card-head"><span class="card-title">Client Reports — Ananya Mehta</span></div>
+        <div class="report-item">
+          <div class="report-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div class="report-info"><div class="report-name">Full Assessment Report — Mar 7, 2026</div><div class="report-meta">Auto-generated · PHQ-9, GAD-7, Wellness Index, 8 Life Areas</div></div>
+          <span class="report-action" onclick="alert('Downloading...')">Download PDF</span>
+        </div>
+        <div class="report-item">
+          <div class="report-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <div class="report-info"><div class="report-name">Mood Trend Report — Mar 2026</div><div class="report-meta">14-day mood chart, AI insights, sleep correlation</div></div>
+          <span class="report-action" onclick="alert('Downloading...')">Download PDF</span>
+        </div>
+        <div class="report-item">
+          <div class="report-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          <div class="report-info"><div class="report-name">Progress Summary — Jan to Mar 2026</div><div class="report-meta">Session outcomes, goal completion, score trends</div></div>
+          <span class="report-action" onclick="alert('Downloading...')">Download PDF</span>
+        </div>
+        <div class="report-item">
+          <div class="report-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <div class="report-info"><div class="report-name">Consent & Intake Documents</div><div class="report-meta">Signed Jan 12, 2026 · DPDPA 2023 compliant</div></div>
+          <span class="report-action" onclick="alert('Viewing document...')">View</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+function handleLogout(){try{localStorage.removeItem('sakha_user_session');}catch{}window.location.href='/frontend/home/index.html';}
+</script>
+</body>
+</html>

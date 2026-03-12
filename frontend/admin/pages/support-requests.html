@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support Requests — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">🧡</div><div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div></div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer"><div class="admin-profile"><div class="avatar">RK</div><div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div></div></div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="ticket-search" placeholder="Search tickets..." autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+
+  <div class="crisis-banner" id="emergency-banner">
+    <span class="blink"><i class="fa-solid fa-triangle-exclamation"></i></span>
+    <strong>Emergency Support Request</strong> — SR-003: User in crisis, counselor unresponsive.
+    <button class="resolve-btn" onclick="handleEmergency()">Respond Now →</button>
+  </div>
+
+  <div class="content">
+    <div class="grid g-4">
+      <div class="stat-card red"><div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="stat-value" id="stat-emergency">0</div><div class="stat-label">Emergency Tickets</div></div>
+      <div class="stat-card amber"><div class="stat-icon amber"><i class="fa-solid fa-clock"></i></div><div class="stat-value" id="stat-open">0</div><div class="stat-label">Open Requests</div></div>
+      <div class="stat-card blue"><div class="stat-icon blue"><i class="fa-solid fa-sync"></i></div><div class="stat-value" id="stat-inprogress">0</div><div class="stat-label">In Progress</div></div>
+      <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-check"></i></div><div class="stat-value" id="stat-resolved">0</div><div class="stat-label">Resolved</div></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="grid g-2-1">
+      <div class="card">
+        <div class="section-header">
+          <div class="card-title"><i class="fa-solid fa-list-check"></i> Support Request Queue</div>
+          <div style="display:flex;gap:8px;">
+            <select class="form-input" style="width:130px;padding:7px 12px;" id="priority-filter">
+              <option value="">All Priority</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <select class="form-input" style="width:130px;padding:7px 12px;" id="status-filter">
+              <option value="">All Status</option>
+              <option value="open">Open</option>
+              <option value="in-progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div id="ticket-list"></div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title"><i class="fa-solid fa-chart-pie"></i> Ticket Breakdown</div>
+          <div style="margin-top:12px;">
+            <div class="mood-bar-wrap"><div class="mood-bar-header"><span class="mood-bar-label">Account Issues</span><span class="mood-bar-val">38%</span></div><div class="mood-bar-track"><div class="mood-bar-fill" style="width:38%;background:var(--blue);"></div></div></div>
+            <div class="mood-bar-wrap"><div class="mood-bar-header"><span class="mood-bar-label">Billing</span><span class="mood-bar-val">24%</span></div><div class="mood-bar-track"><div class="mood-bar-fill" style="width:24%;background:var(--amber);"></div></div></div>
+            <div class="mood-bar-wrap"><div class="mood-bar-header"><span class="mood-bar-label">Emergency</span><span class="mood-bar-val">8%</span></div><div class="mood-bar-track"><div class="mood-bar-fill" style="width:8%;background:var(--red);"></div></div></div>
+            <div class="mood-bar-wrap"><div class="mood-bar-header"><span class="mood-bar-label">Technical</span><span class="mood-bar-val">18%</span></div><div class="mood-bar-track"><div class="mood-bar-fill" style="width:18%;background:var(--purple);"></div></div></div>
+            <div class="mood-bar-wrap"><div class="mood-bar-header"><span class="mood-bar-label">Counselor Issues</span><span class="mood-bar-val">12%</span></div><div class="mood-bar-track"><div class="mood-bar-fill" style="width:12%;background:var(--coral);"></div></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-bolt"></i> Emergency Response</div>
+          <div class="divider"></div>
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div><div style="font-size:13px;font-weight:600;">iCall Counselor On-Call</div><div style="font-size:11.5px;color:var(--text-muted);">Available 24/7 · Response in &lt;3 min</div></div>
+              <span class="badge green"><span class="dot-online" style="margin-right:3px;"></span>Online</span>
+            </div>
+            <button class="btn btn-danger" style="width:100%;justify-content:center;" onclick="notifyIcall()"><i class="fa-solid fa-bell"></i> Notify iCall Team</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div><div style="font-size:13px;font-weight:600;">SMS Alert to Counselor</div><div style="font-size:11.5px;color:var(--text-muted);">Auto-send emergency protocol</div></div>
+            <div class="toggle on"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div><div style="font-size:13px;font-weight:600;">Vandrevala Hotline</div><div style="font-size:11.5px;color:var(--text-muted);">1860-2662-345 · 24/7</div></div>
+            <button class="btn btn-ghost btn-sm" onclick="Toast.show('Helpline link copied!')">Share</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+renderSidebar('support-requests');
+renderTopbar('Support Request Panel');
+
+const priorityColors = { high: 'red', medium: 'amber', low: 'blue' };
+const statusColors = { open: 'amber', 'in-progress': 'blue', resolved: 'green' };
+const typeIcons = { emergency: '<i class="fa-solid fa-triangle-exclamation"></i>', billing: '<i class="fa-solid fa-credit-card"></i>', account: '<i class="fa-solid fa-user"></i>', technical: '<i class="fa-solid fa-gear"></i>', counselor: '<i class="fa-solid fa-heart-pulse"></i>' };
+
+function renderStats() {
+  const tickets = SakhaDB.get('supportRequests');
+  document.getElementById('stat-emergency').textContent = tickets.filter(t => t.type === 'emergency' && t.status !== 'resolved').length;
+  document.getElementById('stat-open').textContent = tickets.filter(t => t.status === 'open').length;
+  document.getElementById('stat-inprogress').textContent = tickets.filter(t => t.status === 'in-progress').length;
+  document.getElementById('stat-resolved').textContent = tickets.filter(t => t.status === 'resolved').length;
+}
+
+function renderTickets() {
+  const priority = document.getElementById('priority-filter').value;
+  const status = document.getElementById('status-filter').value;
+  let tickets = SakhaDB.get('supportRequests');
+  if (priority) tickets = tickets.filter(t => t.priority === priority);
+  if (status) tickets = tickets.filter(t => t.status === status);
+
+  const list = document.getElementById('ticket-list');
+  list.innerHTML = tickets.map(t => {
+    const emergencyStyle = t.type === 'emergency' ? 'border-color:var(--red);background:var(--red-pale);' : '';
+    const actions = t.status === 'resolved'
+      ? `<span class="badge green">✓ Resolved</span>`
+      : `<div style="display:flex;gap:4px;">
+          <button class="btn btn-primary btn-sm" onclick="respondTicket('${t.id}')">Respond</button>
+          ${t.status === 'open' ? `<button class="btn btn-ghost btn-sm" onclick="assignTicket('${t.id}')">Assign</button>` : ''}
+          <button class="btn btn-success btn-sm" onclick="resolveTicket('${t.id}')">✓ Close</button>
+        </div>`;
+    return `<div class="crisis-card ${t.priority}" style="${emergencyStyle}margin-bottom:10px;">
+      <div class="risk-dot ${t.priority}"></div>
+      <div class="crisis-info">
+        <div class="crisis-id">${t.id} — ${typeIcons[t.type] || ''} ${t.subject}</div>
+        <div class="crisis-meta">${t.userId} · ${t.date} · ${t.assignedTo ? 'Assigned to: ' + t.assignedTo : 'Unassigned'}</div>
+        <div style="margin-top:4px;font-size:12px;color:var(--text-secondary);">${t.description}</div>
+        <div style="margin-top:6px;display:flex;gap:4px;">
+          <span class="badge ${priorityColors[t.priority]}">${t.priority.toUpperCase()}</span>
+          <span class="badge ${statusColors[t.status]}">${t.status}</span>
+        </div>
+      </div>
+      <div class="crisis-actions">${actions}</div>
+    </div>`;
+  }).join('');
+}
+
+function respondTicket(id) {
+  Modal.show('<i class="fa-solid fa-comment"></i> Respond to Ticket', `Send a response for ${id}`, `
+    <div class="form-group"><label class="form-label">Response Message</label>
+      <textarea class="form-input" id="response-text" rows="4" placeholder="Type your response..." style="resize:vertical;"></textarea>
+    </div>
+    <div class="form-group"><label class="form-label">Change Status</label>
+      <select class="form-input" id="new-status">
+        <option value="in-progress">In Progress</option>
+        <option value="resolved">Resolved</option>
+      </select>
+    </div>
+  `, [{ label: 'Send Response', cls: 'btn-primary', action: `sendResponse('${id}'); Modal.close();` }]);
+}
+
+function sendResponse(id) {
+  const status = document.getElementById('new-status').value;
+  SakhaDB.update('supportRequests', id, { status, assignedTo: 'Admin' });
+  renderStats(); renderTickets();
+  Toast.success('Response sent!');
+}
+
+function assignTicket(id) {
+  Modal.show('<i class="fa-solid fa-user"></i> Assign Ticket', `Assign ${id} to a team member`, `
+    <div class="form-group"><label class="form-label">Assign To</label>
+      <select class="form-input" id="assignee">
+        <option>Admin</option>
+        <option>Support Team</option>
+        <option>Dev Team</option>
+        <option>Crisis Team</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Priority</label>
+      <select class="form-input" id="new-priority">
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+    </div>
+  `, [{ label: 'Assign', cls: 'btn-primary', action: `doAssign('${id}'); Modal.close();` }]);
+}
+
+function doAssign(id) {
+  const assignedTo = document.getElementById('assignee').value;
+  const priority = document.getElementById('new-priority').value;
+  SakhaDB.update('supportRequests', id, { assignedTo, priority, status: 'in-progress' });
+  renderStats(); renderTickets();
+  Toast.success(`Ticket assigned to ${assignedTo}!`);
+}
+
+function resolveTicket(id) {
+  SakhaDB.update('supportRequests', id, { status: 'resolved' });
+  renderStats(); renderTickets();
+  Toast.success('Ticket resolved and closed!');
+}
+
+function handleEmergency() {
+  Toast.error('Emergency team notified! Response dispatched.');
+}
+
+function notifyIcall() {
+  Toast.error('iCall team notified! They will respond in under 3 minutes.');
+}
+
+document.getElementById('priority-filter').addEventListener('change', renderTickets);
+document.getElementById('status-filter').addEventListener('change', renderTickets);
+
+renderStats();
+renderTickets();
+
+// ─── SEARCH: Support tickets filter ───
+document.getElementById('ticket-search').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('#ticket-list > div').forEach(card => {
+    card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat Moderation — Sakha Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+/* ─── CHAT MODERATION STYLES ─── */
+.chat-msg { background:white; border-radius:var(--radius-sm); padding:14px; border-left:4px solid var(--border); margin-bottom:10px; transition:all 0.2s; }
+.chat-msg.critical { border-left-color:var(--red); background:var(--red-pale); }
+.chat-msg.high { border-left-color:var(--amber); background:var(--amber-pale); }
+.chat-msg.bullying { border-left-color:#9B6FF5; background:var(--purple-pale); }
+.chat-msg.removed { opacity:0.4; text-decoration:line-through; }
+.msg-text { font-size:13.5px; color:var(--text-primary); margin:6px 0 10px; line-height:1.6; }
+.kw-highlight { background:rgba(232,64,64,0.2); color:var(--red); padding:0 3px; border-radius:3px; font-weight:700; }
+.action-chip { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; }
+.action-chip.remove { background:var(--red); color:white; }
+.action-chip.flag { background:var(--amber-pale); color:var(--amber); }
+.action-chip.allow { background:var(--green-pale); color:var(--green); }
+.simulate-area { background:var(--navy); border-radius:var(--radius); padding:20px; }
+.sim-input { width:100%; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15); color:white; padding:12px 14px; border-radius:8px; font-family:inherit; font-size:13px; resize:none; outline:none; }
+.sim-input::placeholder { color:rgba(255,255,255,0.4); }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🧡</div>
+    <div><div style="display:flex;align-items:center;gap:6px;"><span class="brand-text">Sakha</span><span class="brand-badge">ADMIN</span></div></div>
+  </div>
+  <div class="sidebar-nav"></div>
+  <div class="sidebar-footer">
+    <div class="admin-profile">
+      <div class="avatar">RK</div>
+      <div class="admin-info"><div class="admin-name">Rohan Kumar</div><div class="admin-role">Super Admin</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title"></div>
+    <div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search messages..." id="page-search-input" autocomplete="off"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" id="calendar-btn" onclick="toggleCalendarPanel()"><i class="fa-solid fa-calendar-days"></i></div>
+      <div class="icon-btn" id="notif-bell" onclick="toggleAlertPanel()"><i class="fa-solid fa-bell"></i><div class="notif-dot" id="notif-dot"></div></div>
+      <div class="icon-btn" onclick="window.location.href='settings.html'"><i class="fa-solid fa-gear"></i></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Stats -->
+    <div class="grid g-4">
+      <div class="stat-card red"><div class="stat-icon red"><i class="fa-solid fa-skull"></i></div><div class="stat-value" id="stat-critical">0</div><div class="stat-label">Critical Messages</div><div class="stat-change down">Self harm intent</div></div>
+      <div class="stat-card purple" style="--card-accent:var(--purple);"><div class="stat-icon" style="background:var(--purple-pale);"><i class="fa-solid fa-user-group"></i></div><div class="stat-value" id="stat-bullying">0</div><div class="stat-label">Bullying Detected</div><div class="stat-change down">Harassment flags</div></div>
+      <div class="stat-card amber"><div class="stat-icon amber"><i class="fa-solid fa-exclamation-triangle"></i></div><div class="stat-value" id="stat-flagged">0</div><div class="stat-label">Flagged for Review</div><div class="stat-change down">Pending decision</div></div>
+      <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-check-circle"></i></div><div class="stat-value" id="stat-removed">0</div><div class="stat-label">Removed Today</div><div class="stat-change up">Auto-moderated</div></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Auto-Moderation Simulator -->
+    <div class="card">
+      <div class="card-header"><div class="card-title"><i class="fa-solid fa-robot"></i> Auto-Moderation Test</div></div>
+      <div class="simulate-area">
+        <div style="font-size:12.5px;color:rgba(255,255,255,0.6);margin-bottom:10px;font-weight:600;">Test a message against moderation filters</div>
+        <textarea class="sim-input" id="sim-text" rows="3" placeholder="Type a sample message to test moderation logic..."></textarea>
+        <div style="display:flex;gap:10px;margin-top:12px;align-items:center;">
+          <button class="btn btn-primary" onclick="testModeration()"><i class="fa-solid fa-search"></i> Analyze Message</button>
+          <button class="btn btn-ghost" style="color:white;border-color:rgba(255,255,255,0.2);" onclick="document.getElementById('sim-result').innerHTML=''">Clear</button>
+        </div>
+        <div id="sim-result" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Message Queue -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-comments"></i> Moderation Queue</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost" onclick="filterMsgs('all')">All</button>
+          <button class="btn btn-ghost" onclick="filterMsgs('critical')"><i class="fa-solid fa-skull"></i> Critical</button>
+          <button class="btn btn-ghost" onclick="filterMsgs('bullying')"><i class="fa-solid fa-user-group"></i> Bullying</button>
+          <button class="btn btn-ghost" onclick="filterMsgs('flagged')"><i class="fa-solid fa-exclamation-triangle"></i> Flagged</button>
+          <button class="btn btn-ghost" onclick="runAutoMod()"><i class="fa-solid fa-bolt"></i> Auto-Mod All</button>
+        </div>
+      </div>
+      <div id="msg-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/features.js"></script>
+<script>
+// ─── PAGE INIT ───
+
+renderSidebar('anonymous-chat-moderation');
+renderTopbar('<i class="fa-solid fa-comments"></i> Anonymous Chat Moderation');
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderStats();
+  renderMessages('all');
+});
+
+
+// ─── RENDER STATS ───
+function renderStats() {
+  const chats = JSON.parse(localStorage.getItem('moderatedChats') || '[]');
+  document.getElementById('stat-critical').textContent = chats.filter(c => c.riskLevel === 'critical').length;
+  document.getElementById('stat-bullying').textContent = chats.filter(c => c.isBullying).length;
+  document.getElementById('stat-flagged').textContent = chats.filter(c => c.action === 'flag' || c.action === 'flagged').length;
+  document.getElementById('stat-removed').textContent = chats.filter(c => c.action === 'remove' || c.action === 'removed').length;
+}
+
+// ─── RENDER MESSAGES ───
+function renderMessages(filter) {
+  let chats = JSON.parse(localStorage.getItem('moderatedChats') || '[]');
+  if (filter === 'critical') chats = chats.filter(c => c.riskLevel === 'critical');
+  else if (filter === 'bullying') chats = chats.filter(c => c.isBullying);
+  else if (filter === 'flagged') chats = chats.filter(c => c.action === 'flag' || c.action === 'flagged');
+
+  const container = document.getElementById('msg-list');
+  if (!chats.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-inbox"></i></div>No messages in this filter</div>';
+    return;
+  }
+
+  container.innerHTML = chats.map(msg => {
+    // Highlight matched keywords in message
+    let highlighted = msg.message;
+    (msg.matchedKeywords || []).forEach(kw => {
+      const re = new RegExp(kw.kw, 'gi');
+      highlighted = highlighted.replace(re, `<span class="kw-highlight">${kw.kw}</span>`);
+    });
+
+    const cardClass = msg.riskLevel === 'critical' ? 'critical' : msg.isBullying ? 'bullying' : msg.riskLevel === 'high' ? 'high' : '';
+    const actionClass = msg.action === 'remove' || msg.action === 'removed' ? 'remove' : msg.action === 'flag' || msg.action === 'flagged' ? 'flag' : 'allow';
+    const removed = msg.action === 'removed';
+
+    return `
+    <div class="chat-msg ${cardClass} ${removed?'removed':''}" id="msg-${msg.id}">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+        <span style="font-weight:700;font-size:12.5px;font-family:'Sora',sans-serif;">${msg.userId}</span>
+        <span style="font-size:11px;color:var(--text-muted);">${msg.channel}</span>
+        <span style="font-size:11px;color:var(--text-muted);">${new Date(msg.timestamp).toLocaleString()}</span>
+        <span class="action-chip ${actionClass}" style="margin-left:auto;">
+          ${actionClass==='remove'?'<i class="fa-solid fa-trash"></i> Removed':actionClass==='flag'?'<i class="fa-solid fa-flag"></i> Flagged':'<i class="fa-solid fa-check"></i> Allowed'}
+        </span>
+      </div>
+      <div class="msg-text">"${highlighted}"</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        ${riskBadge(msg.riskLevel)}
+        ${msg.isBullying ? '<span style="background:var(--purple-pale);color:var(--purple);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;"><i class="fa-solid fa-user-group"></i> Bullying</span>' : ''}
+        <span style="font-size:11.5px;color:var(--text-muted);">Risk: ${msg.riskScore}/100</span>
+        ${!removed ? `
+        <div style="margin-left:auto;display:flex;gap:6px;">
+          <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px;" onclick="escalateFromChat('${msg.id}','${msg.userId}')"><i class="fa-solid fa-exclamation-triangle"></i> Escalate</button>
+          <button class="btn" style="font-size:11px;padding:4px 10px;background:var(--red);color:white;border:none;" onclick="removeMessage('${msg.id}')"><i class="fa-solid fa-trash"></i> Remove</button>
+        </div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── FILTER MESSAGES ───
+function filterMsgs(f) { renderMessages(f); }
+
+// ─── TEST MODERATION ───
+function testModeration() {
+  const text = document.getElementById('sim-text').value;
+  if (!text.trim()) { Toast.warning('Please enter a message to test'); return; }
+  const result = moderateMessage(text);
+  const actionColors = { remove: '#E84040', flag: '#F5A623', allow: '#2DBF8A' };
+  const actionLabels = { remove: '<i class="fa-solid fa-trash"></i> Remove Content', flag: '<i class="fa-solid fa-flag"></i> Flag for Review', allow: '<i class="fa-solid fa-check"></i> Allow Message' };
+
+  document.getElementById('sim-result').innerHTML = `
+    <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:14px;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.8);">Verdict:</span>
+        <span style="background:${actionColors[result.action]};color:white;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:700;">${actionLabels[result.action]}</span>
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <div><span style="font-size:11px;color:rgba(255,255,255,0.5);">Risk Level</span><br><span style="font-size:13px;font-weight:700;color:white;">${result.riskLevel.toUpperCase()}</span></div>
+        <div><span style="font-size:11px;color:rgba(255,255,255,0.5);">Risk Score</span><br><span style="font-size:13px;font-weight:700;color:white;">${result.riskScore}/100</span></div>
+        <div><span style="font-size:11px;color:rgba(255,255,255,0.5);">Bullying</span><br><span style="font-size:13px;font-weight:700;color:white;">${result.isBullying ? '<i class="fa-solid fa-user-group"></i> Yes' : '<i class="fa-solid fa-xmark"></i> No'}</span></div>
+      </div>
+      ${result.matchedKeywords.length ? `<div style="margin-top:10px;font-size:11.5px;color:rgba(255,255,255,0.6);">Matched: ${result.matchedKeywords.map(k=>`<span style="background:rgba(232,64,64,0.3);color:#ff8080;padding:2px 7px;border-radius:4px;margin-right:4px;">${k.kw}</span>`).join('')}</div>` : ''}
+    </div>`;
+}
+
+// ─── REMOVE MESSAGE ───
+function removeMessage(id) {
+  const chats = JSON.parse(localStorage.getItem('moderatedChats') || '[]');
+  const idx = chats.findIndex(c => c.id === id);
+  if (idx !== -1) {
+    chats[idx].action = 'removed';
+    localStorage.setItem('moderatedChats', JSON.stringify(chats));
+    logAdminAction('Message Removed', id, `Unsafe content removed from chat`);
+    Toast.success('Message removed');
+    renderStats();
+    renderMessages('all');
+  }
+}
+
+// ─── ESCALATE FROM CHAT ───
+function escalateFromChat(msgId, userId) {
+  createEmergencyCase(userId, 'Harmful message detected in anonymous chat', 'c001');
+  Toast.success(`Emergency escalation created for ${userId}`);
+}
+
+// ─── AUTO MODERATE ALL ───
+function runAutoMod() {
+  const chats = JSON.parse(localStorage.getItem('moderatedChats') || '[]');
+  let modCount = 0;
+  chats.forEach(c => {
+    if (c.action !== 'removed') {
+      const result = moderateMessage(c.message);
+      if (result.action === 'remove') { c.action = 'removed'; modCount++; }
+      else if (result.action === 'flag') { c.action = 'flagged'; }
+    }
+  });
+  localStorage.setItem('moderatedChats', JSON.stringify(chats));
+  Toast.success(`Auto-moderation complete. ${modCount} messages removed.`);
+  renderStats();
+  renderMessages('all');
+}
+
+// ─── SEARCH: Chat moderation filter ───
+document.addEventListener('DOMContentLoaded', function() {
+  const inp = document.getElementById('page-search-input');
+  if (!inp) return;
+  inp.addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#msg-list .chat-msg').forEach(msg => {
+      msg.style.display = msg.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+});
+
+</script>
+</body>
+</html>
